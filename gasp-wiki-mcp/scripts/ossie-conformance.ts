@@ -23,6 +23,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, 
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { PGlite } from "@electric-sql/pglite";
+import { parse } from "yaml";
 import { loadStandard } from "../src/loader.js";
 import { compileMetric } from "../src/compile.js";
 import { exportOssie, ossieYaml } from "../src/ossie/index.js";
@@ -35,7 +36,11 @@ import {
 } from "../src/ossie/conformance.js";
 import { buildSnapshotCases } from "../src/ossie/conformance-snapshot.js";
 import { OST_FILE, ostJoin, ostOutputs, ostParts, ostProblems } from "../src/ossie/conformance-ost.js";
-import { ostCommit, runOst } from "../src/ossie/ost.js";
+import { APPLY_PY, ostCommit, runOst, runPython } from "../src/ossie/ost.js";
+import {
+  DEPLOY_DIR, appliedPath, catalogJson, deployManifest, deployReadme, deployOstParts, deployOstPath, deployOstProblems, deploymentProblems, deploymentSpecs, outcomePath, warehouseSchemaSql, warehouseSql,
+  type DeploymentSpec,
+} from "../src/ossie/conformance-deploy.js";
 import { uvAvailable } from "../src/ossie/validate.js";
 import type { OntologyDataset, OntologyField } from "../src/types.js";
 import { addOssieViews, fixture, fixtureDb, scalar } from "../test/fixture-db.js";
@@ -125,36 +130,75 @@ async function runReadings(db: PGlite, c: ConformanceCase): Promise<Record<strin
   return out;
 }
 
-/** Each case script's commands (`ostParts`) and the model it loads, by case id. */
-type OstScripts = Record<string, { parts: string[]; model: string }>;
+/** An ost script to write: its commands (`ostParts`) and the files beside it it loads, every path relative to CONFORMANCE_DIR. */
+interface OstScript { script: string; parts: string[]; files: Record<string, string> }
 
 /** The output of every command, from the scripts on disk. A script whose commands changed has no output to keep. */
-function ostKept(scripts: OstScripts): Record<string, string[]> {
-  return Object.fromEntries(Object.entries(scripts).map(([id, s]) => {
-    const file = join(CONFORMANCE_DIR, "cases", id, OST_FILE);
+function ostKept(scripts: OstScript[]): Record<string, string[]> {
+  return Object.fromEntries(scripts.map((s) => {
+    const file = join(CONFORMANCE_DIR, s.script);
     const outputs = existsSync(file) ? ostOutputs(s.parts, readFileSync(file, "utf-8")) : undefined;
-    if (!outputs) throw new Error(`cases/${id}/${OST_FILE} is ${existsSync(file) ? "out of date: its commands changed" : "missing"}, and the output under each command is written by the upstream ost runner. Run npm run conformance with uv on PATH.`);
-    return [id, outputs];
+    if (!outputs) throw new Error(`${s.script} is ${existsSync(file) ? "out of date: its commands changed" : "missing"}, and the output under each command is written by the upstream ost runner. Run npm run conformance with uv on PATH.`);
+    return [s.script, outputs];
   }));
 }
 
 /** The output of every command, from a run of the scripts without output through the vendored ost runner. */
-async function ostRun(scripts: OstScripts): Promise<Record<string, string[]>> {
+async function ostRun(scripts: OstScript[]): Promise<Record<string, string[]>> {
   const dir = mkdtempSync(join(tmpdir(), "gasp-ost-"));
   try {
-    for (const [id, s] of Object.entries(scripts)) {
-      mkdirSync(join(dir, "cases", id), { recursive: true });
-      writeFileSync(join(dir, "cases", id, "model.ossie.yaml"), s.model);
-      writeFileSync(join(dir, "cases", id, OST_FILE), ostJoin(s.parts, []));
+    for (const s of scripts) {
+      for (const [path, text] of Object.entries({ ...s.files, [s.script]: ostJoin(s.parts, []) })) {
+        mkdirSync(dirname(join(dir, path)), { recursive: true });
+        writeFileSync(join(dir, path), text);
+      }
     }
-    const paths = Object.keys(scripts).map((id) => join("cases", id, OST_FILE));
-    const run = await runOst(dir, paths, join(dir, "target"));
-    return Object.fromEntries(Object.entries(scripts).map(([id, s]) => {
-      const file = join(dir, "target", "cases", id, OST_FILE);
+    const run = await runOst(dir, scripts.map((s) => s.script), join(dir, "target"));
+    return Object.fromEntries(scripts.map((s) => {
+      const file = join(dir, "target", s.script);
       const outputs = existsSync(file) ? ostOutputs(s.parts, readFileSync(file, "utf-8")) : undefined;
-      if (!outputs) throw new Error(`ost gave no result for cases/${id}/${OST_FILE}:\n${run.output.split("\n").filter((l) => /error|malformed|^ost:/i.test(l)).slice(0, 12).join("\n")}`);
-      return [id, outputs];
+      if (!outputs) throw new Error(`ost gave no result for ${s.script}:\n${run.output.split("\n").filter((l) => /error|malformed|^ost:/i.test(l)).slice(0, 12).join("\n")}`);
+      return [s.script, outputs];
     }));
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+/** What apply.py gave a deployment: its outcome text and, when it was applied, the applied model. */
+interface Applied { outcome: string; applied?: string }
+
+/** apply.py's results for every deployment, from the files on disk. */
+function applyKept(specs: DeploymentSpec[]): Record<string, Applied> {
+  const read = (p: string) => { const f = join(CONFORMANCE_DIR, DEPLOY_DIR, p); return existsSync(f) ? readFileSync(f, "utf-8") : undefined; };
+  return Object.fromEntries(specs.map((s) => {
+    const outcome = read(outcomePath(s));
+    if (outcome === undefined) throw new Error(`${DEPLOY_DIR}/${outcomePath(s)} is missing, and it is written by apply.py. Run npm run conformance with uv on PATH.`);
+    return [s.path, { outcome, ...(s.run ? { applied: read(appliedPath(s)) } : {}) }];
+  }));
+}
+
+/** apply.py's results for every deployment, from a run over the files about to be written. */
+async function applyRun(specs: DeploymentSpec[], files: Record<string, string>): Promise<Record<string, Applied>> {
+  const dir = mkdtempSync(join(tmpdir(), "gasp-deploy-"));
+  try {
+    for (const [path, text] of Object.entries(files)) {
+      if (!path.startsWith(`${DEPLOY_DIR}/`) && !path.endsWith("model.ossie.yaml")) continue;
+      mkdirSync(dirname(join(dir, path)), { recursive: true });
+      writeFileSync(join(dir, path), text);
+    }
+    const results: Record<string, Applied> = {};
+    for (let i = 0; i < specs.length; i += 8) {
+      await Promise.all(specs.slice(i, i + 8).map(async (s) => {
+        const at = (p: string) => join(DEPLOY_DIR, p);
+        const args = [at("apply.py"), at(s.path), ...(s.catalog ? ["--catalog", at("catalog.json")] : []), ...(s.run ? ["--form", "view", "--out", at(appliedPath(s))] : [])];
+        const run = await runPython(dir, args);
+        if (run.code !== 0 && run.code !== 1) throw new Error(`apply.py failed on ${s.path} (exit ${run.code}):\n${run.stderr.trim().split("\n").slice(-8).join("\n")}`);
+        const out = join(dir, at(appliedPath(s)));
+        results[s.path] = { outcome: run.stdout, ...(s.run && existsSync(out) ? { applied: readFileSync(out, "utf-8") } : {}) };
+      }));
+    }
+    return results;
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
@@ -225,17 +269,65 @@ export async function buildConformance(opts: { ost?: "keep" | "run" } = {}): Pro
     files[`cases/${c.id}/expected.sql`] = expectedSql(c, expected[c.id]);
     if (c.readings.length) files[`cases/${c.id}/readings.sql`] = readingsSql(c, readings[c.id]);
   }
-  // The ost scripts: the commands from here, the output under each from ost, each table held to the values above.
-  const scripts: OstScripts = Object.fromEntries(cases.map((c) => [c.id, {
-    parts: ostParts(c, [spine, ...c.datasets.map((ds) => files[`data/${ds}.sql`])]),
-    model: files[`cases/${c.id}/model.ossie.yaml`],
-  }]));
-  const outputs = opts.ost === "run" ? await ostRun(scripts) : ostKept(scripts);
-  for (const c of cases) {
-    const problems = ostProblems(c, outputs[c.id], expected[c.id], readings[c.id]);
-    if (problems.length) throw new Error(`cases/${c.id}/${OST_FILE} disagrees with the values computed on PGlite: ${problems.join("; ")}`);
-    files[`cases/${c.id}/${OST_FILE}`] = ostJoin(scripts[c.id].parts, outputs[c.id]);
+  // The deployment fixtures: the documents, the second physical copy and apply.py's outcome for each.
+  const deploy = deploymentSpecs(cases);
+  const caseOf = (id: string) => cases.find((c) => c.id === id)!;
+  const copied = [...new Set(deploy.filter((s) => s.run).flatMap((s) => caseOf(s.caseId).datasets))].sort();
+  const warehouse = Object.fromEntries(copied.map((ds) => [ds, warehouseSql(ds, datasets[ds], fieldsOf(ds), slices[ds].rows, slices[ds].note)]));
+  files[`${DEPLOY_DIR}/apply.py`] = readFileSync(APPLY_PY, "utf-8");
+  files[`${DEPLOY_DIR}/catalog.json`] = catalogJson(copied, fieldsOf);
+  files[`${DEPLOY_DIR}/data/warehouse.sql`] = [warehouseSchemaSql(), ...copied.map((ds) => warehouse[ds])].join("");
+  for (const s of deploy) files[`${DEPLOY_DIR}/${s.path}`] = s.text;
+  const results = opts.ost === "run" ? await applyRun(deploy, files) : applyKept(deploy);
+  for (const s of deploy) {
+    const problems = deploymentProblems(s, results[s.path].outcome);
+    if (problems.length) throw new Error(`${DEPLOY_DIR}/${s.path}: apply.py does not give the outcome the fixture expects: ${problems.join("; ")}\n${results[s.path].outcome}`);
+    files[`${DEPLOY_DIR}/${outcomePath(s)}`] = results[s.path].outcome;
+    if (s.run) {
+      if (!results[s.path].applied) throw new Error(`${DEPLOY_DIR}/${appliedPath(s)} is missing, and apply.py writes it. Run npm run conformance with uv on PATH.`);
+      files[`${DEPLOY_DIR}/${appliedPath(s)}`] = results[s.path].applied!;
+    }
   }
+
+  // Each applied source on Postgres too, where a quoted name matches its stored name exactly (DuckDB, under ost, ignores case).
+  for (const s of deploy.filter((d) => d.run)) {
+    const c = caseOf(s.caseId);
+    const applied = parse(files[`${DEPLOY_DIR}/${appliedPath(s)}`]) as { datasets: Array<{ name: string; source: string }> };
+    let sql = referenceSql(c);
+    for (const d of applied.datasets) sql = sql.replace(new RegExp(`\\bgasp\\.${d.name}\\b`, "g"), `(${d.source}) AS ${d.name}`);
+    const db = await dbFrom(s.run === "postgres" ? [spine, ...c.datasets.map((ds) => files[`data/${ds}.sql`])] : [warehouseSchemaSql(), ...c.datasets.map((ds) => warehouse[ds])]);
+    const res = await db.query<Row>(sql);
+    await db.close();
+    const got = res.rows.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, typeof v === "string" && /^-?\d+(\.\d+)?$/.test(v) ? Number(v) : v])));
+    if (!same(got, expected[c.id])) throw new Error(`${DEPLOY_DIR}/${appliedPath(s)}: the reference query over the applied source returns ${JSON.stringify(got)} on PGlite, expected ${JSON.stringify(expected[c.id])}`);
+  }
+
+  // The ost scripts: the commands from here, the output under each from ost, each table held to the values above.
+  const scripts: OstScript[] = cases.map((c) => ({
+    script: `cases/${c.id}/${OST_FILE}`,
+    parts: ostParts(c, [spine, ...c.datasets.map((ds) => files[`data/${ds}.sql`])]),
+    files: { [`cases/${c.id}/model.ossie.yaml`]: files[`cases/${c.id}/model.ossie.yaml`] },
+  }));
+  const deployScripts: OstScript[] = deploy.filter((s) => s.run).map((s) => {
+    const c = caseOf(s.caseId);
+    const data = s.run === "postgres" ? [spine, ...c.datasets.map((ds) => files[`data/${ds}.sql`])] : [warehouseSchemaSql(), ...c.datasets.map((ds) => warehouse[ds])];
+    return { script: `${DEPLOY_DIR}/${deployOstPath(s)}`, parts: deployOstParts(c, s, data), files: { [`${DEPLOY_DIR}/${appliedPath(s)}`]: files[`${DEPLOY_DIR}/${appliedPath(s)}`] } };
+  });
+  const outputs = opts.ost === "run" ? await ostRun([...scripts, ...deployScripts]) : ostKept([...scripts, ...deployScripts]);
+  for (const c of cases) {
+    const script = `cases/${c.id}/${OST_FILE}`;
+    const problems = ostProblems(c, outputs[script], expected[c.id], readings[c.id]);
+    if (problems.length) throw new Error(`${script} disagrees with the values computed on PGlite: ${problems.join("; ")}`);
+    files[script] = ostJoin(scripts.find((s) => s.script === script)!.parts, outputs[script]);
+  }
+  for (const s of deployScripts) {
+    const spec = deploy.find((d) => s.script === `${DEPLOY_DIR}/${deployOstPath(d)}`)!;
+    const problems = deployOstProblems(caseOf(spec.caseId), outputs[s.script][0], expected[spec.caseId]);
+    if (problems.length) throw new Error(`${s.script} does not return the case's expected rows: ${problems.join("; ")}`);
+    files[s.script] = ostJoin(s.parts, outputs[s.script]);
+  }
+  files[`${DEPLOY_DIR}/manifest.json`] = deployManifest(deploy);
+  files[`${DEPLOY_DIR}/README.md`] = deployReadme(deploy, ostCommit());
   files["manifest.json"] = JSON.stringify(manifest(cases, expected, readings, dataIndex), null, 2) + "\n";
   files["README.md"] = readme(cases, dataIndex, expected, readings, ostCommit());
   return files;

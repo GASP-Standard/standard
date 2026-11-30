@@ -1,0 +1,2 @@
+reject
+reject stage 3 [subscription, MRR] columns entry MRR of subscription names MONTHLY_AMT, which WAREHOUSE.SUBSCRIPTIONS does not hold

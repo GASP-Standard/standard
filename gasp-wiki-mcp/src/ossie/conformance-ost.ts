@@ -64,7 +64,7 @@ export function ostQueries(c: ConformanceCase): OstQuery[] {
 }
 
 /** A comment wrapped at about 100 columns, one `# ` line each. */
-function comment(text: string): string[] {
+export function comment(text: string): string[] {
   const lines: string[] = [];
   let line = "";
   for (const word of text.split(/\s+/).filter(Boolean)) {
@@ -76,7 +76,7 @@ function comment(text: string): string[] {
 }
 
 /** A data script's statements with its header comments as ost comments. */
-function inlineData(sql: string): string[] {
+export function inlineData(sql: string): string[] {
   return sql.split("\n").filter((l) => l.trim()).map((l) => (l.startsWith("--") ? `# ${l.replace(/^--\s*/, "")}` : l));
 }
 
@@ -154,7 +154,7 @@ export function ostTable(output: string): { columns: string[]; rows: string[][] 
 }
 
 /** A cell against a value computed on PGlite: text as it is, a number within the rounding of the script. */
-function sameCell(cell: string, want: unknown): boolean {
+export function sameCell(cell: string, want: unknown): boolean {
   if (want === null || want === undefined) return cell === "";
   if (typeof want === "number") return /^-?\d+(\.\d+)?$/.test(cell) && Math.abs(Number(cell) - want) <= 0.5 * 10 ** -OST_DOUBLE_DIGITS + 1e-9 * Math.abs(want);
   return cell === String(want);

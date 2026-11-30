@@ -1,0 +1,2 @@
+accept
+warn stage 2 [subscription, ARR] columns entry ARR of subscription matches no column its expressions name

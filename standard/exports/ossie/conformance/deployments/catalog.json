@@ -1,0 +1,103 @@
+{
+  "description": "The physical relations the deployment fixtures bind, with their exact stored column names. apply.py checks stage 3 (physical resolution) against it.",
+  "relations": [
+    {
+      "identifier": [
+        "gasp",
+        "customer"
+      ],
+      "columns": [
+        "acquisition_date",
+        "activation_date",
+        "composite_score",
+        "criteria_met",
+        "csm_id",
+        "customer_id",
+        "customer_status",
+        "last_active_date",
+        "onboarding_completion_date",
+        "qbr_completed",
+        "qbr_due",
+        "segment",
+        "snapshot_date",
+        "upgrade_eligible"
+      ]
+    },
+    {
+      "identifier": [
+        "WAREHOUSE",
+        "ACCOUNTS"
+      ],
+      "columns": [
+        "ACQUISITION_DATE",
+        "ACTIVATION_DATE",
+        "COMPOSITE_SCORE",
+        "CRITERIA_MET",
+        "CSM_ID",
+        "ACCOUNT_ID",
+        "STATUS",
+        "LAST_ACTIVE_DATE",
+        "ONBOARDING_COMPLETION_DATE",
+        "QBR_COMPLETED",
+        "QBR_DUE",
+        "SEGMENT",
+        "AS_OF_DATE",
+        "UPGRADE_ELIGIBLE"
+      ]
+    },
+    {
+      "identifier": [
+        "gasp",
+        "subscription"
+      ],
+      "columns": [
+        "auto_renewed",
+        "contract_end",
+        "contract_start",
+        "customer_id",
+        "forecast_renewal_amount",
+        "plan_id",
+        "mrr",
+        "mrr_end",
+        "mrr_start",
+        "renewal_amount",
+        "renewal_complete_date",
+        "renewal_notified_on_time",
+        "renewal_trigger_date",
+        "renewed",
+        "renewable",
+        "segment",
+        "snapshot_date",
+        "subscription_id",
+        "subscription_status"
+      ]
+    },
+    {
+      "identifier": [
+        "WAREHOUSE",
+        "SUBSCRIPTIONS"
+      ],
+      "columns": [
+        "AUTO_RENEWED",
+        "CONTRACT_END",
+        "CONTRACT_START",
+        "CUSTOMER_ID",
+        "FORECAST_RENEWAL_AMOUNT",
+        "PLAN_ID",
+        "MONTHLY_AMOUNT",
+        "MRR_END",
+        "MRR_START",
+        "RENEWAL_AMOUNT",
+        "RENEWAL_COMPLETE_DATE",
+        "RENEWAL_NOTIFIED_ON_TIME",
+        "RENEWAL_TRIGGER_DATE",
+        "RENEWED",
+        "RENEWABLE",
+        "SEGMENT",
+        "AS_OF_DATE",
+        "SUBSCRIPTION_ID",
+        "STATUS"
+      ]
+    }
+  ]
+}

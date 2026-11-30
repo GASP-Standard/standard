@@ -1,0 +1,2 @@
+reject
+reject stage 3 [subscription, WAREHOUSE.SUBSCRIPTION] subscription is bound to WAREHOUSE.SUBSCRIPTION, which the catalog does not hold

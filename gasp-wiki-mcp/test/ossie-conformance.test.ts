@@ -8,7 +8,8 @@ import { buildConformance, readConformance, CONFORMANCE_DIR } from "../scripts/o
 import { CONFORMANCE_CASES, type ConformanceManifest } from "../src/ossie/conformance.js";
 import { SNAPSHOT_CASE_COUNT } from "../src/ossie/conformance-snapshot.js";
 import { OST_DOUBLE_DIGITS, OST_FILE, ostJoin, ostOutputs } from "../src/ossie/conformance-ost.js";
-import { runOst } from "../src/ossie/ost.js";
+import { APPLY_PY, runOst, runPython } from "../src/ossie/ost.js";
+import { DEPLOY_DIR, WAREHOUSE_RENAMES, WAREHOUSE_SCHEMA, WAREHOUSE_TABLES, warehouseColumn } from "../src/ossie/conformance-deploy.js";
 import { STAGED_REASONS } from "../src/ossie/metrics.js";
 import { modelMetrics } from "../src/ossie/scope.js";
 import { validateUpstream, uvAvailable } from "../src/ossie/validate.js";
@@ -195,4 +196,94 @@ describe("Ossie conformance set", async () => {
       expect(r.ok, `${id}\n${r.output}`).toBe(true);
     }
   }, 240_000);
+
+  // The deployment fixtures (src/ossie/conformance-deploy.ts): two physical copies, the deployments over each,
+  // the rejections and the staged cases a deployment cannot reach.
+  describe("deployment fixtures", () => {
+    const d = JSON.parse(files[`${DEPLOY_DIR}/manifest.json`]) as { deployments: Array<{ file: string; group: string; case: string; outcome: string; stage?: number; names?: string[]; applied?: string; ost?: string; result: string; catalog: boolean }> };
+    const at = (p: string) => `${DEPLOY_DIR}/${p}`;
+    const direct = m.cases.filter((c) => c.kind === "direct");
+    const staged = m.cases.filter((c) => c.kind === "staged");
+
+    it("deploys each direct case twice, rejects each staged case and lists every file it writes", () => {
+      expect(d.deployments.filter((x) => x.group === "cases")).toHaveLength(direct.length * 2);
+      expect(d.deployments.filter((x) => x.group === "gap").map((x) => x.case)).toEqual(staged.map((c) => c.id));
+      expect(d.deployments.filter((x) => x.group === "rejections").length).toBeGreaterThanOrEqual(10);
+      for (const x of d.deployments) {
+        expect(files[at(x.file)], x.file).toBeTruthy();
+        expect(files[at(x.result)].split("\n")[0], x.file).toBe(x.outcome);
+        expect(Boolean(x.applied), x.file).toBe(x.group === "cases");
+        if (x.applied) for (const f of [x.applied, x.ost!]) expect(files[at(f)], f).toBeTruthy();
+        // Each deployment finds its model through the iri, relative to its own directory.
+        const ref = parse(files[at(x.file)], { uniqueKeys: false }).semantic_model_ref;
+        const dir = x.file.split("/").slice(0, -1);
+        expect(join(DEPLOY_DIR, ...dir, ref.iri), x.file).toBe(`cases/${x.case}/model.ossie.yaml`);
+      }
+      expect(files[at("apply.py")]).toBe(readFileSync(APPLY_PY, "utf-8"));
+    });
+
+    it("the second copy holds the rows of data/ under its own names", async () => {
+      const db = new PGlite();
+      await db.exec(files["data/period_spine.sql"]);
+      await db.exec(files[at("data/warehouse.sql")]);
+      for (const ds of Object.keys(WAREHOUSE_RENAMES)) {
+        await db.exec(files[`data/${ds}.sql`]);
+        const cols = (await db.query<{ column_name: string }>(`SELECT column_name FROM information_schema.columns WHERE table_schema = 'gasp' AND table_name = '${ds}' ORDER BY ordinal_position`)).rows.map((r) => r.column_name);
+        const copy = cols.map((c) => `"${warehouseColumn(ds, c)}"`).join(", ");
+        const diff = async (a: string, b: string) => Number((await db.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM (${a} EXCEPT ALL ${b}) x`)).rows[0].n);
+        const original = `SELECT ${cols.join(", ")} FROM gasp.${ds}`;
+        const stored = `SELECT ${copy} FROM "${WAREHOUSE_SCHEMA}"."${WAREHOUSE_TABLES[ds]}"`;
+        expect(await diff(original, stored), ds).toBe(0);
+        expect(await diff(stored, original), ds).toBe(0);
+        expect(Number((await db.query<{ n: number }>(`SELECT COUNT(*)::int AS n FROM gasp.${ds}`)).rows[0].n), ds).toBe(m.data[ds].rows);
+      }
+      await db.close();
+    });
+
+    it("every deployment script returns the case's expected rows", () => {
+      for (const x of d.deployments.filter((y) => y.ost)) {
+        const c = m.cases.find((y) => y.id === x.case)!;
+        const text = files[at(x.ost!)];
+        expect(text.split("\n").filter((l) => /\t|\s$|\r/.test(l)), x.ost).toEqual([]);
+        expect(text, x.ost).toContain(`modelFile("gasp_conformance_${c.id}", "${x.applied!.split("/").pop()}");`);
+        // The warehouse script creates only the copy, so nothing can fall back to the model's own tables.
+        if (x.file.endsWith("warehouse.deployment.yaml")) expect(text, x.ost).not.toMatch(/CREATE (SCHEMA|TABLE) gasp/);
+        const table = text.slice(text.lastIndexOf("\n|_} : string\n")).split("\n").filter((l) => l.startsWith("|") && !l.startsWith("|_}"));
+        const value = Number(table[1].slice(1, -1).trim());
+        expect(value, x.ost).toBeCloseTo(Number(c.expected[0].value), 6);
+      }
+    });
+
+    it.skipIf(!uvAvailable())("apply.py reproduces every outcome and applied model byte for byte", async () => {
+      const out = mkdtempSync(join(tmpdir(), "gasp-apply-test-"));
+      try {
+        for (const x of d.deployments) {
+          const target = join(out, x.file.replace(/\//g, "_") + ".ossie.yaml");
+          const args = [APPLY_PY, x.file, ...(x.catalog ? ["--catalog", "catalog.json"] : []), ...(x.applied ? ["--form", "view", "--out", target] : [])];
+          const run = await runPython(join(CONFORMANCE_DIR, DEPLOY_DIR), args);
+          expect(run.stdout, x.file).toBe(files[at(x.result)]);
+          expect(run.code, x.file).toBe(x.outcome === "accept" ? 0 : 1);
+          if (x.applied) expect(readFileSync(target, "utf-8"), x.file).toBe(files[at(x.applied)]);
+        }
+      } finally {
+        rmSync(out, { recursive: true, force: true });
+      }
+    }, 300_000);
+
+    it.skipIf(!uvAvailable())("the upstream ost runner reproduces every deployment script and each applied model validates", async () => {
+      const scripts = d.deployments.filter((x) => x.ost).map((x) => at(x.ost!));
+      const out = mkdtempSync(join(tmpdir(), "gasp-ost-deploy-test-"));
+      try {
+        const run = await runOst(CONFORMANCE_DIR, scripts, out);
+        expect(run.passed, run.output.slice(-2000)).toBe(true);
+        for (const k of scripts) expect(readFileSync(join(out, k), "utf-8"), k).toBe(files[k]);
+      } finally {
+        rmSync(out, { recursive: true, force: true });
+      }
+      for (const x of d.deployments.filter((y) => y.applied)) {
+        const r = await validateUpstream(join(CONFORMANCE_DIR, at(x.applied!)), "model");
+        expect(r.ok, `${x.applied}\n${r.output}`).toBe(true);
+      }
+    }, 300_000);
+  });
 });

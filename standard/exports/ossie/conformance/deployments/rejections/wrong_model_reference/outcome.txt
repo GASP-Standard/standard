@@ -1,0 +1,2 @@
+reject
+reject stage 2 [gasp_conformance_c12_snapshot_mrr_month_v2] semantic_model_ref names 'gasp_conformance_c12_snapshot_mrr_month_v2', and the model is 'gasp_conformance_c12_snapshot_mrr_month'

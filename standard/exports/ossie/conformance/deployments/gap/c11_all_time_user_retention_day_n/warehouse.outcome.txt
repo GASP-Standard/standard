@@ -1,0 +1,4 @@
+reject
+reject stage 2 [gasp_staged_gasp_user_retention_day_n, gasp.period_spine] derived dataset gasp_staged_gasp_user_retention_day_n reads gasp.period_spine, which is no dataset of the model, so no binding reaches it
+reject stage 2 [gasp_staged_gasp_user_retention_day_n, gasp.product_event] derived dataset gasp_staged_gasp_user_retention_day_n reads gasp.product_event, the model's own source for product_event; a deployment never uses a model's own source, and the query cannot read the binding of product_event
+reject stage 2 [gasp_staged_gasp_user_retention_day_n, gasp.user] derived dataset gasp_staged_gasp_user_retention_day_n reads gasp.user, the model's own source for user; a deployment never uses a model's own source, and the query cannot read the binding of user

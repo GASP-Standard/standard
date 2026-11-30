@@ -1,0 +1,2 @@
+reject
+reject stage 2 [subscription] subscription has no binding

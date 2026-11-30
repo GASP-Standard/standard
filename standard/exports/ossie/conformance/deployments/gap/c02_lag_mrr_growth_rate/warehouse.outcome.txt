@@ -1,0 +1,3 @@
+reject
+reject stage 2 [gasp_staged_gasp_mrr_growth_rate, gasp.period_spine] derived dataset gasp_staged_gasp_mrr_growth_rate reads gasp.period_spine, which is no dataset of the model, so no binding reaches it
+reject stage 2 [gasp_staged_gasp_mrr_growth_rate, gasp.subscription] derived dataset gasp_staged_gasp_mrr_growth_rate reads gasp.subscription, the model's own source for subscription; a deployment never uses a model's own source, and the query cannot read the binding of subscription

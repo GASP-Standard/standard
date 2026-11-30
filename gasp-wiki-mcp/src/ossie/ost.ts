@@ -39,3 +39,24 @@ export function runOst(dir: string, scripts: string[], outputDir: string): Promi
     child.on("close", (code) => done({ passed: code === 0, output: output.trim() }));
   });
 }
+
+/** apply.py, the reference reading of the deployment draft (conformance-deploy.ts), outside the npm tarball. */
+export const APPLY_PY = resolve(PACKAGE_DIR, "ossie-deploy", "apply.py");
+
+/**
+ * Runs a Python script in the vendored runner's environment (sqlglot and
+ * PyYAML, from its lock file), with `dir` as the working directory. `code` is
+ * the exit status.
+ */
+export function runPython(dir: string, args: string[]): Promise<{ code: number | null; stdout: string; stderr: string }> {
+  const all = ["run", "--quiet", "--frozen", "--no-dev", "--project", OST_DIR, "python", ...args];
+  return new Promise((done) => {
+    let stdout = "";
+    let stderr = "";
+    const child = spawn("uv", all, { cwd: dir, shell: false });
+    child.stdout.on("data", (d) => (stdout += d));
+    child.stderr.on("data", (d) => (stderr += d));
+    child.on("error", (e) => done({ code: null, stdout, stderr: stderr + String(e) }));
+    child.on("close", (code) => done({ code, stdout, stderr }));
+  });
+}

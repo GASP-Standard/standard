@@ -1,0 +1,17 @@
+reject
+reject stage 3 [subscription, AUTO_RENEWED] column AUTO_RENEWED of subscription resolves to auto_renewed under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, CONTRACT_END] column CONTRACT_END of subscription resolves to contract_end under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, CONTRACT_START] column CONTRACT_START of subscription resolves to contract_start under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, CUSTOMER_ID] column CUSTOMER_ID of subscription resolves to customer_id under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, FORECAST_RENEWAL_AMOUNT] column FORECAST_RENEWAL_AMOUNT of subscription resolves to forecast_renewal_amount under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, PLAN_ID] column PLAN_ID of subscription resolves to plan_id under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, MRR_END] column MRR_END of subscription resolves to mrr_end under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, MRR_START] column MRR_START of subscription resolves to mrr_start under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWAL_AMOUNT] column RENEWAL_AMOUNT of subscription resolves to renewal_amount under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWAL_COMPLETE_DATE] column RENEWAL_COMPLETE_DATE of subscription resolves to renewal_complete_date under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWAL_NOTIFIED_ON_TIME] column RENEWAL_NOTIFIED_ON_TIME of subscription resolves to renewal_notified_on_time under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWAL_TRIGGER_DATE] column RENEWAL_TRIGGER_DATE of subscription resolves to renewal_trigger_date under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWED] column RENEWED of subscription resolves to renewed under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, RENEWABLE] column RENEWABLE of subscription resolves to renewable under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, SEGMENT] column SEGMENT of subscription resolves to segment under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, SUBSCRIPTION_ID] column SUBSCRIPTION_ID of subscription resolves to subscription_id under naming lower, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
