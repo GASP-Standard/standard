@@ -5,6 +5,20 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-02] The deployment fixtures follow apache/ossie #869: `exact` is the default naming and a derived dataset's table reads are a warning
+
+**Context.** The fixtures of 2026-11-30 followed Matthew Mullins's sketch, which had no key for the naming policy and no rule for a derived dataset whose query reads tables by name. `apply.py` filled both: `naming` as a placeholder (`upper` by default, a quoted name always exact) and a stage 2 rejection for each such table. On 2026-12-02 he opened apache/ossie #869 with the specification (`deployment/deployment.md`), discussion open until 2026-12-11 23:59 UTC. It names the key `naming` with `exact` (the default), `upper` and `lower`, folds a quoted name under a folding policy unless it has an entry, and states the derived-dataset case as a limitation of this version: the query is left as it is and nothing rejects it.
+
+**Decision.**
+1. **`apply.py` reads #869 as written.** `exact` is accepted and the default; `upper` and `lower` fold the normalized name, a quoted one included.
+2. **A derived dataset that reads a table by name is a stage 2 warning.** The deployment is valid under the proposal, so `apply.py` accepts it and warns once for each table the query names. The proposal has no such diagnostic; the warning is GASP's addition and the README says so.
+3. **The staged cases stay as fixtures.** Each of the twelve binds every base dataset to the `WAREHOUSE` copy and is accepted with two to four warnings. They show a valid deployment that moves nothing for the metric: the query still reads `gasp.*`.
+4. **The `warehouse` deployments write no `naming`.** A normalized name is upper case, so the default resolves the upper-case copy. `postgres` keeps `naming: lower`.
+
+**Consequences.** `upper` and `exact` resolve every GASP name alike, since no GASP identifier is quoted; the difference is held by a test on a small model in `test/ossie-deploy.test.ts`. The manifest drops `naming_key` and an accepted deployment carries its `warnings` count. If #869 changes before it merges the fixtures follow it. Matthew suggested the fixtures land in `compliance/` upstream as a follow-up pull request once #869 settles.
+
+---
+
 ## [2026-12-02] The MCP Registry entry is `io.github.GASP-Standard/gasp-standard-mcp`, published from the mirror
 
 **Context.** The server was never in the official MCP Registry (`registry.modelcontextprotocol.io`), which Glama, the GitHub MCP registry and the smaller directories read. `server.json` named it `dev.gasp/gasp-standard-mcp`, a domain namespace the registry grants on proof of control of gasp.dev, and no document of this project refers to that domain (`docs/seo/listings.md`, research of 2026-12-01). The registry also compares the server name with `mcpName` in the npm tarball, and npm holds 1.26.0 under the old name. The owner's "Go" of 2026-12-02 was to prepare the entry; publishing it is the owner's.

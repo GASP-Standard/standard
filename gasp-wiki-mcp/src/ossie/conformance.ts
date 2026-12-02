@@ -396,7 +396,7 @@ ${count(snapshots.length, "case")} cover which rows of a snapshot dataset a repo
 | \`cases/<case>/readings.sql\` | On the cases listed under Grading: one row per named mistake or alternative reading with the value it returns (Postgres dialect) |
 | \`cases/<case>/case.ost\` | The case as a script for \`ost\`, the SQL test runner in the Apache Ossie repository, with the expanded SQL and the result under each command |
 | \`manifest.json\` | Every case with its reason, formula, period, datasets, columns, expected rows and readings |
-| \`deployments/\` | Deployment documents for the direct cases over a second copy of the data under other names, the rejections a consumer should give and the staged cases a deployment cannot reach yet, with \`apply.py\`, a reference reading of the draft (its own \`README.md\`) |
+| \`deployments/\` | Deployment documents for the direct cases over a second copy of the data under other names, the rejections a consumer should give and the staged cases, whose queries a deployment leaves reading the original tables, with \`apply.py\`, a reference reading of apache/ossie #869 (its own \`README.md\`) |
 
 A case passes when an implementation loads \`data/period_spine.sql\` and the \`data/<dataset>.sql\` files the case names, loads \`model.ossie.yaml\`, evaluates the metric for the case's period and returns the rows of \`expected.sql\` (columns by position, exact numerics equal, approximate numerics within a relative 1e-9). \`reference.postgres.sql\` is the non-normative derivation: run it on Postgres over the same data and it returns \`expected.sql\`. The test suite does exactly that on PGlite for every case.
 

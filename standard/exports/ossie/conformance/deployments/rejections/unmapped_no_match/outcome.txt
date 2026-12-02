@@ -1,2 +1,2 @@
 reject
-reject stage 3 [subscription, SNAPSHOT_DATE] column SNAPSHOT_DATE of subscription resolves to SNAPSHOT_DATE under naming upper, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry
+reject stage 3 [subscription, SNAPSHOT_DATE] column SNAPSHOT_DATE of subscription resolves to SNAPSHOT_DATE under naming exact, which WAREHOUSE.SUBSCRIPTIONS does not hold; it needs a columns entry

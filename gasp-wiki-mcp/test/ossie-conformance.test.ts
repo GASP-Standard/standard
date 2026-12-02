@@ -198,14 +198,14 @@ describe("Ossie conformance set", async () => {
   }, 240_000);
 
   // The deployment fixtures (src/ossie/conformance-deploy.ts): two physical copies, the deployments over each,
-  // the rejections and the staged cases a deployment cannot reach.
+  // the rejections and the staged cases, valid deployments whose queries still read the original tables.
   describe("deployment fixtures", () => {
-    const d = JSON.parse(files[`${DEPLOY_DIR}/manifest.json`]) as { deployments: Array<{ file: string; group: string; case: string; outcome: string; stage?: number; names?: string[]; applied?: string; ost?: string; result: string; catalog: boolean }> };
+    const d = JSON.parse(files[`${DEPLOY_DIR}/manifest.json`]) as { deployments: Array<{ file: string; group: string; case: string; outcome: string; stage?: number; names?: string[]; warnings?: number; applied?: string; ost?: string; result: string; catalog: boolean }> };
     const at = (p: string) => `${DEPLOY_DIR}/${p}`;
     const direct = m.cases.filter((c) => c.kind === "direct");
     const staged = m.cases.filter((c) => c.kind === "staged");
 
-    it("deploys each direct case twice, rejects each staged case and lists every file it writes", () => {
+    it("deploys each direct case twice, accepts each staged case with its warnings and lists every file it writes", () => {
       expect(d.deployments.filter((x) => x.group === "cases")).toHaveLength(direct.length * 2);
       expect(d.deployments.filter((x) => x.group === "gap").map((x) => x.case)).toEqual(staged.map((c) => c.id));
       expect(d.deployments.filter((x) => x.group === "rejections").length).toBeGreaterThanOrEqual(10);
@@ -220,6 +220,14 @@ describe("Ossie conformance set", async () => {
         expect(join(DEPLOY_DIR, ...dir, ref.iri), x.file).toBe(`cases/${x.case}/model.ossie.yaml`);
       }
       expect(files[at("apply.py")]).toBe(readFileSync(APPLY_PY, "utf-8"));
+      // A staged case's deployment is valid under the proposal; the one sign is a warning for each table its query reads by name.
+      for (const x of d.deployments.filter((y) => y.group === "gap")) {
+        const lines = files[at(x.result)].trim().split("\n");
+        expect(lines[0], x.file).toBe("accept");
+        expect(lines.slice(1).every((l) => l.startsWith("warn stage 2 ") && l.includes(" by name")), x.file).toBe(true);
+        expect(lines.length - 1, x.file).toBe(x.warnings);
+        expect(x.warnings, x.file).toBeGreaterThanOrEqual(2);
+      }
     });
 
     it("the second copy holds the rows of data/ under its own names", async () => {

@@ -1,5 +1,5 @@
 # GASP conformance case c12_snapshot_mrr_month through the deployment postgres.deployment.yaml: the
-# tables of data/ under their lower-case names, resolved by the naming policy alone.
+# tables of data/ under their lower-case names, resolved by naming lower alone.
 # The model is the case's model with this deployment applied by ../../apply.py (view form). The
 # query is the case's own and must return the rows of
 # ../../../cases/c12_snapshot_mrr_month/expected.sql.

@@ -1,13 +1,12 @@
 {
-  "description": "Deployment fixtures for the GASP conformance set, following the draft \"Apache Ossie: Deployment Documents\" (dev@ossie.apache.org, 2026-11-28) as amended on the list on 2026-11-30. Each deployment names the conformance case whose model it references and the outcome a consumer should give it. Written by npm run conformance in gasp-wiki-mcp.",
-  "naming_key": "naming: the draft has not named the key for the naming policy yet, so this one is a placeholder",
+  "description": "Deployment fixtures for the GASP conformance set, following the deployment specification proposed in apache/ossie #869 (`deployment/deployment.md`, 2026-12-02). Each deployment names the conformance case whose model it references and the outcome a consumer should give it. Written by npm run conformance in gasp-wiki-mcp.",
   "deployments": [
     {
       "file": "cases/c12_snapshot_mrr_month/postgres.deployment.yaml",
       "group": "cases",
       "case": "c12_snapshot_mrr_month",
-      "row": "Unmapped name with an exact stored match",
-      "checks": "the tables of data/ under their lower-case names, resolved by the naming policy alone",
+      "row": "Unmapped name with an exact stored match under the naming policy",
+      "checks": "the tables of data/ under their lower-case names, resolved by naming lower alone",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c12_snapshot_mrr_month/postgres.ossie.yaml",
@@ -20,7 +19,7 @@
       "group": "cases",
       "case": "c12_snapshot_mrr_month",
       "row": "Different table names, different column names",
-      "checks": "the upper-case copy in WAREHOUSE, with other table names and three column entries",
+      "checks": "the upper-case copy in WAREHOUSE under the default naming, with other table names and three column entries",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c12_snapshot_mrr_month/warehouse.ossie.yaml",
@@ -32,8 +31,8 @@
       "file": "cases/c13_snapshot_mrr_quarter/postgres.deployment.yaml",
       "group": "cases",
       "case": "c13_snapshot_mrr_quarter",
-      "row": "Unmapped name with an exact stored match",
-      "checks": "the tables of data/ under their lower-case names, resolved by the naming policy alone",
+      "row": "Unmapped name with an exact stored match under the naming policy",
+      "checks": "the tables of data/ under their lower-case names, resolved by naming lower alone",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c13_snapshot_mrr_quarter/postgres.ossie.yaml",
@@ -46,7 +45,7 @@
       "group": "cases",
       "case": "c13_snapshot_mrr_quarter",
       "row": "Different table names, different column names",
-      "checks": "the upper-case copy in WAREHOUSE, with other table names and three column entries",
+      "checks": "the upper-case copy in WAREHOUSE under the default naming, with other table names and three column entries",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c13_snapshot_mrr_quarter/warehouse.ossie.yaml",
@@ -58,8 +57,8 @@
       "file": "cases/c14_snapshot_total_customers_month/postgres.deployment.yaml",
       "group": "cases",
       "case": "c14_snapshot_total_customers_month",
-      "row": "Unmapped name with an exact stored match",
-      "checks": "the tables of data/ under their lower-case names, resolved by the naming policy alone",
+      "row": "Unmapped name with an exact stored match under the naming policy",
+      "checks": "the tables of data/ under their lower-case names, resolved by naming lower alone",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c14_snapshot_total_customers_month/postgres.ossie.yaml",
@@ -72,7 +71,7 @@
       "group": "cases",
       "case": "c14_snapshot_total_customers_month",
       "row": "Different table names, different column names",
-      "checks": "the upper-case copy in WAREHOUSE, with other table names and three column entries",
+      "checks": "the upper-case copy in WAREHOUSE under the default naming, with other table names and three column entries",
       "catalog": true,
       "outcome": "accept",
       "applied": "cases/c14_snapshot_total_customers_month/warehouse.ossie.yaml",
@@ -140,7 +139,7 @@
       "file": "rejections/duplicate_column_key/deployment.yaml",
       "group": "rejections",
       "case": "c12_snapshot_mrr_month",
-      "row": "Duplicate key (mapping entry table)",
+      "row": "Duplicate map key (stage 2 rules)",
       "checks": "the columns map of subscription has MRR twice",
       "catalog": true,
       "outcome": "reject",
@@ -169,7 +168,7 @@
       "file": "rejections/unmapped_no_match/deployment.yaml",
       "group": "rejections",
       "case": "c12_snapshot_mrr_month",
-      "row": "Unmapped name with no exact stored match",
+      "row": "Unmapped name with no stored match under the naming policy",
       "checks": "SNAPSHOT_DATE has no entry and the copy stores it as AS_OF_DATE",
       "catalog": true,
       "outcome": "reject",
@@ -184,7 +183,7 @@
       "file": "rejections/wrong_naming_policy/deployment.yaml",
       "group": "rejections",
       "case": "c12_snapshot_mrr_month",
-      "row": "Unmapped name with no exact stored match",
+      "row": "Unmapped name with no stored match under the naming policy",
       "checks": "naming lower over a copy stored in upper case: every unmapped column misses",
       "catalog": true,
       "outcome": "reject",
@@ -223,14 +222,15 @@
         "subscription",
         "ARR"
       ],
+      "warnings": 1,
       "result": "rejections/entry_without_dependency/outcome.txt"
     },
     {
       "file": "rejections/binding_for_derived_dataset/deployment.yaml",
       "group": "rejections",
       "case": "c02_lag_mrr_growth_rate",
-      "row": "Unknown, duplicate or missing dataset binding (a derived dataset)",
-      "checks": "a binding for gasp_staged_gasp_mrr_growth_rate, whose source is a query in the model (the base dataset amendment of 2026-11-30)",
+      "row": "Binding for a derived dataset",
+      "checks": "a binding for gasp_staged_gasp_mrr_growth_rate, whose source is a query in the model",
       "catalog": false,
       "outcome": "reject",
       "stage": 2,
@@ -243,10 +243,10 @@
       "file": "gap/c01_cohort_nrr/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c01_cohort_nrr",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_account_cohorts reads gasp.subscription, gasp.revenue_event, gasp.period_spine, gasp.customer by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_account_cohorts",
@@ -255,32 +255,34 @@
         "gasp.period_spine",
         "gasp.customer"
       ],
+      "warnings": 4,
       "result": "gap/c01_cohort_nrr/warehouse.outcome.txt"
     },
     {
       "file": "gap/c02_lag_mrr_growth_rate/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c02_lag_mrr_growth_rate",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_mrr_growth_rate reads gasp.subscription, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_mrr_growth_rate",
         "gasp.subscription",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c02_lag_mrr_growth_rate/warehouse.outcome.txt"
     },
     {
       "file": "gap/c03_at_period_start_logo_churn_rate/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c03_at_period_start_logo_churn_rate",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_logo_churn_rate reads gasp.revenue_event, gasp.customer, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_logo_churn_rate",
@@ -288,128 +290,136 @@
         "gasp.customer",
         "gasp.period_spine"
       ],
+      "warnings": 3,
       "result": "gap/c03_at_period_start_logo_churn_rate/warehouse.outcome.txt"
     },
     {
       "file": "gap/c04_total_ticket_distribution_by_type/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c04_total_ticket_distribution_by_type",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_ticket_distribution_by_type reads gasp.ticket, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_ticket_distribution_by_type",
         "gasp.ticket",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c04_total_ticket_distribution_by_type/warehouse.outcome.txt"
     },
     {
       "file": "gap/c05_period_bound_in_filter_win_rate/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c05_period_bound_in_filter_win_rate",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_win_rate reads gasp.opportunity, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_win_rate",
         "gasp.opportunity",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c05_period_bound_in_filter_win_rate/warehouse.outcome.txt"
     },
     {
       "file": "gap/c06_to_date_ticket_backlog/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c06_to_date_ticket_backlog",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_ticket_backlog reads gasp.ticket, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_ticket_backlog",
         "gasp.ticket",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c06_to_date_ticket_backlog/warehouse.outcome.txt"
     },
     {
       "file": "gap/c07_period_days_uptime/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c07_period_days_uptime",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_uptime reads gasp.service_metrics, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_uptime",
         "gasp.service_metrics",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c07_period_days_uptime/warehouse.outcome.txt"
     },
     {
       "file": "gap/c08_bucket_aging_buckets/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c08_bucket_aging_buckets",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_aging_buckets reads gasp.invoice, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_aging_buckets",
         "gasp.invoice",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c08_bucket_aging_buckets/warehouse.outcome.txt"
     },
     {
       "file": "gap/c09_window_dau_mau/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c09_window_dau_mau",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_dau_mau reads gasp.product_event, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_dau_mau",
         "gasp.product_event",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c09_window_dau_mau/warehouse.outcome.txt"
     },
     {
       "file": "gap/c10_distinct_pair_breadth_of_adoption/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c10_distinct_pair_breadth_of_adoption",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_breadth_of_adoption reads gasp.product_event, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_breadth_of_adoption",
         "gasp.product_event",
         "gasp.period_spine"
       ],
+      "warnings": 2,
       "result": "gap/c10_distinct_pair_breadth_of_adoption/warehouse.outcome.txt"
     },
     {
       "file": "gap/c11_all_time_user_retention_day_n/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c11_all_time_user_retention_day_n",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_user_retention_day_n reads gasp.product_event, gasp.user, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_user_retention_day_n",
@@ -417,16 +427,17 @@
         "gasp.user",
         "gasp.period_spine"
       ],
+      "warnings": 3,
       "result": "gap/c11_all_time_user_retention_day_n/warehouse.outcome.txt"
     },
     {
       "file": "gap/c15_at_period_start_logo_churn_rate_four_weeks/warehouse.deployment.yaml",
       "group": "gap",
       "case": "c15_at_period_start_logo_churn_rate_four_weeks",
-      "row": "Different table names, different column names (a derived dataset)",
+      "row": "No row: a derived dataset that reads tables by name",
       "checks": "every base dataset bound to WAREHOUSE; the query of gasp_staged_gasp_logo_churn_rate reads gasp.revenue_event, gasp.customer, gasp.period_spine by name",
       "catalog": false,
-      "outcome": "reject",
+      "outcome": "accept",
       "stage": 2,
       "names": [
         "gasp_staged_gasp_logo_churn_rate",
@@ -434,6 +445,7 @@
         "gasp.customer",
         "gasp.period_spine"
       ],
+      "warnings": 3,
       "result": "gap/c15_at_period_start_logo_churn_rate_four_weeks/warehouse.outcome.txt"
     }
   ]

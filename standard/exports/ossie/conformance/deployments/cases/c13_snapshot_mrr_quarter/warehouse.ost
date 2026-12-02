@@ -1,5 +1,6 @@
 # GASP conformance case c13_snapshot_mrr_quarter through the deployment warehouse.deployment.yaml:
-# the upper-case copy in WAREHOUSE, with other table names and three column entries.
+# the upper-case copy in WAREHOUSE under the default naming, with other table names and three column
+# entries.
 # The model is the case's model with this deployment applied by ../../apply.py (view form). The
 # query is the case's own and must return the rows of
 # ../../../cases/c13_snapshot_mrr_quarter/expected.sql.

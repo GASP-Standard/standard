@@ -1,6 +1,6 @@
 # GASP conformance case c14_snapshot_total_customers_month through the deployment
-# warehouse.deployment.yaml: the upper-case copy in WAREHOUSE, with other table names and three
-# column entries.
+# warehouse.deployment.yaml: the upper-case copy in WAREHOUSE under the default naming, with other
+# table names and three column entries.
 # The model is the case's model with this deployment applied by ../../apply.py (view form). The
 # query is the case's own and must return the rows of
 # ../../../cases/c14_snapshot_total_customers_month/expected.sql.

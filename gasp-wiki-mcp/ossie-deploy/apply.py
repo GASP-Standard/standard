@@ -12,22 +12,22 @@
 
 """Apply an Apache Ossie deployment document to a semantic model.
 
-A reference reading of the draft "Apache Ossie: Deployment Documents"
-(dev@ossie.apache.org, 2026-11-28) with the amendments of 2026-11-30:
-a deployment binds the base datasets only (those whose source is a
-table), and a deployment-level naming policy says how an unmapped
-column name meets the stored one. The key for that policy is not named
-in the draft yet; this script reads ``naming`` (``upper``, the draft's
-rule 4 and the default, or ``lower``) as a placeholder.
+A reference reading of the deployment specification proposed in
+apache/ossie #869 (``deployment/deployment.md``, 2026-12-02): a
+deployment binds the base datasets only (those whose source is a
+table), and ``naming`` says how an unmapped column name meets the
+stored one: ``exact`` (the default, the normalized name unchanged),
+``upper`` or ``lower``. A folding policy folds a quoted name too, so a
+quoted name that keeps its case under one needs a ``columns`` entry.
 
-The checks follow the draft's validation stages:
+The checks follow the proposal's validation stages:
 
 * Stage 2, binding: the model reference, a binding for every base
-  dataset and only those, no dataset bound twice, no duplicate map key,
-  each map entry matching a column the dataset's expressions name (a
-  warning when it does not), and no derived dataset whose query reads a
-  physical table, since a deployment never uses a model's own sources
-  and has no way to reach a table that is no dataset.
+  dataset and only those, no dataset bound twice, no duplicate map key
+  and each map entry matching a column the dataset's expressions name
+  (a warning when it does not). A derived dataset whose query reads a
+  table by name is a warning too: the proposal leaves the query as it
+  is, so it reads that table whatever the deployment binds.
 * Stage 3, physical resolution, with ``--catalog``: each bound relation
   exists and holds every required column under its exact stored name.
 
@@ -68,7 +68,7 @@ import yaml
 from sqlglot import exp
 
 DIALECT = "duckdb"
-NAMING = ("upper", "lower")
+NAMING = ("exact", "upper", "lower")
 
 
 @dataclass
@@ -156,10 +156,9 @@ def normalized(identifier: exp.Identifier) -> str:
 
 
 def stored(identifier: exp.Identifier, naming: str) -> str:
-    """The stored name an unmapped column resolves to under the naming policy."""
-    if identifier.quoted:
-        return identifier.name
-    return identifier.name.lower() if naming == "lower" else identifier.name.upper()
+    """The stored name an unmapped column resolves to: its normalized name, folded when the policy folds."""
+    name = normalized(identifier)
+    return name.upper() if naming == "upper" else name.lower() if naming == "lower" else name
 
 
 def portable(expression: object) -> str | None:
@@ -197,9 +196,9 @@ def apply(model: dict, deployment: dict, duplicates: list[tuple[str, int]], cata
     # Stage 1 and 2: the document and its bindings.
     for key, line in duplicates:
         reject(2, f"duplicate key {key} at line {line}", key)
-    naming = deployment.get("naming", "upper")
+    naming = deployment.get("naming", "exact")
     if naming not in NAMING:
-        reject(1, f"naming is {naming!r}; this reading knows {' and '.join(NAMING)}", "naming")
+        reject(1, f"naming is {naming!r}; this reading knows {', '.join(NAMING[:-1])} and {NAMING[-1]}", "naming")
     ref = deployment.get("semantic_model_ref") or {}
     if ref.get("name") != model.get("name"):
         reject(2, f"semantic_model_ref names {ref.get('name')!r}, and the model is {model.get('name')!r}", str(ref.get("name")))
@@ -249,16 +248,16 @@ def apply(model: dict, deployment: dict, duplicates: list[tuple[str, int]], cata
         for key in b.measures:
             warn(2, f"measures entry {key} of {name} matches no measure its expressions name", name, key)
 
-    # A derived dataset's query reads tables by name, which no binding reaches.
+    # A derived dataset's query reads tables by name. No binding reaches them, so the query keeps reading them.
     owner = {source_table(datasets[n]["source"]): n for n in base}
     for name, query in derived.items():
         for table in tables_read(query):
             parts = [p.name for p in table.parts]
             text = ".".join(parts)
             if (b := owner.get(table_key(parts))) is not None:
-                reject(2, f"derived dataset {name} reads {text}, the model's own source for {b}; a deployment never uses a model's own source, and the query cannot read the binding of {b}", name, text)
+                warn(2, f"derived dataset {name} reads {text} by name, the model's own source for {b}; the binding of {b} does not reach the query, which still reads {text}", name, text)
             else:
-                reject(2, f"derived dataset {name} reads {text}, which is no dataset of the model, so no binding reaches it", name, text)
+                warn(2, f"derived dataset {name} reads {text} by name, which is no dataset of the model, so no binding reaches it", name, text)
 
     # Stage 3: the bound relations and their columns, when a catalog is given.
     resolved: dict[str, dict[str, str]] = {}
