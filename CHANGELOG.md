@@ -4,13 +4,16 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-02
+
 ### Added
+- **The tools link the rulings.** A ruling is one disputed question with the standard's answer and its own page at `gaspwiki.com/v1/rulings/` ("Is a 6-month contract ARR?"). `lookup_metric` and `lookup_definition` list the rulings that name the metric or the term, each with its answer and address. `classify_revenue` lists the rulings that ask the question it answered: the same kind of revenue, the same rule, the same side of 12 months and the same answer, so a question no ruling asks gets no link. The 125 rulings travel in the package (`build/rulings/`), where the site reads them. `rulingUrl(slug)` in `urls.ts` writes the address.
 - **A move to a free plan is churn** (`DECISIONS.md` 2026-12-02). A paragraph under MRR and a row in the table "When a contract starts or ends": a customer who leaves every paid plan for a free plan is a churned customer and the MRR they held is Churned MRR on the day the paid plan ends; one who keeps another paid subscription has contracted. The SaaS Metrics Standards Board is quoted on the customer count. `MOVEMENT_ROWS` in `recurring.ts` gains the row (14 in all). No formula changes: the derivation already writes a `churn` event when a customer ends at 0.
 - **`kindNoun(kind)` in `recurring.ts`**: the name of a kind of revenue as the title of a contract begins with it ("Product access", "A paid pilot"), exported so the calculator at `/research/does-it-count` writes its question in the words `describeContract` uses. No tool output changes.
 
 ### Changed
 - **`customer_status`: "active" means at least one active paid subscription.** The field description names an account that moves from every paid plan to a free plan as churned and the Customer entry in the glossary says the same. A mapping that kept such an account `active` reports fewer Total Customers. The Ossie ontology, reference model and conformance models carry the new description.
-- **The MCP Registry name is `io.github.GASP-Standard/gasp-standard-mcp`** (`mcpName` in `package.json` and the name in `server.json`, `DECISIONS.md` 2026-12-02), where both read `dev.gasp/gasp-standard-mcp`, a name that was never published. `server.json` names the hosted endpoint `https://mcp.gaspwiki.com/mcp` and lists the npm package from this release on.
+- **The MCP Registry name is `io.github.GASP-Standard/gasp-standard-mcp`** (`mcpName` in `package.json` and the name in `server.json`, `DECISIONS.md` 2026-12-02), where both read `dev.gasp/gasp-standard-mcp`, a name that was never published. `server.json` names the hosted endpoint `https://mcp.gaspwiki.com/mcp` and lists the npm package from this release on, the first that npm holds under the name.
 - **Wording, with no change to any number.** The NPS entry says Passives count in the base and in neither percentage, where it said they were left out of the calculation. The GRR entry gives the period as the trailing 12 months, as the glossary did. The Rule of 40 note says the formula at the head of the entry is Rule of 40-M and that Rule of 40-O has no compiled formula. The prose of the metric files and the glossary is in British spelling (annualised, recognised); metric names and identifiers are as they were.
 
 ## [1.26.0] - 2026-11-27

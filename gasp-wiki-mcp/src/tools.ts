@@ -5,7 +5,8 @@
  * templates from an adapter.
  */
 import { metricFormulaId, closestNames } from "./loader.js";
-import { metricUrl, calculatorUrl } from "./urls.js";
+import { metricUrl, calculatorUrl, rulingUrl } from "./urls.js";
+import { rulingsForChange, rulingsForContract, rulingsForPage, type PageRef, type Ruling } from "./rulings/index.js";
 import {
   amountBasis, assessChange, assessContract, assessDeal, changeToQuery, dealToQuery, questionToQuery, formatMoney, PLACE_GROUPS,
   type Assessment, type ChangeKind, type ChangeQuestion, type ContractQuestion, type DealQuestion, type MrrMovement, type Place, type PlaceId, type ReportingLine, type RevenueKind,
@@ -559,6 +560,18 @@ function reportedAs(data: StandardData, a: Assessment): string {
 
 const movementLink = (data: StandardData, text: string, metric: MrrMovement | null) => (metric ? text.replace(metric, revenueLink(data, metric, metric)) : text);
 
+/** A ruling as the tools print it: the question, linked to its page, and the answer */
+export const rulingLine = (r: Ruling) => `- [${r.question}](${rulingUrl(r.slug)}) ${r.answer}`;
+
+/** The rulings that name a metric or a glossary page, as the lines `lookup_metric` and `lookup_definition` end on. Empty when none names it */
+export function pageRulings(page: PageRef): string[] {
+  const rulings = rulingsForPage(page);
+  return rulings.length ? ["\n**Rulings** (disputed questions this page settles):", ...rulings.map(rulingLine)] : [];
+}
+
+/** The rulings on the question `classify_revenue` was asked, under their heading. Empty when no ruling asks it */
+const rulingSection = (rulings: Ruling[]) => (rulings.length ? ["", "## Rulings on this question", "", ...rulings.map(rulingLine)] : []);
+
 const calculatorLine = (data: StandardData, query: string) => {
   const test = revenuePageUrl(data, "MRR and ARR");
   return `The year-or-renewal test is stated under MRR${test ? ` (${test})` : ""}. The same question in the calculator: ${calculatorUrl(query)}`;
@@ -606,6 +619,7 @@ export function formatAssessment(data: StandardData, question: ContractQuestion)
   if (a.customer) parts.push(`- **Customer counts:** ${a.customer}`);
 
   parts.push("", "## Every metric it reaches", ...placeSection(data, a.places));
+  parts.push(...rulingSection(rulingsForContract([a])));
   parts.push("", calculatorLine(data, questionToQuery(a.question)));
   return parts.join("\n");
 }
@@ -659,6 +673,7 @@ export function formatDeal(data: StandardData, question: DealQuestion): string {
     );
   });
 
+  parts.push(...rulingSection(rulingsForContract(d.lines)));
   parts.push("", calculatorLine(data, dealToQuery(d.question)));
   return parts.join("\n");
 }
@@ -692,6 +707,7 @@ export function formatChange(data: StandardData, question: ChangeQuestion): stri
 
   parts.push("", "## Every metric it reaches", ...placeSection(data, c.places));
   // Notice and the two unpaid cases are paragraphs under MRR in core.md; a change with a movement is on that movement's page and the rest are under Contraction MRR
+  parts.push(...rulingSection(rulingsForChange(c)));
   const underMrr = c.question.change === "notice" || c.question.change === "late_payment" || c.question.change === "unpaid_in_term";
   const page = c.metric ?? (underMrr ? "MRR" : "Contraction MRR");
   const rule = revenuePageUrl(data, c.metric ?? (underMrr ? "MRR and ARR" : "Contraction MRR"));

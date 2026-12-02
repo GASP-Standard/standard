@@ -3,7 +3,8 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStandard, findDefinition, search } from "../src/loader.js";
-import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink, celClassUrl, datasetUrl, calculatorUrl } from "../src/urls.js";
+import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink, celClassUrl, datasetUrl, calculatorUrl, rulingUrl } from "../src/urls.js";
+import { RULINGS } from "../src/rulings/index.js";
 import { PRESETS, questionToQuery } from "../src/recurring.js";
 import type { StandardData } from "../src/types.js";
 
@@ -38,6 +39,8 @@ function emittedUrls(d: StandardData): Array<{ from: string; url: string }> {
   // classify_revenue links the calculator, opened on the question it was asked.
   out.push({ from: "calculator", url: calculatorUrl() });
   for (const p of PRESETS) out.push({ from: `calculator, ${p.label}`, url: calculatorUrl(questionToQuery(p.question)) });
+  // lookup_metric, lookup_definition and classify_revenue link the rulings.
+  for (const r of RULINGS) out.push({ from: `ruling ${r.slug}`, url: rulingUrl(r.slug) });
   return out;
 }
 
@@ -143,10 +146,12 @@ describe.skipIf(!existsSync(PAGES))("every emitted URL resolves", () => {
     for (const f of readdirSync(STANDARD_METRICS)) {
       if (f.endsWith(".md")) statics.add(`/v1/metrics/${f.replace(/\.md$/, "")}`);
     }
+    // rulings/[slug].astro: one page per ruling in the list
+    const rulingPaths = new Set(existsSync(join(PAGES, "v1", "rulings", "[slug].astro")) ? RULINGS.map((r) => new URL(rulingUrl(r.slug)).pathname) : []);
     const bad = emittedUrls(data).filter(({ url }) => {
       expect(url.startsWith(`${SITE}/`)).toBe(true);
       const path = new URL(url).pathname;
-      return !(statics.has(path) || metricPaths.has(path) || defPaths.has(path));
+      return !(statics.has(path) || metricPaths.has(path) || defPaths.has(path) || rulingPaths.has(path));
     });
     expect(bad).toEqual([]);
   });

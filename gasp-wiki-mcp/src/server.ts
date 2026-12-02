@@ -34,7 +34,7 @@ import {
 } from "./traversal.js";
 import { CHANGE_KINDS, REVENUE_KINDS, MAX_AMOUNT, MAX_LINES, MAX_TERM_MONTHS, type ChangeKind, type RevenueKind } from "./recurring.js";
 import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink } from "./urls.js";
-import { formatRevenueAnswer, formatCanonicalFormula, resolveMetric, suggestMatches, formatAmbiguous, fillTemplate, formatDataRequirement, breakdownTemplate, breakdownRequirement, chooseDialect } from "./tools.js";
+import { pageRulings, formatRevenueAnswer, formatCanonicalFormula, resolveMetric, suggestMatches, formatAmbiguous, fillTemplate, formatDataRequirement, breakdownTemplate, breakdownRequirement, chooseDialect } from "./tools.js";
 import { loadAdapter, validateMapping, parseDocument } from "./ossie/adapt.js";
 import { compileModelFromText } from "./ossie/company.js";
 import { compileTargetFromText, TARGETS } from "./targets/index.js";
@@ -273,6 +273,7 @@ function formatDefinition(def: Definition): string {
   const reference = def.referenceLink ? resolveDocLink(def.referenceLink) : null;
   if (reference) parts.push(`\n**Reference:** ${reference}`);
   if (def.usedIn.length > 0) parts.push(`**Used in:** ${def.usedIn.join(", ")}`);
+  parts.push(...pageRulings({ definition: def.slug }));
   return parts.join("\n");
 }
 
@@ -285,7 +286,7 @@ function notAMetric(name: string, resolved: { kind: "definition"; definition: De
 // --- lookup_metric ---
 tool(
   "lookup_metric",
-  "The full record of one GASP Standard metric: department, category, signal type, page URL, definition, the formulas as written, the canonical GASP grammar formula (unit, forms, variants, breakdowns, fields and datasets), benchmarks, validation rules, common mistakes, sources, aliases, the entities it measures, operating and market forms, any adjusted variant and the recommended sensitivity tier and access scope. The name must match exactly, ignoring case: formula id, graph node id, full name, name without its abbreviation, abbreviation, graph label, alias or slug. A name several departments use (e.g. 'Activation Rate') returns each candidate with department, formula id and URL; prefix the department ('Product Activation Rate') or pass the formula id. A glossary term (e.g. 'Signal Type') returns its definition and a miss returns close names to retry with. Use get_formula for the formula alone and search when you do not know the name.",
+  "The full record of one GASP Standard metric: department, category, signal type, page URL, definition, the formulas as written, the canonical GASP grammar formula (unit, forms, variants, breakdowns, fields and datasets), benchmarks, validation rules, common mistakes, sources, aliases, the rulings that name it (disputed questions such as 'Is a 6-month contract ARR?', each with its answer and page), the entities it measures, operating and market forms, any adjusted variant and the recommended sensitivity tier and access scope. The name must match exactly, ignoring case: formula id, graph node id, full name, name without its abbreviation, abbreviation, graph label, alias or slug. A name several departments use (e.g. 'Activation Rate') returns each candidate with department, formula id and URL; prefix the department ('Product Activation Rate') or pass the formula id. A glossary term (e.g. 'Signal Type') returns its definition and a miss returns close names to retry with. Use get_formula for the formula alone and search when you do not know the name.",
   { name: z.string().describe("Exact metric name, abbreviation, alias, slug or formula id, case-insensitive (e.g. 'MRR', 'Net Revenue Retention', 'CAC Payback', 'product_activation_rate'). Prefix the department to pick between metrics that share a name.") },
   async ({ name }) => {
     const resolved = resolveMetric(data, name);
@@ -351,6 +352,8 @@ tool(
     if (metric.aliases.length > 0) {
       parts.push(`\n**Aliases:** ${metric.aliases.join(", ")}`);
     }
+
+    parts.push(...pageRulings({ metric: [metric.department, metric.slug] }));
 
     // Graph node id keys every ontology lookup below. Only the tested slug map
     // counts: the slug-prefix fallback would hand Product's Activation Rate the Onboarding node.
@@ -1160,7 +1163,7 @@ tool(
 // --- lookup_definition ---
 tool(
   "lookup_definition",
-  "Look up a GASP Standard glossary term (e.g. 'Signal Type', 'Sensitivity Tier', 'Access Scope', 'Metric Owner', 'CEL'): the full definition and body, its section, the canonical or reference link, where it is used and the page URL. The term must match exactly, ignoring case: the term, its slug, either part of 'Term (Abbreviation)' or a name on its 'Also called' line, so 'CEL' finds 'CEL (Commercial Event Ledger)' and 'Annualised Run Rate' finds 'Run-Rate Revenue'. A metric name points you to lookup_metric and a miss returns close names. Some metrics also have a short glossary entry (Logo Churn Rate, Win Rate); lookup_metric gives their formula and benchmarks.",
+  "Look up a GASP Standard glossary term (e.g. 'Signal Type', 'Sensitivity Tier', 'Access Scope', 'Metric Owner', 'CEL'): the full definition and body, its section, the canonical or reference link, where it is used, the rulings that name it and the page URL. The term must match exactly, ignoring case: the term, its slug, either part of 'Term (Abbreviation)' or a name on its 'Also called' line, so 'CEL' finds 'CEL (Commercial Event Ledger)' and 'Annualised Run Rate' finds 'Run-Rate Revenue'. A metric name points you to lookup_metric and a miss returns close names. Some metrics also have a short glossary entry (Logo Churn Rate, Win Rate); lookup_metric gives their formula and benchmarks.",
   { term: z.string().describe("Exact term, abbreviation, slug or other name the glossary lists, case-insensitive (e.g. 'Signal Type', 'CEL', 'metric-owner', 'Revenue Run Rate')") },
   async ({ term }) => {
     const def = findDefinition(data, term);
@@ -1186,7 +1189,7 @@ const followsEarlierTerm = z.boolean().optional().describe("The contract follows
 const amount = () => z.number().positive().max(MAX_AMOUNT).optional();
 tool(
   "classify_revenue",
-  "Apply the GASP year-or-renewal test to a contract or a charge and name every metric it reaches. It answers three questions; pass `kind`, `lines` or `change`. (1) One contract (`kind`): does it count in MRR and ARR, where is it reported if it does not (Fixed-Term Revenue, Services Revenue, Consumption Revenue), can it churn and what are its first and last day reported as (New, Expansion, Reactivation, Churned or Contraction MRR, or nothing). A subscription counts when its contract runs 12 months or more or when a shorter plan renews; product access under 12 months with neither is fixed-term revenue. `returning` asks about a customer who churned and comes back and `afterTrial` about a free trial that converts. (2) A contract with several lines (`lines`): each line answered by its own kind and term, what they add up to and, with `bundleValue` or `bundleMonthly`, one bundle price shared across the lines by standalone price. (3) A change to a subscription the customer holds (`change`): an upgrade, a new module, a price increase, a downgrade, a price cut, a discount with an end date, a move to annual billing, a one-off credit, notice of a cancellation, a late payment or a customer who stops paying inside a committed term, with the movement and the tags its Revenue_Event carries. Every answer lists the metrics reached with a yes, a part or a no and the reason: MRR, ARR, Contracted ARR, Bookings, Billings, Annual Contract Value, Net and Gross Revenue Retention with their adjusted variants, Total, New and Churned Customers, Consumption Revenue, Usage Run-Rate and Prepaid Credit Balance. Pass amounts as the customer pays them, after any discount. Use it to settle whether a deal belongs in ARR, whether an expiry is churn, how a discount moves retention or how a pilot, an add-on, a term or perpetual licence, hardware, a credit pack or a services engagement is reported. The answer links the metric pages and the calculator at gaspwiki.com/research/does-it-count opened on the same question.",
+  "Apply the GASP year-or-renewal test to a contract or a charge and name every metric it reaches. It answers three questions; pass `kind`, `lines` or `change`. (1) One contract (`kind`): does it count in MRR and ARR, where is it reported if it does not (Fixed-Term Revenue, Services Revenue, Consumption Revenue), can it churn and what are its first and last day reported as (New, Expansion, Reactivation, Churned or Contraction MRR, or nothing). A subscription counts when its contract runs 12 months or more or when a shorter plan renews; product access under 12 months with neither is fixed-term revenue. `returning` asks about a customer who churned and comes back and `afterTrial` about a free trial that converts. (2) A contract with several lines (`lines`): each line answered by its own kind and term, what they add up to and, with `bundleValue` or `bundleMonthly`, one bundle price shared across the lines by standalone price. (3) A change to a subscription the customer holds (`change`): an upgrade, a new module, a price increase, a downgrade, a price cut, a discount with an end date, a move to annual billing, a one-off credit, notice of a cancellation, a late payment or a customer who stops paying inside a committed term, with the movement and the tags its Revenue_Event carries. Every answer lists the metrics reached with a yes, a part or a no and the reason: MRR, ARR, Contracted ARR, Bookings, Billings, Annual Contract Value, Net and Gross Revenue Retention with their adjusted variants, Total, New and Churned Customers, Consumption Revenue, Usage Run-Rate and Prepaid Credit Balance. Pass amounts as the customer pays them, after any discount. Use it to settle whether a deal belongs in ARR, whether an expiry is churn, how a discount moves retention or how a pilot, an add-on, a term or perpetual licence, hardware, a credit pack or a services engagement is reported. The answer links the metric pages, the rulings at gaspwiki.com/v1/rulings that ask the same question and the calculator at gaspwiki.com/research/does-it-count opened on it.",
   {
     kind: revenueKind.optional().describe(`One contract or charge. What is sold: ${KIND_HELP}`),
     termMonths,

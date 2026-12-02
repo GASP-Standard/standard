@@ -60,6 +60,15 @@ export function resolveDocLink(link: string): string | null {
   return file.startsWith("metrics/") ? `${SITE}${base}/${anchor}` : `${SITE}${base}#${anchor}`;
 }
 
+/** A ruling's page, from the site's root: one disputed question answered by the standard (the list is `RULINGS` in rulings/index.ts). */
+export function rulingPath(slug: string): string {
+  return `/v1/rulings/${slug}`;
+}
+
+export function rulingUrl(slug: string): string {
+  return `${SITE}${rulingPath(slug)}`;
+}
+
 /** The calculator at /research/does-it-count, opened on one question (a query from `questionToQuery`). */
 export function calculatorUrl(query = ""): string {
   return `${SITE}/research/does-it-count${query ? `?${query}` : ""}`;

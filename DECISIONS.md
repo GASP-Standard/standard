@@ -5,6 +5,21 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-02] The rulings live in the MCP package and the tools link them
+
+**Context.** The 125 rulings were a list in the site (`gasp-wiki-frontend/src/lib/rulings.ts` and seven files beside it). The MCP package reads nothing in the site, so no tool could name a ruling: an agent asked "Is a 6-month contract ARR?" got the answer from `classify_revenue` and no address for the page that answers it. The owner approved the move on 2026-12-02 ("Yes and yes").
+
+**Decision.**
+1. **The list is `gasp-wiki-mcp/src/rulings/`.** The type in `types.ts`, one file a subject and `index.ts` with `RULINGS` and the helpers. The site keeps a thin `src/lib/rulings.ts` that reads the MCP build and narrows `practices` to the keys of its own `PRACTICES`, so the pages, the tests that read the list and the registration by the list are unchanged.
+2. **`rulingUrl` in `urls.ts`** writes the address and `test/urls.test.ts` checks each against the site's route.
+3. **`lookup_metric` and `lookup_definition` list the rulings that name the page**, each as its question linked to its page with its answer.
+4. **`classify_revenue` lists the rulings that ask the question it answered, by exact match.** A ruling with an engine input matches when the kind, the rule, the side of 12 months and the answer text at the place the ruling reads are all the same; a change ruling when the change and that answer text are. A ruling on a 6-month contract stays off a 24-month one and the pay-as-you-go ruling off an account that holds other MRR. A question no ruling asks gets no section.
+5. **The tests split by what they hold.** The MCP suite holds each quoted sentence to the standard, each answer word to the engine and the links in the three tools. The site's suite keeps the writing rules, the templates and the built pages.
+
+**Consequences.** A changed ruling needs `npm run build` in `gasp-wiki-mcp` before the site sees it. The npm tarball grows by the list (`build/rulings/`, about 170 kB unpacked). Release 1.27.0 carries it with the free plan row and is the first to list the npm package in `server.json`, so the registry workflow runs a second time after the publish. The rulings on the wider standard have no engine input and reach the tools through the pages they name.
+
+---
+
 ## [2026-12-02] The deployment fixtures follow apache/ossie #869: `exact` is the default naming and a derived dataset's table reads are a warning
 
 **Context.** The fixtures of 2026-11-30 followed Matthew Mullins's sketch, which had no key for the naming policy and no rule for a derived dataset whose query reads tables by name. `apply.py` filled both: `naming` as a placeholder (`upper` by default, a quoted name always exact) and a stage 2 rejection for each such table. On 2026-12-02 he opened apache/ossie #869 with the specification (`deployment/deployment.md`), discussion open until 2026-12-11 23:59 UTC. It names the key `naming` with `exact` (the default), `upper` and `lower`, folds a quoted name under a folding policy unless it has an entry, and states the derived-dataset case as a limitation of this version: the query is left as it is and nothing rejects it.

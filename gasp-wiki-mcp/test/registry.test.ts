@@ -89,3 +89,18 @@ describe.skipIf(!existsSync(MIRROR) || !existsSync(MIRROR_WORKFLOW))("MCP Regist
     expect(text).not.toMatch(/secrets\./);
   });
 });
+
+// Glama reads glama.json from the root of the public repository to let a
+// maintainer of an organisation's server claim its listing.
+const GLAMA = join(ROOT, "..", "mirror", "glama.json");
+
+describe.skipIf(!existsSync(GLAMA) || !existsSync(MIRROR_WORKFLOW))("Glama claim file", () => {
+  it("reaches the root of the public repository and names a maintainer", () => {
+    const mirror = readFileSync(MIRROR_WORKFLOW, "utf8");
+    expect(mirror).toContain("cp mirror/glama.json /tmp/public/glama.json");
+    const claim = JSON.parse(readFileSync(GLAMA, "utf8"));
+    expect(claim.$schema).toBe("https://glama.ai/mcp/schemas/server.json");
+    expect(claim.maintainers.length).toBeGreaterThan(0);
+    for (const login of claim.maintainers) expect(login).toMatch(/^[A-Za-z0-9-]+$/);
+  });
+});
