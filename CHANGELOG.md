@@ -4,6 +4,9 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+### Changed
+- **The package and registry descriptions open on what the standard is.** `package.json`, `server.json` and the first line of the README now begin "The definitive standard for SaaS metrics". The registries show the new text from the next release.
+
 ### Fixed
 - **The licence files are the Apache 2.0 text word for word.** `LICENSE` in the repository, in the npm package and in `gasp-ossie-validator` held the licence with sentences reworded, so GitHub and the directories that read it reported no licence. Each is now the text published by the Apache Software Foundation with the copyright line filled in. The licence itself is unchanged.
 

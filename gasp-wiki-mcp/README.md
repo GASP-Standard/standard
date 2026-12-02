@@ -1,6 +1,6 @@
 # gasp-standard-mcp
 
-MCP server for the [GASP Standard](https://gaspwiki.com), the Generally Accepted SaaS Principles standard for metric definitions, formulas, benchmarks and relationships.
+The definitive standard for SaaS metrics, as an MCP server. The [GASP Standard](https://gaspwiki.com) (Generally Accepted SaaS Principles) holds one authoritative definition, formula, benchmark and warehouse SQL query for each of 320 metrics, with the graph of how they relate.
 
 Works with Claude Code, Claude Desktop or any [MCP](https://modelcontextprotocol.io/)-compatible client. The package bundles a copy of the standard, so it runs offline. I maintain the standard and this server together. Each release carries the standard as it stood on the day I published it.
 

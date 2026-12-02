@@ -1,7 +1,7 @@
 {
   "name": "gasp-standard-mcp",
   "version": "1.27.0",
-  "description": "MCP server for the GASP Standard: SaaS metric definitions, formulas, benchmarks, the entity and metric graph, access governance, query generation and the Ossie readiness pipeline",
+  "description": "The definitive standard for SaaS metrics. One authoritative definition, formula, benchmark and warehouse SQL query for each of 320 metrics, with the graph of how they relate. MCP server for the GASP Standard.",
   "type": "module",
   "license": "Apache-2.0",
   "author": "Gareth O'Shea",
