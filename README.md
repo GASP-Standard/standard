@@ -27,6 +27,8 @@ The standard is published at **https://gaspwiki.com**. This repository holds its
 { "mcpServers": { "gasp-standard": { "command": "npx", "args": ["-y", "gasp-standard-mcp"] } } }
 ```
 
+[![GASP Standard MCP server](https://glama.ai/mcp/servers/GASP-Standard/standard/badges/score.svg)](https://glama.ai/mcp/servers/GASP-Standard/standard)
+
 **Map your warehouse.** `standard/gasp-adapter-schema.json` describes the adapter file, `standard/gasp-ossie-extension-v1.json` the GASP payloads in the Ossie documents GASP writes, and `standard/exports/gasp-adapter-template.json` lists every field to fill in. `validate_mapping` (also `validate_adapter`) checks a mapping and `generate_query` compiles a metric against it.
 
 **Load it into a semantic layer.** `standard/exports/ossie/` holds the Apache Ossie ontology, semantic model and mapping. `docs/ossie-spike.md` explains what the files contain and how the formulas were compiled into them.

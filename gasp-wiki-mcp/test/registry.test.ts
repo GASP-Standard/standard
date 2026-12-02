@@ -1,4 +1,5 @@
 import { describe, it, expect } from "vitest";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -103,4 +104,23 @@ describe.skipIf(!existsSync(GLAMA) || !existsSync(MIRROR_WORKFLOW))("Glama claim
     expect(claim.maintainers.length).toBeGreaterThan(0);
     for (const login of claim.maintainers) expect(login).toMatch(/^[A-Za-z0-9-]+$/);
   });
+});
+
+// GitHub reported no licence for the public repository on 2026-12-02 and Glama
+// graded it F: the three copies were Apache 2.0 with sentences reworded, which
+// no licence detector matches. Each copy is the text from apache.org with the
+// copyright line of the appendix filled in.
+const APACHE_2_0_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30";
+
+describe("Licence files", () => {
+  const copies = [join(ROOT, "LICENSE"), join(ROOT, "gasp-ossie-validator", "LICENSE"), join(ROOT, "..", "LICENSE")];
+  for (const path of copies) {
+    it.skipIf(!existsSync(path))(`${path.slice(join(ROOT, "..").length + 1)} is the Apache 2.0 text word for word`, () => {
+      const lines = readFileSync(path, "utf8").split("\n");
+      const owner = lines.filter((line) => /^ {3}Copyright \d{4}/.test(line));
+      expect(owner).toHaveLength(1);
+      const blank = lines.map((line) => (line === owner[0] ? "   Copyright [yyyy] [name of copyright owner]" : line)).join("\n");
+      expect(createHash("sha256").update(blank).digest("hex")).toBe(APACHE_2_0_SHA256);
+    });
+  }
 });

@@ -4,6 +4,9 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+### Fixed
+- **The licence files are the Apache 2.0 text word for word.** `LICENSE` in the repository, in the npm package and in `gasp-ossie-validator` held the licence with sentences reworded, so GitHub and the directories that read it reported no licence. Each is now the text published by the Apache Software Foundation with the copyright line filled in. The licence itself is unchanged.
+
 ## [1.27.0] - 2026-12-02
 
 ### Added
