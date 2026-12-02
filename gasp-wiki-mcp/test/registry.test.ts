@@ -106,6 +106,23 @@ describe.skipIf(!existsSync(GLAMA) || !existsSync(MIRROR_WORKFLOW))("Glama claim
   });
 });
 
+// A directory's submission form asks for a security contact (the Docker MCP
+// catalog's template, 2026-12-02) and GitHub shows SECURITY.md from the root of
+// the public repository. The address is one the standard's site publishes.
+const SECURITY = join(ROOT, "..", "mirror", "SECURITY.md");
+
+describe.skipIf(!existsSync(SECURITY) || !existsSync(MIRROR_WORKFLOW))("Security policy", () => {
+  it("reaches the root of the public repository and names where to report", () => {
+    const mirror = readFileSync(MIRROR_WORKFLOW, "utf8");
+    expect(mirror).toContain("cp mirror/SECURITY.md /tmp/public/SECURITY.md");
+    const text = readFileSync(SECURITY, "utf8");
+    const addresses = text.match(/mailto:[^)\s]+/g) ?? [];
+    expect(addresses).toEqual(["mailto:hello@gaspwiki.com"]);
+    expect(text).toContain("https://mcp.gaspwiki.com/mcp");
+    expect(text).not.toMatch(/\u2014|koinedata/i);
+  });
+});
+
 // GitHub reported no licence for the public repository on 2026-12-02 and Glama
 // graded it F: the three copies were Apache 2.0 with sentences reworded, which
 // no licence detector matches. Each copy is the text from apache.org with the
