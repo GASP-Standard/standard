@@ -10,6 +10,7 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ### Changed
 - **`customer_status`: "active" means at least one active paid subscription.** The field description names an account that moves from every paid plan to a free plan as churned and the Customer entry in the glossary says the same. A mapping that kept such an account `active` reports fewer Total Customers. The Ossie ontology, reference model and conformance models carry the new description.
+- **The MCP Registry name is `io.github.GASP-Standard/gasp-standard-mcp`** (`mcpName` in `package.json` and the name in `server.json`, `DECISIONS.md` 2026-12-02), where both read `dev.gasp/gasp-standard-mcp`, a name that was never published. `server.json` names the hosted endpoint `https://mcp.gaspwiki.com/mcp` and lists the npm package from this release on.
 - **Wording, with no change to any number.** The NPS entry says Passives count in the base and in neither percentage, where it said they were left out of the calculation. The GRR entry gives the period as the trailing 12 months, as the glossary did. The Rule of 40 note says the formula at the head of the entry is Rule of 40-M and that Rule of 40-O has no compiled formula. The prose of the metric files and the glossary is in British spelling (annualised, recognised); metric names and identifiers are as they were.
 
 ## [1.26.0] - 2026-11-27

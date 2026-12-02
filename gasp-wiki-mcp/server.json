@@ -1,6 +1,6 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "dev.gasp/gasp-standard-mcp",
+  "name": "io.github.GASP-Standard/gasp-standard-mcp",
   "title": "GASP Standard",
   "description": "SaaS metric definitions, formulas, benchmarks and relationships from the GASP Standard",
   "version": "1.26.0",
@@ -10,15 +10,10 @@
     "source": "github",
     "subfolder": "gasp-wiki-mcp"
   },
-  "packages": [
+  "remotes": [
     {
-      "registryType": "npm",
-      "identifier": "gasp-standard-mcp",
-      "version": "1.26.0",
-      "runtimeHint": "npx",
-      "transport": {
-        "type": "stdio"
-      }
+      "type": "streamable-http",
+      "url": "https://mcp.gaspwiki.com/mcp"
     }
   ]
 }

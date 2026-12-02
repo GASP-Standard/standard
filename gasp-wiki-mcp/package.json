@@ -29,7 +29,7 @@
     "governance",
     "access-control"
   ],
-  "mcpName": "dev.gasp/gasp-standard-mcp",
+  "mcpName": "io.github.GASP-Standard/gasp-standard-mcp",
   "main": "build/index.js",
   "bin": {
     "gasp-standard-mcp": "build/index.js",

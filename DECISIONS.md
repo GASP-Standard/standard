@@ -5,6 +5,21 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-02] The MCP Registry entry is `io.github.GASP-Standard/gasp-standard-mcp`, published from the mirror
+
+**Context.** The server was never in the official MCP Registry (`registry.modelcontextprotocol.io`), which Glama, the GitHub MCP registry and the smaller directories read. `server.json` named it `dev.gasp/gasp-standard-mcp`, a domain namespace the registry grants on proof of control of gasp.dev, and no document of this project refers to that domain (`docs/seo/listings.md`, research of 2026-12-01). The registry also compares the server name with `mcpName` in the npm tarball, and npm holds 1.26.0 under the old name. The owner's "Go" of 2026-12-02 was to prepare the entry; publishing it is the owner's.
+
+**Decision.**
+1. **The name is `io.github.GASP-Standard/gasp-standard-mcp`**, in `server.json` and as `mcpName` in `package.json`. It ties the entry to the public repository.
+2. **The entry lists the hosted endpoint alone until an npm release carries the name.** `server.json` at 1.26.0 holds `remotes` (`https://mcp.gaspwiki.com/mcp`, Streamable HTTP) and no `packages`, since the registry checks no package for a remote. The first release after 1.26.0 adds the npm package: `test/registry.test.ts` fails on a later version without it.
+3. **It is published by a workflow in the mirror**, `publish-mcp-registry.yml` (kept in `mirror/`, copied by `mirror.yml`), run by hand. The registry grants `io.github.GASP-Standard/*` to a workflow running in a repository of the organisation through GitHub OIDC, so no token is stored. `mcp-publisher` is pinned to v1.8.21 and its Sigstore bundle is verified before it runs, as the registry's guide does.
+
+**Alternatives rejected.** `com.gaspwiki/gasp-standard-mcp`: it needs a TXT record on the apex of gaspwiki.com and a private key kept somewhere. `mcp-publisher login github` on the owner's machine: the device flow cannot read organisation membership (registry issue #1468) and grants a personal namespace alone, and a personal access token is a secret to keep. Waiting for a release so that the first entry carries the npm package: the listing is worth having now and a later version adds it.
+
+**Consequences.** The registry holds one entry a version and refuses a version twice, so each release bumps `server.json` with `package.json` (the test holds them equal) and ends with a run of the workflow, after `npm publish` once the entry lists the package. The file was checked against the registry's own `/v0/validate` endpoint on 2026-12-02: valid, no issues. The name is hard to change once published.
+
+---
+
 ## [2026-12-02] A customer who moves from every paid plan to a free plan has churned
 
 **Context.** The standard implied the answer in three places (MRR's Exclude list, Total Customers and the Customer definition) and stated it nowhere, so a reader asking whether a downgrade to a free plan is churn or contraction found no sentence to quote. The research of 2026-12-01 (`docs/seo/rule-research.md`, section 2) found practice agreed on the two points that matter: the customer leaves the customer count, and Net Revenue Retention (NRR) and Gross Revenue Retention (GRR) lose the whole amount. Seven listed companies say so by the way they define a paying customer, the SaaS Metrics Standards Board says so in words and Stripe, Baremetrics and ProfitWell document it. ChartMogul's default setting dissents. The owner's word on 2026-12-02 was "Go" to the recommendation: write it and leave out the clause on a 100% discount.
