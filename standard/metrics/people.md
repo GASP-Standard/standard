@@ -1,6 +1,6 @@
 # People (HR) Metrics
 
-Metrics for measuring workforce health, engagement and organizational effectiveness.
+Metrics for measuring workforce health, engagement and organisational effectiveness.
 
 ---
 
@@ -64,7 +64,7 @@ Turnover Rate = Employees departed / Average headcount × 100
 
 Employee Turnover Rate is reported per department, with leavers and headcount counted within each department.
 
-Calculate monthly or annually. Annualize for comparability.
+Calculate monthly or annually. Annualise for comparability.
 
 **Benchmarks (Annual):**
 - Below 10%: Excellent retention
@@ -73,7 +73,7 @@ Calculate monthly or annually. Annualize for comparability.
 - 20-25%: High for tech, investigate
 - Above 25%: Critical
 
-**Context:** US voluntary turnover averaged 13.5% in 2025 (down from 17.3% in 2023). Tech sector runs 13-25% due to competitive demand for specialized skills. Average tech tenure is 2-3 years vs 4.1 years overall.
+**Context:** US voluntary turnover averaged 13.5% in 2025 (down from 17.3% in 2023). Tech sector runs 13-25% due to competitive demand for specialised skills. Average tech tenure is 2-3 years vs 4.1 years overall.
 
 **Sources:**
 - [BambooHR: Turnover Benchmarks 2025](https://www.bamboohr.com/resources/guides/turnover-benchmarks)
@@ -434,7 +434,7 @@ Diversity Hiring = URG hires / Total hires × 100
 
 | Metric | Type | Primary Indicator Of |
 |--------|------|---------------------|
-| Headcount | Size | Organizational scale |
+| Headcount | Size | Organisational scale |
 | Revenue per Employee | Productivity | Workforce efficiency |
 | Employee Turnover | Retention | Workforce stability |
 | Regrettable Turnover | Retention | High performer retention |

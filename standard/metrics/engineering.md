@@ -2,7 +2,7 @@
 
 Metrics for measuring platform health, reliability and engineering productivity.
 
-**DORA Framework:** Delivery metrics follow the [DORA (DevOps Research and Assessment)](https://dora.dev/) framework, the research program behind the annual State of DevOps reports. DORA research shows that high-performing teams are 2x more likely to exceed profitability targets.
+**DORA Framework:** Delivery metrics follow the [DORA (DevOps Research and Assessment)](https://dora.dev/) framework, the research programme behind the annual State of DevOps reports. DORA research shows that high-performing teams are 2x more likely to exceed profitability targets.
 
 ---
 
@@ -99,7 +99,7 @@ Incident Count = Total incidents reported
 
 Incident Count is reported per severity and per incident type (availability, performance, security and data).
 
-Categorize by severity:
+Categorise by severity:
 - SEV1/P1: Critical, full outage
 - SEV2/P2: Major, significant degradation
 - SEV3/P3: Minor, limited impact
@@ -303,7 +303,7 @@ Headroom is the complement of Infrastructure Utilization (1 minus utilization).
 Vulnerability Count = Count of open vulnerabilities at period end
 ```
 
-**Categorize by severity:** Critical, High, Medium, Low
+**Categorise by severity:** Critical, High, Medium, Low
 
 **Targets:**
 - Critical: 0 (fix immediately)

@@ -5,6 +5,53 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-02] A customer who moves from every paid plan to a free plan has churned
+
+**Context.** The standard implied the answer in three places (MRR's Exclude list, Total Customers and the Customer definition) and stated it nowhere, so a reader asking whether a downgrade to a free plan is churn or contraction found no sentence to quote. The research of 2026-12-01 (`docs/seo/rule-research.md`, section 2) found practice agreed on the two points that matter: the customer leaves the customer count, and Net Revenue Retention (NRR) and Gross Revenue Retention (GRR) lose the whole amount. Seven listed companies say so by the way they define a paying customer, the SaaS Metrics Standards Board says so in words and Stripe, Baremetrics and ProfitWell document it. ChartMogul's default setting dissents. The owner's word on 2026-12-02 was "Go" to the recommendation: write it and leave out the clause on a 100% discount.
+
+**Decision.**
+1. **A paragraph under MRR**, "A move to a free plan", between late payment and stepped prices in `standard/metrics/core.md`: the MRR the customer held is Churned MRR and they are a churned customer on the day the paid plan ends. A customer who moves one subscription to a free plan and keeps another that is paid has contracted. A return to a paid plan is Reactivation MRR. The Board's sentence on the customer count is quoted and its page is in the entry's sources (read at the source on 2026-12-02).
+2. **A row in the table "When a contract starts or ends"**, printed from `MOVEMENT_ROWS` in `gasp-wiki-mcp/src/recurring.ts`, so `core.md`, the churn article and the calculator page carry the same row.
+3. **The data says the same.** The Customer entry in `standard/definitions.md` gains a line, and the `customer_status` description in `ontology.json` reads "at least one active paid subscription", with an account that moves from every paid plan to a free plan named as churned.
+4. **A ruling page**, `is-a-downgrade-to-a-free-plan-churn`, quoting the paragraph.
+
+**Alternatives rejected.** The clause on a full discount (a customer whose price falls to nothing): Stripe and the Board's test of generating revenue point one way and ChartMogul the other, so the standard stays silent. Calling the lost MRR contraction: the standard's Contraction MRR comes from customers who remain customers, and one who pays nothing is no longer one. A new kind of change in the calculator: a move to a free plan is the paid subscription ending, which `movement(item, "end", otherMrr)` already answers as Churned MRR, or as Contraction MRR when the customer keeps another paid subscription.
+
+**Consequences.** No formula changes. The CEL derivation already writes a `churn` event when a customer ends at 0 (rule 5 in `cel.md`), so Churned MRR, Logo Churn Rate, NRR and GRR return the values they did. A mapping that kept an account on a free plan alone as `active` sees Total Customers fall, which corrects a mapping the Customer definition already ruled out ("Not: Trial users, free tier users"). The Ossie ontology, the reference model and six conformance files are regenerated for the field description. `recurring.test.ts` holds the row, the two sentences, the glossary line and the description, and fails if a full-discount clause enters `core.md`. It ships with the next release of `gasp-standard-mcp`.
+
+---
+
+## [2026-12-02] Text fixes that change no number: NPS Passives, GRR's period, the Rule of 40 forms and British spelling
+
+**Context.** Writing the rulings on 2026-12-01 turned up places where the standard's prose disagreed with itself or with a formula (`TODO.md` backlog). Four could be fixed in words alone. The rulings and comparisons quote the standard word for word, so each fix moves with the quotations that read it.
+
+**Decision.**
+1. **NPS.** `core.md` said "Passives are not included in the calculation" while the formula divides by every respondent, as the industry does. It now reads "Each percentage is a share of every respondent, so Passives count in the base and in neither percentage."
+2. **GRR's period.** `core.md` said "typically annually" and `definitions.md` "trailing 12 months". `core.md` now says the GASP Standard measures GRR over the trailing 12 months, as it does NRR.
+3. **Rule of 40.** The dual-lens note gives Rule of 40-O as growth plus Contribution Margin (GM-O) and the canonical formula adds EBITDA margin to growth in `metric.arr`. The note now says the formula at the head of the entry is Rule of 40-M, the one the standard compiles, and that Rule of 40-O is worked out from ARR-O and GM-O with no compiled formula of its own.
+4. **British spelling in prose** across the metric files and `definitions.md` (annualised, normalising, recognised and the rest), with the two ACV strings in `ontology.json`. The ACV quotations in `src/lib/rulings/bookings.ts` and `src/lib/comparisons.ts` follow.
+
+**Alternatives rejected.** Renaming the metrics and terms spelt the American way in the same pass (Utilization Rate, License Utilization, Realization Rate, Recognized vs Billed, the heading "Customer (Account, Organization)", "License"): a name is a slug, an address, a graph label and an alias, so each rename is a redirect and a change to what `lookup_metric` resolves. That is the owner's decision and is listed in `TODO.md`. "Annualized Run Rate" stays as one of the names Run-Rate Revenue answers to, since people search it. Giving Rule of 40-O a compiled form: it would add a formula the entry never had.
+
+**Consequences.** No formula, field value or identifier changes and no compiled number moves. The Rule of 40 sentence is a reading of the entry as it stood and the owner may want it worded another way. The remaining disagreements in the backlog (CSAT's wording, CAC's Include list against `cost_function`, Pipeline Coverage with no close-date filter, the two Activation Rates, ACV on a ramp) are open.
+
+---
+
+## [2026-12-02] Search: rulings on billing and collections, and links to rulings from glossary pages and articles
+
+**Context.** The record of 2026-12-01 left `metrics/revops.md` outside the files a ruling can quote, so the questions on DSO and collections waited. Glossary pages and research articles named no ruling, so the 69 ruling pages took their links from metric pages, the index and the header alone.
+
+**Decision.**
+1. **A twelfth topic, "Billing, collections and revenue recognition"**, with 17 rulings in `src/lib/rulings/revops.ts` (DSO and bad debt on revenue or billings, deferred against unbilled revenue, the aging date, the Collections Effectiveness Index, partial payments, forecast and commit accuracy, the discount rate, renewal notices, invoice and quote cycle time). `metrics/revops.md` joins `StandardFile`. With the ruling on a move to a free plan the list holds 87.
+2. **A glossary page lists the rulings that name it** under `#rulings` and the comparisons that have it as a side under `#comparisons` (`rulingsForPage`, `comparisonsForPage`).
+3. **A research article names its rulings** in an optional `rulings` frontmatter list (12 at most), printed as "Rulings on this subject" after the body and at the foot of the Markdown twin. The churn article names 12.
+
+**Alternatives rejected.** Rulings on three revops questions where the entry's prose and its formula disagree (below): a page would have to pick one. A sentence on the calculator page pointing at the rulings index a second time.
+
+**Consequences.** Three disagreements found while writing the revops rulings wait for the owner in `TODO.md`: DSO is defined as "Average days to collect payment after invoicing" and computed as a ratio of receivables to revenue; the Prepaid Credit Balance is called part of the deferred revenue balance while that balance reads the revenue schedule by subscription; Discount Rate prints "(List price - Sold price) / List price" over a definition and a canonical formula on quotes sent. Questions dropped for want of a deciding sentence: unbilled revenue in DSO, forecast accuracy by category, bad debt as churn.
+
+---
+
 ## [2026-12-01] Search: rulings across the whole standard, comparison pages and a benchmarks hub
 
 **Context.** The seventeen rulings built earlier in the day cover one subject, what counts as recurring revenue. The owner's next word was "The goal right now is search visibility. Spawn pages that draw folks in." People search three other shapes the standard already answers: a disputed question about any metric ("does CAC include salaries", "can GRR be over 100%"), a pair ("NRR vs GRR", "bookings vs billings") and a benchmark ("good NRR for SaaS").

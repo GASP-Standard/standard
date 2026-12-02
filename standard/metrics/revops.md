@@ -368,11 +368,11 @@ Payment Method Distribution is reported per method: one share for each method, w
 
 ### Recognized vs Billed
 
-**Definition:** Ratio of recognized revenue to billed revenue.
+**Definition:** Ratio of recognised revenue to billed revenue.
 
 **Formula:**
 ```
-Recognized/Billed = Recognized revenue / Billed revenue
+Recognized/Billed = Recognised revenue / Billed revenue
 ```
 
 **What it tells you:** Revenue recognition timing vs cash collection.
@@ -381,11 +381,11 @@ Recognized/Billed = Recognized revenue / Billed revenue
 
 ### Deferred Revenue Balance
 
-**Definition:** Revenue billed but not yet recognized. A balance of cumulative billings less cumulative recognized revenue, independent of when cash is received.
+**Definition:** Revenue billed but not yet recognised. A balance of cumulative billings less cumulative recognised revenue, independent of when cash is received.
 
 **Formula:**
 ```
-Deferred Revenue = Cumulative billings - Cumulative recognized revenue
+Deferred Revenue = Cumulative billings - Cumulative recognised revenue
 ```
 
 **What it tells you:** Revenue already billed that the company still owes in service.
@@ -396,11 +396,11 @@ The [Prepaid Credit Balance](finance.md#prepaid-credit-balance) is the part of t
 
 ### Unbilled Revenue
 
-**Definition:** Revenue recognized but not yet invoiced.
+**Definition:** Revenue recognised but not yet invoiced.
 
 **Formula:**
 ```
-Unbilled Revenue = Recognized revenue - Billed revenue (where recognition > billing)
+Unbilled Revenue = Recognised revenue - Billed revenue (where recognition > billing)
 ```
 
 **What it tells you:** Service already delivered that billing has to catch up on.
@@ -409,11 +409,11 @@ Unbilled Revenue = Recognized revenue - Billed revenue (where recognition > bill
 
 ### Revenue Recognition Accuracy
 
-**Definition:** Percentage of revenue correctly recognized per ASC 606.
+**Definition:** Percentage of revenue correctly recognised per ASC 606.
 
 **Formula:**
 ```
-Recognition Accuracy = Revenue recognized correctly / Total revenue × 100
+Recognition Accuracy = Revenue recognised correctly / Total revenue × 100
 ```
 
 **Target:** 100%

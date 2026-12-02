@@ -71,7 +71,7 @@ The per-account composite is built upstream and lands on the customer record as 
 | Payment health | 5-10% | Do they pay on time? |
 | Onboarding completion | 5-10% | Did they fully onboard? |
 
-**Important:** Weights should be customized based on correlation with actual churn in your business. Usage and adoption typically carry the most weight. Segment customers (by size, industry, lifecycle stage) for more accurate scoring.
+**Important:** Weights should be customised based on correlation with actual churn in your business. Usage and adoption typically carry the most weight. Segment customers (by size, industry, lifecycle stage) for more accurate scoring.
 
 **Reference weighting (a starting point, not canon):** for a team building its first score. The weights are yours: replace them once you can test each signal against your own churn.
 

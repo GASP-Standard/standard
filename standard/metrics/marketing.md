@@ -31,7 +31,7 @@ Visitor-to-Lead = Leads captured / Visitors × 100
 ```
 
 **Benchmarks:**
-- Below 2%: Below average, optimize capture
+- Below 2%: Below average, optimise capture
 - 2-3%: Average for B2B websites
 - 3-7%: Good (majority of SaaS market)
 - 7-12%: Excellent / top performers
@@ -73,11 +73,11 @@ Leads are reported per lead source (such as organic, paid, referral, direct and 
 **Definition:** Leads that have demonstrated sufficient engagement and intent to warrant sales attention, based on criteria established between marketing and sales.
 
 **MQL criteria (typical):**
-- **Behavioral:** Demo requests, pricing page visits, content downloads, webinar attendance
+- **Behavioural:** Demo requests, pricing page visits, content downloads, webinar attendance
 - **Firmographic:** Company size, industry, role matches ICP
 - **Engagement:** Lead score threshold reached
 
-**High-intent signals (prioritize these):**
+**High-intent signals (prioritise these):**
 - Demo/trial requests
 - Pricing page visits
 - Buying guide downloads
@@ -152,7 +152,7 @@ MQL-to-SQL Rate is reported per lead source.
 
 **By lead scoring approach:**
 - Basic demographic scoring: ~20%
-- Behavioral scoring models: 39-40%
+- Behavioural scoring models: 39-40%
 
 **Speed-to-lead impact:**
 - Response within 1 hour: 53% conversion
@@ -192,7 +192,7 @@ SQL-to-Opp = Opportunities created / SQLs × 100
 LVR = (Qualified leads this month - Qualified leads last month) / Qualified leads last month × 100
 ```
 
-**Origin:** Popularized by Jason Lemkin (SaaStr), who calls it "the most important metric in SaaS" because it predicts future revenue 12-18 months out.
+**Origin:** Popularised by Jason Lemkin (SaaStr), who calls it "the most important metric in SaaS" because it predicts future revenue 12-18 months out.
 
 **Why it matters:** Revenue reports deals that already closed. LVR moves months earlier, because this month's qualified leads become the pipeline that closes later.
 
@@ -308,7 +308,7 @@ Cost per MQL = Marketing spend / MQLs generated
 Marketing Sourced Pipeline = Sum of opportunity value where first touch = marketing
 ```
 
-**Benchmark:** Strong programs generate 30-50% of sales pipeline from marketing.
+**Benchmark:** Strong programmes generate 30-50% of sales pipeline from marketing.
 
 **What it tells you:** Marketing's contribution to sales pipeline.
 

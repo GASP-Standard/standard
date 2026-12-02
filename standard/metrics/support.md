@@ -342,7 +342,7 @@ Cost per Ticket = Total support team cost / Total tickets resolved
 Self-Service Rate = Self-service resolutions / (Self-service + Tickets) × 100
 ```
 
-Self-service resolutions are deflections: help center or chatbot sessions that ended without a ticket. Raw help center views overstate the rate.
+Self-service resolutions are deflections: help centre or chatbot sessions that ended without a ticket. Raw help centre views overstate the rate.
 
 **Benchmarks:**
 - Below 20%: Low self-service adoption
@@ -350,7 +350,7 @@ Self-service resolutions are deflections: help center or chatbot sessions that e
 - 40-60%: Good
 - Above 60%: Excellent
 
-**What it tells you:** How much support demand the help center and chatbot absorb before a ticket is raised.
+**What it tells you:** How much support demand the help centre and chatbot absorb before a ticket is raised.
 
 ---
 

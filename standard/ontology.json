@@ -1512,7 +1512,7 @@
         "churned",
         "dormant"
       ],
-      "description": "Customer lifecycle status; active means at least one active subscription, pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage",
+      "description": "Customer lifecycle status; active means at least one active paid subscription (an account that moves from every paid plan to a free plan is churned), pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage",
       "metricCount": 23
     },
     {
@@ -6380,7 +6380,7 @@
     {
       "id": "tcv",
       "label": "TCV (Total Contract Value)",
-      "definition": "The total value of a contract over its full term, including one-time fees and multi-year commitments. Distinct from Bookings (period-attributable) and ACV (annualized).",
+      "definition": "The total value of a contract over its full term, including one-time fees and multi-year commitments. Distinct from Bookings (period-attributable) and ACV (annualised).",
       "provenance": "definitions.md: TCV (Total Contract Value)"
     }
   ],
@@ -7675,7 +7675,7 @@
         "to": "tcv",
         "type": "PRODUCES",
         "cardinality": "N:1",
-        "description": "Closed-won opportunities produce TCV (Total Contract Value). Distinct from Bookings (period-attributable) and ACV (annualized): TCV captures the full multi-year commitment value.",
+        "description": "Closed-won opportunities produce TCV (Total Contract Value). Distinct from Bookings (period-attributable) and ACV (annualised): TCV captures the full multi-year commitment value.",
         "provenance": "Salesforce Opportunity Amount across full term, CFO reporting"
       },
       {

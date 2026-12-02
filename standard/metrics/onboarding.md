@@ -40,7 +40,7 @@ TTFV = Median of (First value milestone date - Contract start date)
 - Sales-led: Slightly faster (paid upfront, motivated)
 - Product-led: Longer (free trials attract less committed users)
 
-**What it tells you:** How quickly customers realize value, which feeds directly into retention.
+**What it tells you:** How quickly customers realise value, which feeds directly into retention.
 
 **Sources:**
 - [Userpilot: Time-to-Value Benchmark Report 2024](https://userpilot.com/blog/time-to-value-benchmark-report-2024/)
@@ -68,7 +68,7 @@ Time to Go-Live = Median of (Go-live date - Contract start date)
 Time to Full Adoption = Median of (Full adoption date - Contract start date)
 ```
 
-**What it tells you:** How long until customers are fully utilizing what they paid for.
+**What it tells you:** How long until customers are fully using what they paid for.
 
 ---
 
@@ -87,7 +87,7 @@ Onboarding Duration = Median of (Onboarding complete date - Onboarding start dat
 
 ### Onboarding Completion Rate
 
-**Definition:** Percentage of customers who complete the onboarding program.
+**Definition:** Percentage of customers who complete the onboarding programme.
 
 **Formula:**
 ```
@@ -379,9 +379,9 @@ Measured as a snapshot at the go-live milestone.
 
 | Metric | Type | Primary Indicator Of |
 |--------|------|---------------------|
-| Time to First Value | Time | Speed to value realization |
+| Time to First Value | Time | Speed to value realisation |
 | Time to Go-Live | Time | Implementation speed |
-| Onboarding Completion Rate | Completion | Program effectiveness |
+| Onboarding Completion Rate | Completion | Programme effectiveness |
 | On-Time Completion | Completion | Timeline predictability |
 | Onboarding CSAT | Quality | Experience quality |
 | Cost per Onboarding | Efficiency | Unit economics |

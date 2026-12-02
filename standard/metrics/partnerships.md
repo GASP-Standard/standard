@@ -8,7 +8,7 @@ Metrics for measuring partner ecosystem performance and channel revenue.
 
 ### Total Active Partners
 
-**Definition:** Number of partners actively engaged in the program.
+**Definition:** Number of partners actively engaged in the programme.
 
 **Formula:**
 ```
@@ -27,7 +27,7 @@ Total Active Partners is reported per partner type.
 
 ### Partner Tier Distribution
 
-**Definition:** Breakdown of partners by program tier.
+**Definition:** Breakdown of partners by programme tier.
 
 **Tiers (typical):**
 - Registered / Affiliate
@@ -44,7 +44,7 @@ Tier Distribution = Partners in tier / Total partners × 100
 
 Partner Tier Distribution is reported per tier: one share for each tier, with the shares summing to 100%.
 
-**What it tells you:** A rising share in the Gold and Platinum tiers means more partners are reaching the upper levels of the program.
+**What it tells you:** A rising share in the Gold and Platinum tiers means more partners are reaching the upper levels of the programme.
 
 ---
 
@@ -82,7 +82,7 @@ Partner Churn Rate = Partners active at start of period who left in the period /
 
 Partner Churn Rate is reported per partner tier and per partner type. Each partner counts in the tier and the type held on the first day of the period.
 
-**What it tells you:** Partner program health and competitiveness.
+**What it tells you:** Partner programme health and competitiveness.
 
 ---
 
@@ -291,7 +291,7 @@ Joint Activities = Count of co-marketing activities in period
 Partner NPS = % Promoters - % Detractors
 ```
 
-**What it tells you:** Partner satisfaction with the program.
+**What it tells you:** Partner satisfaction with the programme.
 
 ---
 
@@ -314,7 +314,7 @@ Partner Margin = Partner compensation / Partner-sourced revenue × 100
 
 **Formula:**
 ```
-Cost of Partner Acquisition = Partner program costs / New partners recruited
+Cost of Partner Acquisition = Partner programme costs / New partners recruited
 ```
 
 ---
@@ -334,11 +334,11 @@ Average annual partner revenue is Average Partner Revenue measured over a 12-mon
 
 ### Partner ROI
 
-**Definition:** Return on investment in partner program.
+**Definition:** Return on investment in partner programme.
 
 **Formula:**
 ```
-Partner ROI = (Partner-sourced revenue - Partner program costs) / Partner program costs × 100
+Partner ROI = (Partner-sourced revenue - Partner programme costs) / Partner programme costs × 100
 ```
 
 ---
@@ -420,5 +420,5 @@ Marketplace % = Marketplace revenue / Total revenue × 100
 | Deal Registration-to-Close | Deal Flow | Partner effectiveness |
 | Partner Win Rate | Deal Flow | Partner quality |
 | Certification Rate | Engagement | Partner investment |
-| Partner NPS | Engagement | Program health |
-| Partner ROI | Economics | Program efficiency |
+| Partner NPS | Engagement | Programme health |
+| Partner ROI | Economics | Programme efficiency |

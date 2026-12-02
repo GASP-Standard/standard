@@ -243,6 +243,7 @@ Capital efficiency metric: Net burn divided by net new ARR. Popularised by David
 ### Customer
 An entity (company/account) with a paid subscription.
 - **Not:** Trial users, free tier users
+- **A move to a free plan:** A customer who leaves every paid plan for a free plan is a churned customer from the day the paid plan ends and holds the `customer_status` `churned`
 - **Fixed-term:** An account whose only paid contracts are [fixed-term revenue](#fixed-term-revenue) holds the `customer_status` `fixed_term`. It has no MRR, so it stays out of Total Customers and Logo Churn Rate until a contract that counts in MRR starts
 - **Pay-as-you-go:** An account that buys usage with no subscription, on demand or as credit packs, holds the `customer_status` `pay_as_you_go`. It stays out of Total Customers and Logo Churn Rate and is followed by Consumption Net Revenue Retention
 - **Counting:** One customer = one billing entity, regardless of users
@@ -357,7 +358,7 @@ Costs of running the business (excluding COGS).
 
 ### EBITDA
 Earnings before interest, taxes, depreciation and amortisation.
-- **Formula:** Net income + Interest + Taxes + Depreciation + Amortization
+- **Formula:** Net income + Interest + Taxes + Depreciation + Amortisation
 
 ### Burn Rate
 Net cash consumed per month.

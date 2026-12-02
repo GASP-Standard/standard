@@ -188,7 +188,7 @@ Opportunity-to-Close = Closed Won / (Closed Won + Closed Lost) × 100
 
 ### ACV (Annual Contract Value)
 
-**Definition:** The annualized value of a contract, normalizing multi-year deals to a single year. Aggregated, it is the average ACV of new contracts signed in the period.
+**Definition:** The annualised value of a contract, normalising multi-year deals to a single year. Aggregated, it is the average ACV of new contracts signed in the period.
 
 **Formula (single contract):**
 ```
@@ -202,12 +202,12 @@ Average ACV = Sum of ACV for all deals / Number of deals
 
 **Example:** A 3-year contract worth $150K (excluding setup fees) = $50K ACV.
 
-For monthly contracts, annualize: Monthly value × 12
+For monthly contracts, annualise: Monthly value × 12
 
 **Excludes:** One-time fees (setup, implementation, training). A [fixed-term contract](core.md#mrr-monthly-recurring-revenue), one under 12 months with no renewal, carries no ACV: its value is in TCV and Bookings alone.
 
 **ACV vs ARR:**
-- **ACV** = Value of a single contract, annualized
+- **ACV** = Value of a single contract, annualised
 - **ARR** = Total recurring revenue across all customers at a point in time
 
 **Typical ranges:**
@@ -226,14 +226,14 @@ For monthly contracts, annualize: Monthly value × 12
 
 ### Average Deal Size
 
-**Definition:** The average total value of deals won in the period (total contract value, not annualized).
+**Definition:** The average total value of deals won in the period (total contract value, not annualised).
 
 **Formula:**
 ```
 Average Deal Size = Total contract value of closed deals / Number of deals
 ```
 
-**Difference from ACV:** Average Deal Size uses total contract value (TCV). ACV annualizes multi-year deals.
+**Difference from ACV:** Average Deal Size uses total contract value (TCV). ACV annualises multi-year deals.
 
 **Example:** A 3-year, $150K deal = $150K deal size, but $50K ACV.
 

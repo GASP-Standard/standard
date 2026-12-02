@@ -464,7 +464,7 @@ datasets:
       - name: gasp_acv
         expression:
           sql: AVG(acv) FILTER (WHERE contract_event_type = 'new_contract')
-        description: ACV (Annual Contract Value). The annualized value of a contract, normalizing multi-year deals to a single year. Aggregated, it is the average ACV of new contracts signed in the period.
+        description: ACV (Annual Contract Value). The annualised value of a contract, normalising multi-year deals to a single year. Aggregated, it is the average ACV of new contracts signed in the period.
         datatype: Decimal
         ai_context:
           synonyms:
@@ -754,7 +754,7 @@ datasets:
       - name: customer_status
         expression:
           sql: customer_status
-        description: Customer lifecycle status; active means at least one active subscription, pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
+        description: Customer lifecycle status; active means at least one active paid subscription (an account that moves from every paid plan to a free plan is churned), pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
         datatype: String
         ai_context:
           instructions: One of trial, active, pay_as_you_go, fixed_term, churned, dormant
@@ -2052,7 +2052,7 @@ datasets:
       - name: gasp_total_active_partners
         expression:
           sql: COUNT(DISTINCT partner_id) FILTER (WHERE partner_status = 'active')
-        description: Total Active Partners. Number of partners actively engaged in the program.
+        description: Total Active Partners. Number of partners actively engaged in the programme.
         datatype: Integer
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/partnerships/total-active-partners."
@@ -2066,7 +2066,7 @@ datasets:
       - name: gasp_total_active_partners_by_partner_type
         expression:
           sql: COUNT(DISTINCT partner_id) FILTER (WHERE partner_status = 'active')
-        description: Total Active Partners, by_partner_type breakdown. Number of partners actively engaged in the program.
+        description: Total Active Partners, by_partner_type breakdown. Number of partners actively engaged in the programme.
         datatype: Integer
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/partnerships/total-active-partners. Broken down by partner_type: report one value per partner_type by grouping on the partner_type field of each dataset the expression reads."
@@ -4209,7 +4209,7 @@ datasets:
       - name: gasp_realization_rate
         expression:
           sql: (CAST(COALESCE(SUM(billed_revenue), 0) AS DECIMAL) / NULLIF(COALESCE(SUM((billed_hours * standard_rate)), 0), 0))
-        description: Realization Rate. Actual revenue realized vs potential revenue at standard rates.
+        description: Realization Rate. Actual revenue realised vs potential revenue at standard rates.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/realization-rate."
@@ -4661,7 +4661,7 @@ datasets:
       - name: gasp_recognized_vs_billed
         expression:
           sql: (CAST(COALESCE(SUM(recognized_revenue), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(billed_amount), 0), 0))
-        description: Recognized vs Billed. Ratio of recognized revenue to billed revenue.
+        description: Recognized vs Billed. Ratio of recognised revenue to billed revenue.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/recognized-vs-billed."
@@ -4675,7 +4675,7 @@ datasets:
       - name: gasp_unbilled_revenue
         expression:
           sql: COALESCE(SUM(GREATEST((recognized_revenue - billed_amount), 0)), 0)
-        description: Unbilled Revenue. Revenue recognized but not yet invoiced.
+        description: Unbilled Revenue. Revenue recognised but not yet invoiced.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/unbilled-revenue."
@@ -4689,7 +4689,7 @@ datasets:
       - name: gasp_revenue_recognition_accuracy
         expression:
           sql: (CAST(COALESCE(SUM(recognized_revenue) FILTER (WHERE recognition_correct = TRUE), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(recognized_revenue), 0), 0))
-        description: Revenue Recognition Accuracy. Percentage of revenue correctly recognized per ASC 606.
+        description: Revenue Recognition Accuracy. Percentage of revenue correctly recognised per ASC 606.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/revenue-recognition-accuracy."
@@ -6373,7 +6373,7 @@ datasets:
       - name: gasp_partner_tier_distribution
         expression:
           sql: SUM(value)
-        description: Partner Tier Distribution. Breakdown of partners by program tier.
+        description: Partner Tier Distribution. Breakdown of partners by programme tier.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/partnerships/partner-tier-distribution. Broken down by partner_tier: report one value per partner_tier. Staged (total): gasp_staged_gasp_partner_tier_distribution holds one row per reporting period, so filter its period_start to one period. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
@@ -7464,7 +7464,7 @@ datasets:
       - name: gasp_partner_roi
         expression:
           sql: SUM(value)
-        description: Partner ROI. Return on investment in partner program.
+        description: Partner ROI. Return on investment in partner programme.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/partnerships/partner-roi. Staged (period bound in filter): gasp_staged_gasp_partner_roi holds one row per reporting period, so filter its period_start to one period. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
@@ -7872,7 +7872,7 @@ datasets:
       - name: gasp_average_deal_size
         expression:
           sql: SUM(value)
-        description: Average Deal Size. The average total value of deals won in the period (total contract value, not annualized).
+        description: Average Deal Size. The average total value of deals won in the period (total contract value, not annualised).
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/sales/average-deal-size. Staged (period bound in filter): gasp_staged_gasp_average_deal_size holds one row per reporting period, so filter its period_start to one period. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
@@ -10117,7 +10117,7 @@ datasets:
       - name: gasp_deferred_revenue_balance
         expression:
           sql: SUM(value)
-        description: Deferred Revenue Balance. Revenue billed but not yet recognized. A balance of cumulative billings less cumulative recognized revenue, independent of when cash is received.
+        description: Deferred Revenue Balance. Revenue billed but not yet recognised. A balance of cumulative billings less cumulative recognised revenue, independent of when cash is received.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/deferred-revenue-balance. Staged (to_date): gasp_staged_gasp_deferred_revenue_balance holds one row per reporting period, so filter its period_start to one period. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
@@ -11539,7 +11539,7 @@ datasets:
       - name: gasp_onboarding_completion
         expression:
           sql: SUM(value)
-        description: Onboarding Completion Rate. Percentage of customers who complete the onboarding program.
+        description: Onboarding Completion Rate. Percentage of customers who complete the onboarding programme.
         datatype: Decimal
         ai_context:
           instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/onboarding/onboarding-completion-rate. Staged (period bound in filter): gasp_staged_gasp_onboarding_completion holds one row per reporting period, so filter its period_start to one period. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."

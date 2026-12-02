@@ -81,6 +81,7 @@ The third column says whether the revenue can count against Revenue Churn Rate a
 | A payment is late and the subscription stays open | Nothing in MRR moves. The subscription keeps its MRR and the customer stays a customer while the invoice is collected |
 | A customer stops paying inside a committed term and the contract stays in force | Nothing in MRR moves. The contract is invoiced and keeps its MRR until the day it ends |
 | The subscription is cancelled for non-payment | Churned MRR and a churned customer, on the day the cancellation takes effect and the subscription ends |
+| A customer moves from every paid plan to a free plan | Churned MRR and a churned customer, on the day the paid plan ends |
 | A fixed-term contract ends, on schedule or early | Nothing in MRR, in churn or in contraction |
 | A customer with fixed-term revenue alone signs a contract that counts | New MRR from that contract's start date |
 | A second short contract follows the first with no break | New MRR from the second contract's start date. The first term stays fixed-term revenue |
@@ -93,6 +94,8 @@ In the data the `subscription` dataset and the ledger hold the contracts that co
 **A right to cancel and notice:** The stated term and the renewal provision decide the test. A clause that lets the customer cancel for convenience changes neither, so the contract counts at its stated value until an ending takes effect. Notice of a future ending moves nothing in MRR or ARR until that day. On that day it is Churned MRR for a customer left with no MRR and Contraction MRR for one who keeps another subscription. [CARR net of known churn](finance.md#carr-contracted-annual-recurring-revenue) takes a cancellation off from the day notice is given.
 
 **Late payment:** A subscription with a payment overdue keeps its MRR and its customer stays a customer while the invoice is collected. When the subscription is cancelled for non-payment it is Churned MRR and a churned customer on the day the cancellation takes effect and the subscription ends, which can fall after the day the payment was missed. A contract with a committed term, one the customer has agreed to pay for to its last day, is read the same way. While the company holds the customer to the term the contract is invoiced and keeps its MRR, whatever has been paid and whenever the customer asked to leave. It is Churned MRR and a churned customer on the day the contract ends, whether the company ends it early or the term runs out with no renewal. An invoice left unpaid stays in [Billings](finance.md#billings) under its payment status and enters [Bad Debt Rate](finance.md#bad-debt-rate) when it is written off. A customer who pays and comes back after the subscription has ended returns as [Reactivation MRR](#reactivation-mrr).
+
+**A move to a free plan:** A customer who leaves every paid plan for a free plan has stopped paying and is no longer a customer, though their users may stay. The SaaS Metrics Standards Board limits the customer count to "those customers that are currently on contract and generating revenue". The MRR they held is Churned MRR and they are a churned customer on the day the paid plan ends, so they leave [Total Customers](#total-customers) and count as lost in [Logo Churn Rate](#logo-churn-rate-customer-churn), [Net Revenue Retention](#net-revenue-retention-nrr) and [Gross Revenue Retention](#gross-revenue-retention-grr). A customer who moves one subscription to a free plan and keeps another that is paid has contracted, as with any downgrade. In the data a free plan carries no MRR and the account holds the `customer_status` `churned` from that day. If they take a paid plan again they return as [Reactivation MRR](#reactivation-mrr).
 
 **Ramps and stepped prices:** A contract whose price steps up over its term counts each step from the day it takes effect. MRR holds the current step and ARR is 12 times it, never the average over the term and never a later year's price. Each step up is Expansion MRR on its day and takes the [Attribution Taxonomy Layer](../atl.md) tag of what changes, as any expansion does: more seats or volume is `same_product` and a higher price for the same service is `pricing_adjustment`. [CARR](finance.md#carr-contracted-annual-recurring-revenue) reads a step the same way: an uplift signed for a later date enters when it takes effect.
 
@@ -125,6 +128,7 @@ MRR is reported per plan (by plan id and plan name) and per customer segment.
 - [ChurnZero: Monthly Recurring Revenue](https://churnzero.com/churnopedia/monthly-recurring-revenue-mrr/)
 - [SaaS Metrics Standards Board: ARR](https://www.saasmetricsboard.com/annual-recurring-revenue) (services stay out even when they recur; overage stays out, invoiced or not; churn comes off in the month the contract ends)
 - [ChartMogul: What is ARR?](https://chartmogul.com/blog/what-is-arr/) (contracts under 12 months)
+- [SaaS Metrics Standards Board: Logo Retention](https://www.saasmetricsboard.com/logo-retention) (the customer count holds customers on contract and paying; freemium and trial accounts stay out)
 - [Kellblog: mapping annual to monthly SaaS metrics](https://kellblog.com/2022/10/13/mapping-from-annual-to-monthly-and-usage-based-saas-metrics/) (recurring means it comes up for renewal)
 
 ---
@@ -633,7 +637,7 @@ GRR = Sum of min(Beginning MRR, Current MRR) per customer / Beginning MRR × 100
 
 **Why they differ:** The cohort method nets each customer's movements within the period, so a customer who contracts and then expands back to their starting MRR shows no loss. The formula method counts every contraction and churn event as it happens, so it is equal to or lower than the cohort method. The formula method is canonical because it reads the contraction and churn events Net Revenue Retention (NRR) reads, keeping the two retention rates on one basis. It also needs no per-customer end-of-period snapshot. Report the cohort method as a labelled alternative.
 
-**Time period:** Typically measured annually.
+**Time period:** The GASP Standard measures GRR over the **trailing 12 months**, as it does NRR.
 
 **Annualisation:** If calculating over a shorter period, annualise by raising to the appropriate power:
 - Monthly GRR annualised: `(Monthly GRR / 100) ^ 12 × 100`
@@ -779,7 +783,7 @@ Customer-count churn treats every logo equally. The formula is defined in the Lo
 "How likely are you to recommend [product/company] to a friend or colleague?" (0-10 scale)
 
 **Customer Categories:**
-| Category | Score | Behavior |
+| Category | Score | Behaviour |
 |----------|-------|----------|
 | Promoters | 9-10 | Loyal, enthusiastic, will refer, drive growth |
 | Passives | 7-8 | Satisfied but vulnerable, may switch to competitors |
@@ -790,7 +794,7 @@ Customer-count churn treats every logo equally. The formula is defined in the Lo
 NPS = % Promoters - % Detractors
 ```
 
-Passives are not included in the calculation.
+Each percentage is a share of every respondent, so Passives count in the base and in neither percentage.
 
 **Score Range:** -100 to +100
 
@@ -1253,7 +1257,7 @@ The Rule of 40 is a composite metric. Its dual-lens behaviour is inherited from 
 - **Rule of 40-O** = ARR-O Growth Rate + Contribution Margin (GM-O)
 - **Rule of 40-M** = ARR-M Growth Rate + EBITDA Margin
 
-A company with 30% ARR growth and heavy implementation costs might report Rule of 40-M = 45 (healthy) while Rule of 40-O = 32 (below threshold). The gap shows whether the balance of growth and profitability holds once delivery costs are counted. No separate O/M inclusion rules are needed. Use the ARR and Gross Margin forms defined above.
+A company with 30% ARR growth and heavy implementation costs might report Rule of 40-M = 45 (healthy) while Rule of 40-O = 32 (below threshold). The gap shows whether the balance of growth and profitability holds once delivery costs are counted. No separate O/M inclusion rules are needed. Use the ARR and Gross Margin forms defined above. The formula at the head of this entry is Rule of 40-M and it is the one the standard compiles. Rule of 40-O is worked out from ARR-O and GM-O and has no compiled formula of its own.
 
 ---
 

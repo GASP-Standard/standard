@@ -505,7 +505,7 @@ ontology:
         verbalizes:
           - "{Customer} is identified by {CustomerId}"
       - name: customer_status
-        description: Customer lifecycle status; active means at least one active subscription, pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
+        description: Customer lifecycle status; active means at least one active paid subscription (an account that moves from every paid plan to a free plan is churned), pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
         roles:
           - concept: Date
           - concept: CustomerStatus
@@ -1193,7 +1193,7 @@ ontology:
         annotations:
           gasp_edge_class: generative
       - name: produces_tcv
-        description: "Closed-won opportunities produce TCV (Total Contract Value). Distinct from Bookings (period-attributable) and ACV (annualized): TCV captures the full multi-year commitment value."
+        description: "Closed-won opportunities produce TCV (Total Contract Value). Distinct from Bookings (period-attributable) and ACV (annualised): TCV captures the full multi-year commitment value."
         roles:
           - concept: Tcv
         verbalizes:
@@ -3780,7 +3780,7 @@ ontology:
     iri: gasp:segment
   - concept: Tcv
     type: EntityType
-    description: TCV (Total Contract Value). The total value of a contract over its full term, including one-time fees and multi-year commitments. Distinct from Bookings (period-attributable) and ACV (annualized).
+    description: TCV (Total Contract Value). The total value of a contract over its full term, including one-time fees and multi-year commitments. Distinct from Bookings (period-attributable) and ACV (annualised).
     iri: gasp:tcv-total-contract-value
   - concept: AccountsReceivable
     type: ValueType
@@ -3990,7 +3990,7 @@ ontology:
       - String
   - concept: CustomerStatus
     type: ValueType
-    description: Customer lifecycle status; active means at least one active subscription, pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
+    description: Customer lifecycle status; active means at least one active paid subscription (an account that moves from every paid plan to a free plan is churned), pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
     extends:
       - String
     requires:

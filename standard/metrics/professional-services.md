@@ -16,7 +16,7 @@ Applicable when implementation, consulting or training are revenue-generating se
 
 **Formula:**
 ```
-Services Revenue = Sum of recognized services revenue in period
+Services Revenue = Sum of recognised services revenue in period
 ```
 
 ---
@@ -72,7 +72,7 @@ Both figures cover services deals closed won in the period.
 
 **Formula:**
 ```
-Backlog = Services booked - Services delivered (revenue recognized)
+Backlog = Services booked - Services delivered (revenue recognised)
 ```
 
 **What it tells you:** Future services revenue and delivery workload.
@@ -118,7 +118,7 @@ Measured on projects completed in the period.
 
 ### Realization Rate
 
-**Definition:** Actual revenue realized vs potential revenue at standard rates.
+**Definition:** Actual revenue realised vs potential revenue at standard rates.
 
 **Formula:**
 ```

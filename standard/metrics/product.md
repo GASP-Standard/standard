@@ -173,7 +173,7 @@ Core Feature Adoption = Users using all core features / Total active users × 10
 Define 3-5 "core" features that represent full product usage.
 
 **Benchmarks:**
-- Below 30%: Users not fully utilizing product
+- Below 30%: Users not fully using the product
 - 30-50%: Moderate adoption
 - 50-70%: Good
 - Above 70%: Strong full-product adoption
@@ -458,7 +458,7 @@ Track by theme/category to identify patterns.
 | MAU | Usage | User engagement breadth |
 | Activation Rate | Adoption | New user success |
 | Trial-to-Paid Conversion Rate | Adoption | Product-led conversion |
-| Core Feature Adoption | Adoption | Full product utilization |
+| Core Feature Adoption | Adoption | Full product use |
 | Session Frequency | Engagement | Return rate |
 | PQAs | Engagement | Product-driven sales signals |
 | Day 30 Retention | Retention | User stickiness |

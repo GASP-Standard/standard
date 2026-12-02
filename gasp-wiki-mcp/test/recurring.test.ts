@@ -253,6 +253,22 @@ describe("what a start and an end are reported as", () => {
     expect(ontology.fields.find((f) => f.id === "subscription_status")!.description).toContain("A subscription with a payment overdue stays active until it is cancelled");
   });
 
+  // 2026-12-02: a customer who leaves every paid plan for a free plan has churned. The Board's
+  // customer count holds customers "on contract and generating revenue"; a full discount is left out.
+  it("reports a move from every paid plan to a free plan as an ending", () => {
+    const row = MOVEMENT_ROWS.find((r) => r.happens === "A customer moves from every paid plan to a free plan")!;
+    expect(row.reported).toBe("Churned MRR and a churned customer, on the day the paid plan ends");
+    expect(movement(row.item, row.event, row.otherMrr)).toEqual({ metric: "Churned MRR", churnedCustomer: true });
+    expect(movement(row.item, row.event, true)).toEqual({ metric: "Contraction MRR", churnedCustomer: false });
+    const core = standard("metrics/core.md");
+    expect(core).toContain("A customer who leaves every paid plan for a free plan has stopped paying and is no longer a customer, though their users may stay");
+    expect(core).toContain("A customer who moves one subscription to a free plan and keeps another that is paid has contracted, as with any downgrade");
+    expect(core).not.toContain("full discount");
+    expect(standard("definitions.md")).toContain("A customer who leaves every paid plan for a free plan is a churned customer from the day the paid plan ends");
+    const ontology = JSON.parse(standard("ontology.json")) as { fields: Array<{ id: string; description: string }> };
+    expect(ontology.fields.find((f) => f.id === "customer_status")!.description).toContain("active means at least one active paid subscription");
+  });
+
   // 2026-11-27: a customer inside a committed term is invoiced to its last day whatever they pay
   // and whenever they ask to leave, so the contract leaves MRR on the day it ends. The standard
   // names no number of days past due at which an unpaid contract must be closed: practice splits.
