@@ -231,6 +231,17 @@ describe("hand-computed metric values", () => {
     expect(await run("net_new_mrr", ...JUNE)).toBeCloseTo(mrrOn(END) - mrrOn("2026-05-31"), 6);
   });
 
+  // Burn Rate is burn a month. Until 2026-12-03 Burn Multiple divided it by the whole
+  // period's net new ARR, so a quarter read about a third of the figure.
+  it("Burn Multiple is the period's burn over the period's net new ARR, for a month and for a quarter", async () => {
+    const cash = (day: string) => sum(snapshot("balance_sheet", day), "cash_balance");
+    for (const [start, end] of [JUNE, Q2]) {
+      const netNewArr = sum(T.revenue_event.filter((r) => between(r.event_date, start, end)), "mrr_change") * 12;
+      expect(netNewArr, end).toBeGreaterThan(0);
+      expect(await run("burn_multiple", start, end), `${start} to ${end}`).toBeCloseTo((cash(start) - cash(end)) / netNewArr, 10);
+    }
+  });
+
   it("trial-to-paid conversion counts trials by the date they ended", async () => {
     const ended = trialsEnded(...JUNE);
     expect(await run("trial_to_paid_conversion_rate", ...JUNE)).toBeCloseTo(ended.filter((r) => r.trial_status === "converted").length / ended.length, 10);

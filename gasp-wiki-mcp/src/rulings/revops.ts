@@ -45,7 +45,7 @@ export const REVOPS: Ruling[] = [
     word: 'No',
     answer: 'No. The GASP Standard computes Days Sales Outstanding (DSO) as accounts receivable over revenue, times the days in the period.',
     rule: [
-      { file: 'metrics/revops.md', page: DSO, sentences: ['Average days to collect payment after invoicing.', DSO_FORMULA] },
+      { file: 'metrics/revops.md', page: DSO, sentences: ['The days of revenue held in accounts receivable at period end, an estimate of how long a sale takes to collect.', DSO_FORMULA] },
       { file: 'metrics/finance.md', page: DSO_FINANCE, sentences: ['See RevOps for the canonical definition: accounts receivable over revenue, times days in the period.'] },
     ],
     related: ['are-billings-the-same-as-revenue', 'is-bad-debt-rate-calculated-on-billings', 'is-cei-the-same-as-collection-rate'],

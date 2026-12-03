@@ -1,0 +1,13 @@
+{
+  "description": "Editions of the GASP Standard, oldest first. Each is the text under standard/ fixed on its effective date: the document standard/editions/<name>.md (sha256), the hash of the source files it was cut from (sourceHash), the tag that holds every file and the DOI of the archived release. Written by npm run edition in gasp-wiki-mcp; an edition that has been tagged is never rewritten.",
+  "editions": [
+    {
+      "name": "2026.12",
+      "effectiveDate": "2026-12-03",
+      "tag": "2026.12",
+      "sha256": "4f5ce6e2fcedeeda7ba0cd09499b814550822d4eeec0bcf41102adbed9fa7026",
+      "sourceHash": "a8eee0e0d21f7037ce0b47f151bd20928609cdf29c35e49d791c5c55ce09d742",
+      "doi": null
+    }
+  ]
+}

@@ -114,6 +114,7 @@ The two are alternatives. A renewal forecast is expected to carry the known endi
 **Sources:**
 - [SaaS Metrics Standards Board: Contracted Annual Recurring Revenue](https://www.saasmetricsboard.com/contracted-annual-recurring-revenue)
 - [SaaS Metrics Standards Board: Annual Recurring Revenue](https://www.saasmetricsboard.com/annual-recurring-revenue)
+- [Stripe: Committed ARR explained](https://stripe.com/resources/more/committed-annual-recurring-revenue-explained)
 - [Bessemer: Scaling to $100 Million](https://www.bvp.com/atlas/scaling-to-100-million)
 - [Bessemer: Cloud computing metrics](https://www.bvp.com/atlas/cloud-computing-metrics)
 
@@ -279,7 +280,7 @@ Every `purchase`, `expiry` and `adjustment` event and every consumption with bas
 
 **What it tells you:** How much consumption customers have paid for in advance and not yet used: revenue still to be earned through use, or forfeited at expiry.
 
-**Note:** A prepayment is a contract liability when it is received and becomes revenue as the service is consumed (ASC 606-10-55-46, IFRS 15.B44). The Prepaid Credit Balance is the part of the [Deferred Revenue Balance](revops.md#deferred-revenue-balance) that is prepaid consumption. A balance that can roll over extends the obligation, so it is not yet breakage. The GASP Standard records the commercial fact and leaves the breakage method to the company's accounting policy.
+**Note:** A prepayment is a contract liability when it is received and becomes revenue as the service is consumed (ASC 606-10-55-46, IFRS 15.B44). In the accounts the Prepaid Credit Balance sits inside deferred revenue. The [Deferred Revenue Balance](revops.md#deferred-revenue-balance) formula reads the revenue schedule, which is kept by subscription, so a credit pack bought outside a subscription is counted here and left out there. A balance that can roll over extends the obligation, so it is not yet breakage. The GASP Standard records the commercial fact and leaves the breakage method to the company's accounting policy.
 
 **Common mistakes:**
 - Drawing on-demand or overage consumption against the balance
@@ -311,7 +312,7 @@ ARR Including Usage Run-Rate = ARR + Usage Run-Rate
 
 **No double counting:** ARR carries commitments. Usage Run-Rate carries the usage billed above them, on-demand consumption and top-up consumption. Each dollar of usage sits in exactly one of the two.
 
-**Relation to ARR:** The GASP Standard keeps [ARR](core.md#arr-annual-recurring-revenue) committed: commitments in and uncommitted usage out, which consumption companies call Committed ARR or Baseline ARR. Public consumption companies split between that policy and a usage-inclusive ARR, so the combined figure carries its own name and the two stay distinct. It is narrower than [Run-Rate Revenue](../definitions.md#run-rate-revenue), which annualises all the revenue of a recent period: fixed-term revenue, services and one-off sales stay out of this figure.
+**Relation to ARR:** The GASP Standard keeps [ARR](core.md#arr-annual-recurring-revenue) committed: commitments in and uncommitted usage out, which consumption companies call Baseline ARR. Public consumption companies split between that policy and a usage-inclusive ARR, so the combined figure carries its own name and the two stay distinct. It is narrower than [Run-Rate Revenue](../definitions.md#run-rate-revenue), which annualises all the revenue of a recent period: fixed-term revenue, services and one-off sales stay out of this figure.
 
 **What it tells you:** The annual scale of the business with usage included, on a basis comparable to the ARR consumption companies report. The gap to ARR is the share of scale that no contract guarantees.
 
@@ -326,7 +327,6 @@ ARR Including Usage Run-Rate = ARR + Usage Run-Rate
 - [MongoDB: Form 10-K, fiscal 2026](https://www.sec.gov/Archives/edgar/data/1441816/000162828026016799/mdb-20260131.htm)
 - [Confluent: Form 10-K, 2025](https://www.sec.gov/Archives/edgar/data/1699838/000169983826000006/cflt-20251231.htm)
 - [Ordway: ARR at public SaaS companies](https://ordwaylabs.com/resources/research/arr-public-saas-companies-research-study/)
-- [Stripe: Committed ARR explained](https://stripe.com/resources/more/committed-annual-recurring-revenue-explained)
 - [Bessemer: Cloud computing metrics](https://www.bvp.com/atlas/cloud-computing-metrics)
 
 ---
@@ -607,6 +607,8 @@ Magic Number = (QoQ ARR growth) / (Prior quarter S&M spend)
 ```
 Burn Multiple = Net burn / Net new ARR
 ```
+
+Both read the same period: a quarter's net burn over the quarter's net new ARR.
 
 **Benchmarks:**
 - Below 1x: Excellent (top 10% of Series A companies)

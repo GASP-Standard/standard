@@ -10,6 +10,7 @@
  */
 
 import { loadStandard } from "./loader.js";
+import { editionStatus, repoRoot } from "./edition.js";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHash } from "node:crypto";
@@ -26,6 +27,8 @@ const version = {
   // sha256 of the exported data; server.ts compares it with the hash of its own loaded data
   contentHash: createHash("sha256").update(json).digest("hex"),
   buildDate: new Date().toISOString().slice(0, 10),
+  // The latest edition (edition, effectiveDate, editionUrl) and whether the text has changed since it was cut
+  ...(editionStatus(repoRoot()) ?? {}),
 };
 const versionJson = JSON.stringify(version);
 

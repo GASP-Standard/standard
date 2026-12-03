@@ -1,6 +1,6 @@
 # Governance
 
-This file says who decides what goes into the GASP Standard, how those decisions are recorded and what happens to the standard if its maintainer stops working on it. It describes the arrangement as of November 2026 and will change as more people contribute.
+This file says who decides what goes into the GASP Standard, how those decisions are recorded and what happens to the standard if its maintainer stops working on it. It describes the arrangement as of December 2026 and will change as more people contribute.
 
 ## Who maintains it
 
@@ -20,7 +20,11 @@ Wording fixes, examples and tooling changes go straight to review without a deci
 
 The standard and the MCP package carry separate versions.
 
-**The standard** is versioned by its content path. Every page lives under `/v1/` on gaspwiki.com. The metric and definition URLs under it are stable identifiers that agents, adapters and the Apache Ossie export all point at. The MCP package and the site also publish a content hash (`standard-version.json`) so a client can tell when the canon changed.
+**The standard** has a working text and editions. The working text is `standard/` in this repository, published as the pages under `/v1/` on gaspwiki.com. It changes whenever a rule does. The metric and definition URLs under `/v1/` are stable identifiers that agents, adapters and the Apache Ossie export all point at.
+
+An edition is a fixed copy of the whole text, named by the year and month it was cut: GASP Standard 2026.12. The maintainer cuts one about once a quarter. Each edition has a page at `https://gaspwiki.com/editions/<name>/`, a tag of the same name in this repository and an entry in `standard/editions/editions.json` with its effective date and the sha256 of its document. `CITATION.cff` names the latest. An edition stays as it was cut, so a contract, a board pack or a paper that needs a definition to stay put cites an edition by name.
+
+The MCP package and the site publish `standard-version.json`: a content hash, the latest edition and whether the working text has changed since it.
 
 A breaking change to the canon is one that makes an existing implementation silently wrong or unable to resolve a reference:
 
@@ -28,9 +32,9 @@ A breaking change to the canon is one that makes an existing implementation sile
 - changing what a formula means (a different numerator, denominator, population or period treatment)
 - removing a field or dataset from `ontology.json`, or removing an enum value
 
-Breaking changes are batched for a `/v2/` path. Until then they are avoided. Where one has been unavoidable, the old URL redirects to the new page, `CHANGELOG.md` names the old and new ids and `DECISIONS.md` records why. Six cases so far: Headcount by Department, retired into a breakdown of Total Headcount on 2026-10-13; the four metrics renamed on 2026-10-14 because two pairs shared a heading (Escalation Rate in Support and Professional Services, Milestone Completion Rate in Onboarding and Professional Services), which broke the rule that a metric's name identifies it; and Net New MRR on 2026-10-14, whose formula gained the reactivation term its definition had always described, so the MRR waterfall reconciles; and four formulas on 2026-11-10 (90-Day Turnover, Average Services Deal Size, Days to Renewal, Auto-Renewal Rate), each of which read a wider population than its definition names; and two on 2026-11-19, Commit Accuracy, which now follows the deals in commit when the period opened, and 90-Day Turnover, which now counts each hire in the period their 90th day falls in; and the rates that follow the customers active on the first day of the period, on 2026-11-21: Logo Churn Rate with Logo Retention Rate, Revenue Churn Rate and Expansion Rate count the customers of that day, as NRR and GRR did, and the `by_segment` breakdown of each of the six files a customer in the segment held on that day.
+A breaking change lands in the working text when it is decided. `CHANGELOG.md` marks it "Breaking" with the old and new ids or formulas, `DECISIONS.md` records why and a renamed page redirects from its old URL. A document that cites an edition keeps the definition it cited until its author moves it to a later one.
 
-Additive changes ship within `v1`: a new metric, a new field, a new breakdown, a new formula for a metric that was not computable, a clarified definition that does not change the number.
+Additive changes carry no mark: a new metric, a new field, a new breakdown, a new formula for a metric that was not computable, a clarified definition that does not change the number.
 
 **The MCP package** follows semver. A minor version adds tools, arguments or standard content. A patch fixes behaviour. A major version would change a tool's name, arguments or result shape in a way that breaks a client. Releases are listed in `CHANGELOG.md`.
 

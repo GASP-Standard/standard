@@ -5,6 +5,52 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-03] Editions: a fixed copy of the standard a document can cite
+
+**Context.** Nothing named a version of the standard. `/v1/` names addresses, the package version names software and the content hash names bytes. `mirror/GOVERNANCE.md` said breaking changes wait for a `/v2/` path, while the changelog marks breaking changes inside `v1` in 1.23.0, 1.24.0 and 1.26.0, ARR's own rule among them, so a link to ARR written on 2026-11-26 now reads a different rule. The mirror had no tag and no release. The adoption page (a metrics policy template and contract clauses, drafted in `docs/seo/adoption-drafts.md`) needs a text that stays put. The owner agreed the scheme and its five choices on 2026-12-03 ("I agree with the above").
+
+**Decision.**
+
+1. **The site is the working text and an edition is a fixed copy of it.** A breaking change lands in the working text when it is decided and is marked in the changelog. A document that cites an edition keeps the definition it cited until it moves to a later one. `/v1/` stays as the address scheme and no `/v2/` is planned.
+2. **An edition is named by year and month**: GASP Standard 2026.12. The date is in the name, as a contract cites a standard "as in effect on" a day. A second semver beside the package's would be read as the package's.
+3. **The owner cuts an edition, about once a quarter.** A fixed calendar would cut when nothing had changed and one edition for each breaking change would have made four in November.
+4. **The first edition is the text of 2026-12-03**, after the corrections in the record below. No edition was cut for an earlier text, since no document cites one.
+5. **One document an edition.** `npm run edition -- cut <name>` in `gasp-wiki-mcp` writes `standard/editions/<name>.md`: the 18 Markdown files in order, then the canonical formulas, the datasets and the fields from the JSON files. Every heading, formula, dataset and field has an anchor with a dot in it (`core.mrr-monthly-recurring-revenue`, `formula.nrr`, `section.core`), which the id a Markdown renderer gives a heading never has. Links between the files become links inside the document. `editions.json` records the effective date, the tag, the document's sha256 and a hash of the source files. A cut can be repeated with `--recut` until the tag exists and never after.
+6. **The site renders the committed document.** `/editions/` lists the editions and is indexed. `/editions/<name>/` prints the document, carries `noindex` and stays out of the sitemap and the site search, so 320 metric pages keep their place in search. Each metric page has a "Cite" section naming the latest edition and linking the metric's anchor in it. Freezing every page for each edition was rejected: it multiplies the build and puts duplicate pages in front of search.
+7. **`standard-version.json` gains `edition`, `effectiveDate`, `editionUrl` and `changedSinceEdition`**, so a client can tell which edition its bundle holds and whether the text has moved since.
+8. **A tag and a GitHub release in the public repository for each edition, on the owner's word.** `standard/editions/CITATION.cff` names the latest and the mirror workflow copies it to the repository root, where GitHub shows "Cite this repository". Zenodo archives a release and issues the DOI once the owner has connected it to the organisation. It reads `CITATION.cff` when there is no `.zenodo.json`, so the repository carries the one file, with `type: standard` in `preferred-citation`. `npm run edition -- doi <name> <doi>` records the DOI.
+9. **`mirror/GOVERNANCE.md` states the rule** and points at the changelog for breaking changes. Its list of cases, last brought up to date on 2026-11-21, is gone.
+
+**Consequences.**
+
+- An edition is cut from files under `standard/` and `standard/metrics/`. A change to any of them after a cut and before the tag needs `--recut`. `npm run edition -- check` (and `test/edition.test.ts`) fails on a document that no longer matches its hash.
+- The list page and the document link the tag, which answers 404 until the tag is pushed. The push, the tag and the release go together. The effective date is the day of the cut, so a release on a later day means a recut first.
+- A formula correction no longer waits for a path that was never coming. It still changes a number for an implementer, so it is marked "Breaking" and recorded here.
+- The package ships the new version file from its next release.
+- The adoption page can name GASP Standard 2026.12. It is the next step and has questions of its own (its address, the licence of the template, a lawyer's read of the earn-out clause).
+
+---
+
+## [2026-12-03] Burn Multiple reads the period's burn and four entries agree with their formulas
+
+**Context.** Five places where the standard disagreed with itself were known before the first edition was cut. The owner agreed to fix them first, by the standing rule: where the industry agrees the standard follows it. A correction that changes a number is a breaking change.
+
+**Decision.**
+
+1. **Burn Multiple (breaking).** The formula divided Burn Rate, which is burn a month whatever the period, by the period's net new ARR, so a quarter read about a third of the ratio. It is now `metric.burn_rate * (period_days / 30.4375) / (metric.net_new_mrr * 12)`: the period's net burn over the period's net new ARR, which is what the entry's definition said. A regression test in `execute.test.ts` holds a month and a quarter to cash burned over net new ARR.
+2. **Days Sales Outstanding (DSO).** The definition read "Average days to collect payment after invoicing." The formula is receivables at period end over revenue, times the days in the period, which is the textbook DSO and measures no invoice's time to payment. The definition now reads "The days of revenue held in accounts receivable at period end, an estimate of how long a sale takes to collect." No number changes.
+3. **Prepaid Credit Balance.** Three entries called it "the part of the deferred revenue balance that is prepaid consumption". That is true in the accounts and false of the two formulas: Deferred Revenue Balance reads the revenue schedule by subscription and a credit pack bought outside a subscription has no row there. The entries now say both. No number changes. A formula that reads every contract liability is a larger change and was left alone.
+4. **Discount Rate.** The entry formula said "Sold price" and the canonical formula reads the quoted price over quotes sent in the period. The entry now says "Quoted price" and states the period. No number changes.
+5. **Committed ARR.** The CARR entry gives Committed ARR as another name for CARR, while two entries said consumption companies use it for ARR without usage. The second use is dropped (those entries say Baseline ARR), the ATL table no longer calls ARR's Market form "Contracted ARR" and the Stripe source on Committed ARR sits under CARR.
+
+**Consequences.**
+
+- Burn Multiple on a quarter or a year reads about three or twelve times its old figure. A month moves by its days over 30.4375.
+- GASP Standard 2026.12 carries all five.
+- The ruling on DSO quotes the new definition and `rulings.test.ts` holds it to the standard.
+
+---
+
 ## [2026-12-02] The rulings live in the MCP package and the tools link them
 
 **Context.** The 125 rulings were a list in the site (`gasp-wiki-frontend/src/lib/rulings.ts` and seven files beside it). The MCP package reads nothing in the site, so no tool could name a ruling: an agent asked "Is a 6-month contract ARR?" got the answer from `classify_revenue` and no address for the page that answers it. The owner approved the move on 2026-12-02 ("Yes and yes").

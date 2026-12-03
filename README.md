@@ -9,11 +9,12 @@ The standard is published at **https://gaspwiki.com**. This repository holds its
 | Path | What it is | Licence |
 | --- | --- | --- |
 | `standard/` | The canon. Metric definitions per department (`metrics/*.md`), the glossary (`definitions.md`), the Commercial Event Ledger (`cel.md`) and Attribution Taxonomy Layer (`atl.md`), the ontology (`ontology.json`: fields, datasets, 28 entities and 7 concepts), the formulas (`formulas.json`: 308 entries, 298 computable and 10 with the reason they are not), the signal taxonomy, the adapter schema and the relationship graph (`relationships.json`) | CC BY 4.0 (`standard/LICENSE`) |
+| `standard/editions/` | The editions: fixed, dated copies of the whole text to cite by name (GASP Standard 2026.12), each one document, with the list in `editions.json`. `CITATION.cff` at the root names the latest and each has a page under https://gaspwiki.com/editions/ | CC BY 4.0 |
 | `standard/exports/` | Generated from the canon by `npm run derive`: the Neo4j Cypher export, the adapter template and the Apache Ossie ontology, reference semantic model and mapping | CC BY 4.0 |
 | `gasp-wiki-mcp/` | The MCP server, published on npm as [`gasp-standard-mcp`](https://www.npmjs.com/package/gasp-standard-mcp). The parser, formula grammar, SQL compiler, graph traversal, Ossie exporters and the test suite, which runs every compiled formula against a seeded dataset in an in-process Postgres | Apache 2.0 (`LICENSE`) |
 | `docs/` | Decision documents, the Ossie spike findings, the Ossie interop spec (`docs/ossie-interop-spec.md`) and the benchmark method and results (`docs/benchmark/`) | CC BY 4.0 |
 | `DECISIONS.md` | Architecture decision records, newest first | CC BY 4.0 |
-| `GOVERNANCE.md` | Who maintains the standard, how changes are decided, what counts as a breaking change and what happens if the maintainer stops | |
+| `GOVERNANCE.md` | Who maintains the standard, how changes are decided, how editions and breaking changes work and what happens if the maintainer stops | |
 | `CONTRIBUTING.md` | How to propose a change and what the tests require | |
 | `CHANGELOG.md` | What changed in each release of the MCP package and the standard it bundles | |
 
@@ -28,6 +29,8 @@ The standard is published at **https://gaspwiki.com**. This repository holds its
 ```
 
 [![GASP Standard MCP server](https://glama.ai/mcp/servers/GASP-Standard/standard/badges/score.svg)](https://glama.ai/mcp/servers/GASP-Standard/standard)
+
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/github-com-gasp-standard-standard-tree-main-gasp-wiki-mcp)
 
 **Map your warehouse.** `standard/gasp-adapter-schema.json` describes the adapter file, `standard/gasp-ossie-extension-v1.json` the GASP payloads in the Ossie documents GASP writes, and `standard/exports/gasp-adapter-template.json` lists every field to fill in. `validate_mapping` (also `validate_adapter`) checks a mapping and `generate_query` compiles a metric against it.
 

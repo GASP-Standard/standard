@@ -4,7 +4,16 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+### Added
+- **Editions of the standard** (`DECISIONS.md` 2026-12-03). An edition is a fixed copy of the whole text, named by year and month, for a contract, a policy or a paper to cite. GASP Standard 2026.12 is the first, effective 2026-12-03. `standard/editions/` holds one Markdown document for each edition (the 18 files of the standard in order, then the canonical formulas, the datasets and the fields), `editions.json` with each edition's effective date, tag and sha256 and `CITATION.cff` for the latest. Each edition has a page at `gaspwiki.com/editions/<name>/` and a tag of the same name in the public repository. `npm run edition -- cut <name>` writes one, `check` holds every document to its hash and `doi` records the DOI of an archived release.
+- **`standard-version.json` names the latest edition.** Four new keys: `edition`, `effectiveDate`, `editionUrl` and `changedSinceEdition`, which is true when a file of the standard has changed since the edition was cut.
+
 ### Changed
+- **Breaking: Burn Multiple reads the period's burn** (`DECISIONS.md` 2026-12-03). The formula was `metric.burn_rate / (metric.net_new_mrr * 12)` and is `metric.burn_rate * (period_days / 30.4375) / (metric.net_new_mrr * 12)`. Burn Rate is burn a month whatever the period and Net New MRR is the whole period's, so a quarter read about a third of net burn over net new ARR. A quarter now reads about three times its old figure. A month moves by its days over 30.4375: under 2% for a month of 30 or 31 days and 8% lower for a February of 28.
+- **Days Sales Outstanding (DSO) is defined as its formula computes it**: "The days of revenue held in accounts receivable at period end, an estimate of how long a sale takes to collect.", where the entry read "Average days to collect payment after invoicing." The glossary and the ruling carry the same sentence. No number changes.
+- **Prepaid Credit Balance sits inside deferred revenue in the accounts.** The entries called it a part of the Deferred Revenue Balance, whose formula reads the revenue schedule by subscription: a credit pack bought outside a subscription is in the first figure and out of the second. The two entries, the glossary and the formula's note now say so. No number changes.
+- **Discount Rate's entry formula reads "Quoted price"** where it read "Sold price" and states its period: both prices are summed over the quotes sent in the period. The canonical formula already read the quoted price.
+- **Committed ARR names one figure**, Contracted ARR (CARR). The ARR and ARR Including Usage Run-Rate entries no longer give it as a name consumption companies use for ARR without usage (they say Baseline ARR), the ATL table's Market form of ARR reads "All recurring revenue" and the Stripe source on Committed ARR moves to the CARR entry.
 - **The package and registry descriptions open on what the standard is.** `package.json`, `server.json` and the first line of the README now begin "The definitive standard for SaaS metrics". The registries show the new text from the next release.
 
 ### Fixed

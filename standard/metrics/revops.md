@@ -142,8 +142,10 @@ Quote Accuracy = Quotes with no revision / Total quotes × 100
 
 **Formula:**
 ```
-Discount Rate = (List price - Sold price) / List price × 100
+Discount Rate = (List price - Quoted price) / List price × 100
 ```
+
+Both prices are summed over the quotes sent in the period.
 
 **What it tells you:** Pricing discipline and competitive pressure.
 
@@ -260,7 +262,7 @@ Credit Memo Rate = Invoices with a credit memo / Total invoices × 100
 
 ### Days Sales Outstanding (DSO)
 
-**Definition:** Average days to collect payment after invoicing.
+**Definition:** The days of revenue held in accounts receivable at period end, an estimate of how long a sale takes to collect.
 
 **Formula:**
 ```
@@ -390,7 +392,7 @@ Deferred Revenue = Cumulative billings - Cumulative recognised revenue
 
 **What it tells you:** Revenue already billed that the company still owes in service.
 
-The [Prepaid Credit Balance](finance.md#prepaid-credit-balance) is the part of the deferred revenue balance that is prepaid consumption.
+In the accounts the [Prepaid Credit Balance](finance.md#prepaid-credit-balance) sits inside deferred revenue. This formula reads the revenue schedule, which is kept by subscription, so a credit pack bought outside a subscription is counted in that balance and left out of this one.
 
 ---
 

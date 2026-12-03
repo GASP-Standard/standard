@@ -50,6 +50,7 @@
     "derive:check": "tsx src/derive.ts --check",
     "conformance": "tsx scripts/ossie-conformance.ts",
     "conformance:check": "tsx scripts/ossie-conformance.ts --check",
+    "edition": "tsx scripts/edition.ts",
     "export-data": "node build/export-data.js",
     "prepublishOnly": "npm run build && npm run export-data"
   },

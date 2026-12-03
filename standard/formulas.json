@@ -1218,9 +1218,9 @@
       "notes": "ARR growth over the quarter ending at period_end, divided by sales and marketing spend in the quarter before that. The window makes the denominator one quarter of spend whatever the reporting period."
     },
     "burn_multiple": {
-      "formula": "metric.burn_rate / (metric.net_new_mrr * 12)",
+      "formula": "metric.burn_rate * (period_days / 30.4375) / (metric.net_new_mrr * 12)",
       "unit": "ratio",
-      "notes": "Net burn over net new ARR for the same one-month period. Net new ARR is net new MRR x 12."
+      "notes": "Net burn over the period divided by net new ARR for the same period. Burn Rate is burn a month, so it is multiplied by the months in the period. Net new ARR is net new MRR x 12."
     },
     "opex_ratio": {
       "formula": "sum(field.cost where field.cost_function != 'infrastructure') / metric.revenue_gaap",
@@ -1651,7 +1651,7 @@
     "prepaid_credit_balance": {
       "formula": "sum(field.credit_amount where field.credit_event_type in ('purchase', 'expiry', 'adjustment') or field.consumption_basis in ('committed', 'top_up')) to_date",
       "unit": "currency",
-      "notes": "Also called Remaining Commitment. Purchases and granting adjustments less the consumption drawn from a balance (committed and top_up), expiries and reducing adjustments, cumulative to period end. On-demand and overage consumption draw no balance and are left out. The part of the deferred revenue balance that is prepaid consumption."
+      "notes": "Also called Remaining Commitment. Purchases and granting adjustments less the consumption drawn from a balance (committed and top_up), expiries and reducing adjustments, cumulative to period end. On-demand and overage consumption draw no balance and are left out. In the accounts it sits inside deferred revenue; deferred_revenue_balance reads the revenue schedule by subscription and leaves out a pack bought outside one."
     },
     "arr_including_usage_run_rate": {
       "formula": "metric.arr + metric.usage_run_rate",

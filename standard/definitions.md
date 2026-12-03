@@ -140,7 +140,7 @@ The consumption revenue no commitment covers, billed above a commitment, billed 
 - **Used in:** Finance
 
 ### Prepaid Credit Balance (Remaining Commitment)
-The prepaid commitments and credits customers have paid for and not yet consumed or forfeited: the part of the deferred revenue balance that is prepaid consumption.
+The prepaid commitments and credits customers have paid for and not yet consumed or forfeited. In the accounts it sits inside deferred revenue.
 - **Canonical definition:** [Finance Metrics](metrics/finance.md#prepaid-credit-balance)
 - **Used in:** Finance
 
@@ -369,7 +369,7 @@ Months until cash runs out at current burn rate.
 - **Canonical definition:** [Finance Metrics](metrics/finance.md#cash-runway)
 
 ### DSO (Days Sales Outstanding)
-Average days to collect payment after invoicing.
+The days of revenue held in accounts receivable at period end, an estimate of how long a sale takes to collect.
 - **Canonical definition:** [RevOps Metrics](metrics/revops.md#days-sales-outstanding-dso)
 - **Used in:** RevOps, Finance (same definition)
 

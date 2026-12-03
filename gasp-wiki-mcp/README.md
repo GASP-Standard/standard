@@ -88,6 +88,7 @@ The traversal tools (`infer_drivers`, `explain_path`, `coverage_gap`) return pat
 Version 1.27.0.
 
 - 320 metrics across 13 departments
+- Editions: fixed, dated copies of the whole text to cite by name, in `standard/editions/` and at https://gaspwiki.com/editions/. GASP Standard 2026.12 is the first
 - 123 glossary definitions (110 SaaS domain + 13 GASP framework)
 - 105 relationship nodes (70 metrics + 28 entities + 7 concepts), 213 edges
 - 21 relationship types: metric signal (drives, reduces, predicts, component, measures), entity lifecycle (converts_to, parent_of, belongs_to), entity ownership (owns, grants, priced_by), entity interactions (manages, serves, engages_via, submits, represented_by, sources), entity financial flows (generates, produces, contributes_to, incurs)

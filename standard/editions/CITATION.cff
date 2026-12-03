@@ -1,0 +1,23 @@
+# Written by `npm run edition` in gasp-wiki-mcp from standard/editions/editions.json.
+cff-version: 1.2.0
+message: "To cite the GASP Standard, cite an edition by name."
+title: "GASP Standard"
+authors:
+  - family-names: "O'Shea"
+    given-names: Gareth
+version: "2026.12"
+date-released: "2026-12-03"
+url: "https://gaspwiki.com"
+repository-code: "https://github.com/GASP-Standard/standard"
+license: CC-BY-4.0
+preferred-citation:
+  type: standard
+  title: "GASP Standard 2026.12"
+  authors:
+    - family-names: "O'Shea"
+      given-names: Gareth
+  year: 2026
+  month: 12
+  date-released: "2026-12-03"
+  url: "https://gaspwiki.com/editions/2026.12/"
+  license: CC-BY-4.0

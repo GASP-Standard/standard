@@ -328,7 +328,7 @@ ATL tags are the mechanism that distinguishes Operating (O) from Market (M) metr
 | **NRR** | `expansion_classification` = same_product | Every expansion and every reactivation of cohort customers, whatever the `expansion_classification` |
 | **LTV** | Contribution margin (includes implementation, onboarding costs) | Gross margin (COGS only) |
 | **Churn** | Revenue churn: MRR-weighted churned and contraction MRR | Logo-based: binary churned/active |
-| **ARR** | Durable ARR: excludes recontracting, pricing_adjustment (trailing 12 months, customers active at period end) | Contracted ARR: all recurring revenue |
+| **ARR** | Durable ARR: excludes recontracting, pricing_adjustment (trailing 12 months, customers active at period end) | All recurring revenue |
 | **LTV:CAC** | LTV-O over CAC-O (contribution margin; gtm, implementation and onboarding cost) | LTV-M over CAC-M (gross margin; gtm cost only) |
 | **CAC Payback** | CAC-O over ARPA × GM-O | CAC-M over ARPA × GM-M |
 | **Gross Margin** | Contribution margin: revenue less `infrastructure`, `support`, `success_engineering`, `implementation` and `onboarding` cost | `infrastructure` cost only |
