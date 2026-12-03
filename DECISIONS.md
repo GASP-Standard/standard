@@ -5,6 +5,18 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-03] A root refresh for browsers that kept the November redirect
+
+**Context.** From 2026-11-09 to 2026-11-14 the standard lived on koinedata.com and `https://gaspwiki.com/` answered with a permanent redirect there. The server has answered 200 since the flip, checked on 2026-12-03, but a browser stores a 301 against the exact address and replays it with no request. On the owner's devices the bare root still opened koinedata.com while any other address on gaspwiki.com loaded. No header and no rule reaches such a browser, since it sends nothing.
+
+**Decision.** Any page of the standard's site other than the root fetches `/` once with `cache: 'reload'`, which goes to the network and stores the answer over the kept redirect. `src/lib/root-refresh.ts` does it and records the key `gasp-root-refreshed` in `localStorage` so a browser asks once; a redirected or failed answer records nothing and the next page tries again. The script sits in `BaseLayout.astro` and waits for the browser to be idle. Reproduced before it was built: headless Chrome was given a 301 for the root from a local server, the server was corrected and Chrome went on replaying the redirect with no request, with and without `max-age` on the 301. One visit to a page carrying the fetch and the root loaded from the server. The same run against the built site gave the same result. Safari and Firefox were not run.
+
+**Rejected.** A query on the site's own links to the root (`/?home`) loads the page, since the cache has never seen that address. The kept redirect stays in place for a typed address or a bookmark. It also puts a second address for the homepage in front of every visitor.
+
+**Consequences.** One extra request for the homepage, once a browser. A visitor who only ever opens the bare root is not reached. The lib, the script and `test/root-refresh.test.ts` come out together after 2027-06-01 (`TODO.md`).
+
+---
+
 ## [2026-12-03] The adoption page: a metrics policy template and clauses that adopt an edition by reference
 
 **Context.** The second tier of the search strategy is the reader who needs a document: a finance lead asked for the company's ARR definition in writing, a buyer's adviser writing a request list, a lawyer defining ARR for an earn-out. `docs/seo/adoption-drafts.md` held a template and clauses for them and waited for a text a document could cite. GASP Standard 2026.12 was released the same day (the record below). The owner decided three points on 2026-12-03: the address, the licence and whether the earn-out clause is published.
