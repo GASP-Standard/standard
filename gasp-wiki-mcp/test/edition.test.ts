@@ -171,6 +171,15 @@ describe.skipIf(!existsSync(MIRROR_WORKFLOW))("the public repository", () => {
     expect(governance).toContain("https://gaspwiki.com/editions/<name>/");
     expect(governance).not.toMatch(/\/v2\/|cases so far/);
   });
+
+  it("has a README that cites the latest edition, with its day and its DOI", () => {
+    const latest = latestEdition(root)!;
+    const readme = readFileSync(join(root, "mirror", "README.md"), "utf-8");
+    const cite = readme.slice(readme.indexOf("## Cite it"), readme.indexOf("## Work on it"));
+    expect(cite).toContain(`GASP Standard ${latest.name}, effective ${latest.effectiveDate}, ${editionUrl(latest.name)}`);
+    if (latest.doi) expect(cite).toContain(`[${latest.doi}](https://doi.org/${latest.doi})`);
+    else expect(cite).not.toContain("doi.org");
+  });
 });
 
 describe("cutting an edition", () => {

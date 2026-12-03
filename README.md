@@ -38,6 +38,10 @@ The standard is published at **https://gaspwiki.com**. This repository holds its
 
 **Load the graph.** `standard/exports/gasp-knowledge-graph.cypher` imports into Neo4j.
 
+## Cite it
+
+Cite an edition by name: GASP Standard 2026.12, effective 2026-12-03, https://gaspwiki.com/editions/2026.12/ (DOI [10.5281/zenodo.24775931](https://doi.org/10.5281/zenodo.24775931)). `CITATION.cff` holds the same for GitHub and reference managers. An edition stays as it was cut, while the text on gaspwiki.com keeps changing. Every edition is listed at https://gaspwiki.com/editions/.
+
 ## Work on it
 
 ```bash
