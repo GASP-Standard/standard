@@ -188,8 +188,8 @@ export const GTM: Ruling[] = [
   {
     slug: 'is-marketing-sourced-pipeline-the-same-as-marketing-influenced',
     topic: 'Marketing',
-    question: 'Is marketing-sourced pipeline the same as marketing-influenced pipeline?',
-    alsoAsked: ['Is marketing-sourced pipeline first touch or multi-touch?', 'What is the difference between marketing-sourced and marketing-influenced revenue?'],
+    question: 'Is marketing-sourced the same as marketing-influenced pipeline?',
+    alsoAsked: ['Is marketing-sourced pipeline the same as marketing-influenced pipeline?', 'Is marketing-sourced pipeline first touch or multi-touch?', 'What is the difference between marketing-sourced and marketing-influenced revenue?'],
     word: 'No',
     answer: 'No. The GASP Standard counts marketing-sourced pipeline where marketing made the first touch and marketing-influenced pipeline where it made any touch.',
     rule: [

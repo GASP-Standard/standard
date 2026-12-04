@@ -103,7 +103,7 @@ Use median, not average (outliers skew averages).
 **What it tells you:** How quickly customers get acknowledged. Impacts satisfaction.
 
 **Sources:**
-- [Zendesk: Customer Service Benchmark](https://www.zendesk.com/blog/first-contact-resolution-friend-foe-frenemy/)
+- [Zendesk: Customer Service Benchmark](https://www.zendesk.com/blog/customer-experience/retention/first-contact-resolution-friend-foe-frenemy/)
 - [Freshworks: Customer Service Benchmark 2024](https://www.freshworks.com/resources/customer-service-benchmark-report-2024/)
 
 ---
@@ -167,7 +167,7 @@ FCR = Tickets resolved without reopening or follow-up / Total tickets × 100
 
 **Sources:**
 - [SQM Group: FCR Benchmark 2024](https://www.sqmgroup.com/resources/library/blog/call-center-fcr-benchmark-2024-results-by-industry)
-- [Geckoboard: FCR Rate](https://www.geckoboard.com/best-practice/kpi-examples/first-contact-resolution-rate/)
+- [Geckoboard: FCR Rate](https://www.geckoboard.com/resources/kpi-examples/first-contact-resolution-rate/)
 
 ---
 
@@ -273,7 +273,7 @@ CES % = Respondents who agree it was easy / Total respondents × 100
 
 **Sources:**
 - [Gartner: Customer Effort Score](https://www.gartner.com/en/customer-service-support/insights/customer-effort-score)
-- [Userpilot: Customer Satisfaction Benchmarking](https://userpilot.com/blog/customer-satisfaction-benchmarking/)
+- [Userpilot: Customer Satisfaction Benchmarking](https://web.archive.org/web/20260317053740/https://userpilot.com/blog/customer-satisfaction-benchmarking/)
 
 ---
 

@@ -745,10 +745,10 @@ When benchmarks are cited in this standard, they are drawn from:
 - [SaaS Metrics Standards Board](https://www.saasmetricsboard.com/): core metric definitions
 - [KeyBanc Capital Markets SaaS Survey](https://www.key.com/businesses-institutions/industry-expertise/saas-resources.html): annual survey of private SaaS companies
 - [SaaS Capital](https://www.saas-capital.com/research/): retention and growth benchmarks
-- [OpenView/High Alpha SaaS Benchmarks](https://www.highalpha.com/saas-benchmarks): comprehensive annual report
+- [OpenView/High Alpha SaaS Benchmarks](https://visible.vc/startup-benchmarks/): comprehensive annual report
 - [Benchmarkit](https://www.benchmarkit.ai/2025benchmarks): CAC, payback, efficiency metrics
 - [Bessemer Cloud Index](https://cloudindex.bvp.com/): public SaaS company performance tracking
-- [ICONIQ Growth](https://www.iconiqcapital.com/growth/insights): SaaS scaling and efficiency research
+- [ICONIQ Growth](https://www.iconiq.com/growth/insights): SaaS scaling and efficiency research
 - [McKinsey](https://www.mckinsey.com/industries/technology-media-and-telecommunications/our-insights/saas-and-the-rule-of-40-keys-to-the-critical-value-creation-metric): Rule of 40 analysis
 - [DORA State of DevOps Report](https://dora.dev/research/): engineering metrics
 - [Gainsight](https://www.gainsight.com/resource/the-customer-success-index-2024/): customer success metrics

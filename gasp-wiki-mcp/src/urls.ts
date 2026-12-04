@@ -9,27 +9,39 @@ import type { Metric, Definition, RelationshipNode } from "./types.js";
 
 export const SITE = "https://gaspwiki.com";
 
+/**
+ * A page address ends in a slash, placed before any query or fragment: the site
+ * answers the slashless form with a redirect. A file (a last segment with an
+ * extension) and anything under /api keep their address as written.
+ */
+export function slashed(address: string): string {
+  const [, path, rest] = /^([^?#]*)(.*)$/s.exec(address)!;
+  const last = path.slice(path.lastIndexOf("/") + 1);
+  if (path.endsWith("/") || /\.[a-z0-9]+$/i.test(last) || /(^|\/)api\//.test(path) || /^https?:\/\/[^/]+$/.test(path)) return address;
+  return `${path}/${rest}`;
+}
+
 function deptSlug(dept: string): string {
   return dept.toLowerCase().replace(/\s+/g, "-");
 }
 
 /** Every metric record has its own page, including cross-reference stubs */
 export function metricUrl(m: Pick<Metric, "department" | "slug">): string {
-  return `${SITE}/v1/metrics/${deptSlug(m.department)}/${m.slug}`;
+  return `${SITE}/v1/metrics/${deptSlug(m.department)}/${m.slug}/`;
 }
 
 export function definitionUrl(d: Pick<Definition, "slug">): string {
-  return `${SITE}/v1/definitions/${d.slug}`;
+  return `${SITE}/v1/definitions/${d.slug}/`;
 }
 
 /** A CEL event class (`Revenue_Event`) is a heading of the CEL page, so its address is that heading's anchor. */
 export function celClassUrl(celClass: string): string {
-  return `${SITE}/v1/cel#${celClass.toLowerCase()}`;
+  return `${SITE}/v1/cel/#${celClass.toLowerCase()}`;
 }
 
 /** A dataset (`subscription`, `usage_record`) is an entry of the datasets reference, so its address is that entry's anchor. */
 export function datasetUrl(datasetId: string): string {
-  return `${SITE}/v1/datasets#${datasetId}`;
+  return `${SITE}/v1/datasets/#${datasetId}`;
 }
 
 /**
@@ -40,36 +52,37 @@ export function datasetUrl(datasetId: string): string {
  */
 export function nodeUrl(n: Pick<RelationshipNode, "nodeType" | "department" | "slug" | "definition">): string {
   if ((!n.nodeType || n.nodeType === "metric") && n.department && n.slug) return metricUrl({ department: n.department, slug: n.slug });
-  return n.definition ? definitionUrl({ slug: n.definition }) : `${SITE}/v1/definitions`;
+  return n.definition ? definitionUrl({ slug: n.definition }) : `${SITE}/v1/definitions/`;
 }
 
 /**
  * Resolve a link found in the standard markdown to an absolute URL.
- * - Site paths (`/v1/adapter#metric-owners`) are absolutised.
- * - Standard files follow the website: `metrics/core.md#slug` → `/v1/metrics/core/slug`,
- *   `cel.md#anchor` → `/v1/cel#anchor`.
+ * - Site paths (`/v1/adapter#metric-owners`) are absolutised, with the page's slash
+ *   (`/v1/adapter/#metric-owners`).
+ * - Standard files follow the website: `metrics/core.md#slug` → `/v1/metrics/core/slug/`,
+ *   `cel.md#anchor` → `/v1/cel/#anchor`.
  * - Anything else (plain-text references) returns null.
  */
 export function resolveDocLink(link: string): string | null {
-  if (link.startsWith("/")) return `${SITE}${link}`;
+  if (link.startsWith("/")) return slashed(`${SITE}${link}`);
   if (/^https?:\/\//.test(link)) return link;
   const [file, anchor] = link.split("#");
   if (!/^[\w/-]+\.md$/.test(file)) return null;
   const base = "/v1/" + file.replace(/\.md$/, "");
-  if (!anchor) return `${SITE}${base}`;
-  return file.startsWith("metrics/") ? `${SITE}${base}/${anchor}` : `${SITE}${base}#${anchor}`;
+  if (!anchor) return `${SITE}${base}/`;
+  return file.startsWith("metrics/") ? `${SITE}${base}/${anchor}/` : `${SITE}${base}/#${anchor}`;
 }
 
 /** A ruling's page, from the site's root: one disputed question answered by the standard (the list is `RULINGS` in rulings/index.ts). */
 export function rulingPath(slug: string): string {
-  return `/v1/rulings/${slug}`;
+  return `/v1/rulings/${slug}/`;
 }
 
 export function rulingUrl(slug: string): string {
   return `${SITE}${rulingPath(slug)}`;
 }
 
-/** The calculator at /research/does-it-count, opened on one question (a query from `questionToQuery`). */
+/** The calculator at /research/does-it-count/, opened on one question (a query from `questionToQuery`). */
 export function calculatorUrl(query = ""): string {
-  return `${SITE}/research/does-it-count${query ? `?${query}` : ""}`;
+  return `${SITE}/research/does-it-count/${query ? `?${query}` : ""}`;
 }

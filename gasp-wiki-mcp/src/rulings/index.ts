@@ -28,8 +28,8 @@ import { REVOPS } from "./revops.js";
 import { GTM } from "./gtm.js";
 import { DELIVERY } from "./delivery.js";
 
-export { TOPICS } from "./types.js";
-export type { AnswerWord, EngineInput, PageRef, Reference, Ruling, StandardFile, Topic } from "./types.js";
+export { REFERENCE_LABELS, TOPICS } from "./types.js";
+export type { AnswerWord, EngineInput, PageRef, Reference, ReferenceLabel, Ruling, StandardFile, Topic } from "./types.js";
 export { rulingPath };
 
 /** Every ruling, in the order the index prints them within a topic */
@@ -42,9 +42,9 @@ export function rulingBySlug(slug: string): Ruling | undefined {
 
 /** The address of a page of the standard, from the site's root */
 export function pageHref(page: PageRef): string {
-  if ("metric" in page) return `/v1/metrics/${page.metric[0].toLowerCase().replace(/\s+/g, "-")}/${page.metric[1]}`;
-  if ("definition" in page) return `/v1/definitions/${page.definition}`;
-  return `/v1/cel#${page.cel}`;
+  if ("metric" in page) return `/v1/metrics/${page.metric[0].toLowerCase().replace(/\s+/g, "-")}/${page.metric[1]}/`;
+  if ("definition" in page) return `/v1/definitions/${page.definition}/`;
+  return `/v1/cel/#${page.cel}`;
 }
 
 /** The rulings whose pages name this page of the standard, in the order of RULINGS */

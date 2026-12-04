@@ -66,8 +66,10 @@ export interface Definition {
   term: string;
   /** Slug for linking */
   slug: string;
-  /** Definition text */
+  /** The definition as one plain statement: the entry's first line, or the whole entry read as text when it opens on a list or a table */
   definition: string;
+  /** The entry's first line when it is a sentence; null when the entry opens on a list or a table, and `body` is then the whole entry. Absent in a bundle written before 1.28.0 */
+  lead?: string | null;
   /** Section it belongs to (e.g. "Revenue Terms") */
   section: string;
   /** Other names the term answers to, from its "Also called" line. Absent in a bundle written before 1.26.0 */

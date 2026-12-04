@@ -26,13 +26,17 @@
 import type { StandardData, OntologyField, OntologyDataset, EntityRelationship } from "../types.js";
 import type { OssieConcept, OssieOntology, OssieOntologyRelationship, OssieRole } from "./types.js";
 import { OSSIE_VERSION } from "./types.js";
-import { celClassUrl, datasetUrl, definitionUrl } from "../urls.js";
+import { SITE } from "../urls.js";
 import { builtInFor, conceptName, enumRequires, isBuiltInRole, pascal, valueTypeName } from "./names.js";
 
 const BUILT_INS = new Set(["Any", "Boolean", "Date", "DateTime", "Decimal", "Float", "Integer", "String"]);
 
-/** The namespaces a concept's `iri` is written against: the glossary, the event class headings of the CEL page and the entries of the datasets reference. */
-export const ONTOLOGY_PREFIXES = { gasp: definitionUrl({ slug: "" }), cel: celClassUrl(""), dataset: datasetUrl("") } as const;
+/**
+ * The namespaces a concept's `iri` is written against: the glossary, the event class headings of the CEL page and the entries of the datasets reference.
+ * An iri is a name, so the three are written out and stay as first published: moving one would rename every concept under it.
+ * Each expands to the page's address without the slash a link to it carries (urls.ts), which the site answers with a redirect.
+ */
+export const ONTOLOGY_PREFIXES = { gasp: `${SITE}/v1/definitions/`, cel: `${SITE}/v1/cel#`, dataset: `${SITE}/v1/datasets#` } as const;
 
 /** An `iri` as the full address it abbreviates; one with no declared prefix is returned as written. */
 export function expandIri(iri: string, prefixes: Record<string, string> = ONTOLOGY_PREFIXES): string {

@@ -53,7 +53,7 @@ export const BOOKINGS: Ruling[] = [
         page: BOOKINGS_PAGE,
         sentences: ['Total contract value signed in a period.', BOOKINGS_FORMULA],
       },
-      { file: 'metrics/finance.md', page: CARR, sentences: [BOOKINGS_NOT_CARR] },
+      { file: 'metrics/finance.md', page: CARR, sentences: [BOOKINGS_NOT_CARR], label: 'Common mistakes' },
       {
         file: 'metrics/finance.md',
         page: FIXED_TERM,
@@ -103,8 +103,9 @@ export const BOOKINGS: Ruling[] = [
     word: 'No',
     answer: 'No. Under the GASP Standard an annual contract counts in Monthly Recurring Revenue (MRR) at its Annual Contract Value (ACV) divided by 12.',
     rule: [
-      { file: 'metrics/core.md', page: MRR, sentences: [ANNUAL_TO_MONTHLY, 'Not normalising annual contracts to monthly'] },
-      { file: 'metrics/core.md', page: ARR, sentences: ['Treating ARR as cash (it measures recurring revenue at a point in time, not collected revenue)'] },
+      { file: 'metrics/core.md', page: MRR, sentences: [ANNUAL_TO_MONTHLY] },
+      { file: 'metrics/core.md', page: MRR, sentences: ['Not normalising annual contracts to monthly'], label: 'Common mistakes' },
+      { file: 'metrics/core.md', page: ARR, sentences: ['Treating ARR as cash (it measures recurring revenue at a point in time, not collected revenue)'], label: 'Common mistakes' },
     ],
     related: ['is-arr-calculated-as-mrr-times-12', 'does-a-multi-year-contract-count-in-arr-at-its-total-value'],
     pages: [MRR, ARR, ACV],
@@ -220,9 +221,9 @@ export const BOOKINGS: Ruling[] = [
         sentences: [
           'ARR itself is computed two ways: MRR × 12 or the sum of annualised contract values.',
           "The GASP Standard uses MRR × 12, the Board's formula, for consistency across business models.",
-          'Calculating from annual contracts directly without normalising (leads to timing mismatches)',
         ],
       },
+      { file: 'metrics/core.md', page: ARR, sentences: ['Calculating from annual contracts directly without normalising (leads to timing mismatches)'], label: 'Common mistakes' },
     ],
     related: ['does-a-monthly-plan-count-as-arr', 'is-acv-the-same-as-arr', 'does-an-annual-prepayment-count-in-mrr-when-paid'],
     pages: [ARR, MRR],

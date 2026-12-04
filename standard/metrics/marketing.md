@@ -51,7 +51,7 @@ Visitor-to-Lead = Leads captured / Visitors × 100
 
 **Sources:**
 - [First Page Sage: B2B SaaS Funnel Benchmarks](https://firstpagesage.com/seo-blog/b2b-saas-funnel-conversion-benchmarks-fc/)
-- [Userpilot: B2B SaaS Funnel Conversion](https://userpilot.com/blog/b2b-saas-funnel-conversion-benchmarks/)
+- [Userpilot: B2B SaaS Funnel Conversion](https://web.archive.org/web/20260422013915/https://userpilot.com/blog/b2b-saas-funnel-conversion-benchmarks/)
 
 ---
 
@@ -162,7 +162,7 @@ MQL-to-SQL Rate is reported per lead source.
 
 **Sources:**
 - [MetricHQ: MQL to SQL Conversion Rate](https://www.metrichq.org/marketing/mql-to-sql-conversion-rate/)
-- [Geckoboard: MQL to SQL](https://www.geckoboard.com/best-practice/kpi-examples/mql-to-sql-conversion-rate/)
+- [Geckoboard: MQL to SQL](https://www.geckoboard.com/resources/kpi-examples/mql-to-sql-conversion-rate/)
 - [Data-Mania: MQL to SQL Benchmarks](https://www.data-mania.com/blog/mql-to-sql-conversion-rate-benchmarks-2025/)
 
 ---
@@ -435,7 +435,7 @@ Email Open Rate = Unique opens / Delivered emails × 100
 **Sources:**
 - [Mailchimp: About Open and Click Rates](https://mailchimp.com/help/about-open-and-click-rates/)
 - [Campaign Monitor: How Do You Calculate Email Metrics?](https://www.campaignmonitor.com/resources/knowledge-base/how-do-you-calculate-email-metrics/)
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -461,7 +461,7 @@ Some email tools give the name click-through rate (CTR) to this rate and others 
 **Sources:**
 - [Mailchimp: About Open and Click Rates](https://mailchimp.com/help/about-open-and-click-rates/)
 - [Campaign Monitor: How Do You Calculate Email Metrics?](https://www.campaignmonitor.com/resources/knowledge-base/how-do-you-calculate-email-metrics/)
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -484,7 +484,7 @@ Email Click-to-Open Rate = Unique clicks / Unique opens × 100
 
 **Sources:**
 - [Campaign Monitor: How Do You Calculate Email Metrics?](https://www.campaignmonitor.com/resources/knowledge-base/how-do-you-calculate-email-metrics/)
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -507,7 +507,7 @@ Email Unsubscribe Rate = Unsubscribes / Delivered emails × 100
 
 **Sources:**
 - [Campaign Monitor: How Do You Calculate Email Metrics?](https://www.campaignmonitor.com/resources/knowledge-base/how-do-you-calculate-email-metrics/)
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -532,7 +532,7 @@ The denominator is emails sent, since a bounced email was never delivered.
 
 **Sources:**
 - [Campaign Monitor: How Do You Calculate Email Metrics?](https://www.campaignmonitor.com/resources/knowledge-base/how-do-you-calculate-email-metrics/)
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -554,7 +554,7 @@ Email Spam Complaint Rate = Spam complaints / Delivered emails × 100
 **What it tells you:** The risk to the sending domain. Mailbox providers send a domain's email to the junk folder once its complaints stay high.
 
 **Sources:**
-- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832-Analytics-Glossary)
+- [Klaviyo: Analytics glossary](https://help.klaviyo.com/hc/en-us/articles/360037957832)
 - [HubSpot: Email Marketing Benchmarks](https://blog.hubspot.com/sales/average-email-open-rate-benchmark)
 - [GetResponse: Email Marketing Benchmarks 2024](https://www.getresponse.com/resources/reports/email-marketing-benchmarks)
 - [SalesHive: B2B SaaS Email Benchmarks 2025](https://saleshive.com/blog/b2b-benchmarks-email-marketing-saas-you-need-know-2025/)
@@ -580,7 +580,7 @@ Brand Awareness = Respondents aware of the brand / Respondents asked × 100
 
 **Sources:**
 - [Ipsos Encyclopedia: Awareness](https://www.ipsos.com/en/ipsos-encyclopedia-awareness)
-- [Qualtrics: Brand awareness](https://www.qualtrics.com/experience-management/brand/brand-awareness/)
+- [Qualtrics: Brand awareness](https://www.qualtrics.com/articles/strategy-research/what-is-brand-awareness/)
 - [IPA: Share of search](https://ipa.co.uk/news/binet-presents-fast-cheap-predictive-share-of-search-metric/)
 
 ---

@@ -219,7 +219,7 @@ Consumption Revenue is reported per consumption basis (committed, overage, on de
 - [Stripe: Billing credits](https://docs.stripe.com/billing/subscriptions/usage-based/billing-credits)
 - [Metronome: Glossary](https://metronome.com/glossary)
 - [SaaS Metrics Standards Board: Annual Recurring Revenue](https://www.saasmetricsboard.com/annual-recurring-revenue)
-- [OpenAI: Prepaid billing](https://help.openai.com/en/articles/8264644-how-can-i-set-up-prepaid-billing)
+- [OpenAI: Prepaid billing](https://help.openai.com/en/articles/8264644-setting-up-and-managing-prepaid-api-billing)
 - [Anthropic: Paying for Claude API usage](https://support.claude.com/en/articles/8977456-how-do-i-pay-for-my-claude-api-usage)
 
 ---
@@ -297,7 +297,7 @@ Every `purchase`, `expiry` and `adjustment` event and every consumption with bas
 - [Orb: Credit ledger](https://docs.withorb.com/api-reference/credit/fetch-customer-credits-ledger)
 - [Metronome: Remaining balance](https://docs.metronome.com/guides/customers-billing/optimize-customer-experience/get-remaining-balance.md)
 - [Zuora: Prepaid balance transaction fields](https://docs.zuora.com/en/zuora-billing/bill-your-customer/usage-billing/prepaid-with-drawdown/query-the-prepaid-with-drawdown-objects-through-data-query/prepaid-balance-transaction-fields)
-- [Lago: Wallets and prepaid credits](https://doc.getlago.com/guide/wallet-and-prepaid-credits/overview)
+- [Lago: Wallets and prepaid credits](https://getlago.com/docs/guide/wallet-and-prepaid-credits/overview)
 
 ---
 
@@ -622,7 +622,7 @@ Both read the same period: a quarter's net burn over the quarter's net new ARR.
 **What it tells you:** How much cash is being burned to generate each dollar of new ARR.
 
 **Sources:**
-- [CFO Advisors: 2025 Burn Multiple Benchmarks](https://www.cfoadvisors.com/blog/2025-burn-multiple-benchmarks_-how-series-a-saas-startups-can-prove-capital-efficiency)
+- [CFO Advisors: 2025 Burn Multiple Benchmarks](https://cfoadvisors.com/blog/2025-burn-multiple-benchmarks_-how-series-a-saas-startups-can-prove-capital-efficiency)
 - [Benchmarkit: SaaS Performance Metrics](https://www.benchmarkit.ai/2025benchmarks)
 
 ---

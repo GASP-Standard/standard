@@ -26,6 +26,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
+import { slashed } from "./urls.js";
 
 export interface Edition {
   /** Year and month of the cut, "2026.12". */
@@ -201,7 +202,7 @@ function resolveLink(target: string, from: SourceFile, sources: Map<string, Sour
     // A site address. /v1/cel and /v1/atl are files of this document; the rest are pages of the site.
     const source = sources.get(`${path.replace(/^\/v1\//, "").replace(/\/$/, "")}.md`);
     if (source && (!fragment || source.anchors.has(fragment))) return anchorIn(source);
-    return `${SITE}${target}`;
+    return slashed(`${SITE}${target}`);
   }
   const resolved = posix.normalize(posix.join(posix.dirname(from.file), path));
   const source = sources.get(resolved);
@@ -338,7 +339,7 @@ export function editionDocument(root: string, edition: Pick<Edition, "name" | "e
   const document = [
     `# GASP Standard ${name}`,
     `Edition ${name} of the GASP Standard (Generally Accepted SaaS Principles), effective ${effectiveDate}. It holds the whole text of the standard as it stood on that day, then the canonical formulas and the datasets and fields they read.`,
-    `An edition is fixed. The working text at [gaspwiki.com](${SITE}/v1/overview) changes between editions, so a contract, a board pack or a paper that needs a definition to stay put cites an edition by name.`,
+    `An edition is fixed. The working text at [gaspwiki.com](${SITE}/v1/overview/) changes between editions, so a contract, a board pack or a paper that needs a definition to stay put cites an edition by name.`,
     `**Cite as:** GASP Standard ${name} (effective ${effectiveDate}). ${editionUrl(name)}`,
     `**Files:** the tag [${code(tag)}](${editionTagUrl(edition)}) in the public repository holds every file of the standard at this edition.`,
     `**Licence:** [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Maintained by Gareth O'Shea.`,

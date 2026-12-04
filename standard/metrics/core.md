@@ -129,7 +129,7 @@ MRR is reported per plan (by plan id and plan name) and per customer segment.
 - [SaaS Metrics Standards Board: ARR](https://www.saasmetricsboard.com/annual-recurring-revenue) (services stay out even when they recur; overage stays out, invoiced or not; churn comes off in the month the contract ends)
 - [ChartMogul: What is ARR?](https://chartmogul.com/blog/what-is-arr/) (contracts under 12 months)
 - [SaaS Metrics Standards Board: Logo Retention](https://www.saasmetricsboard.com/logo-retention) (the customer count holds customers on contract and paying; freemium and trial accounts stay out)
-- [Kellblog: mapping annual to monthly SaaS metrics](https://kellblog.com/2022/10/13/mapping-from-annual-to-monthly-and-usage-based-saas-metrics/) (recurring means it comes up for renewal)
+- [Kellblog: mapping annual to monthly SaaS metrics](https://www.kellblog.com/mapping-from-annual-to-monthly-and-usage-based-saas-metrics/) (recurring means it comes up for renewal)
 
 ---
 
@@ -263,7 +263,7 @@ New MRR is reported per customer segment.
 
 **What it tells you:** The output of your acquisition engine.
 
-**Sources:** [Drivetrain](https://www.drivetrain.ai/strategic-finance-glossary/mrr-in-saas), [SaaS Academy](https://www.saasacademy.com/blog/what-is-mrr)
+**Sources:** [Drivetrain](https://www.drivetrain.ai/strategic-finance-glossary/mrr-in-saas), [Precision](https://precision.co/blog/what-is-mrr)
 
 ---
 
@@ -322,7 +322,7 @@ Contraction MRR is reported per customer segment.
 
 **What it tells you:** How much recurring revenue the customers who stayed took away, by buying less or by paying less for the same service. The classification tag tells the two apart.
 
-**Sources:** [Drivetrain](https://www.drivetrain.ai/strategic-finance-glossary/mrr-in-saas), [SaaS Academy](https://www.saasacademy.com/blog/what-is-mrr), [ChartMogul](https://help.chartmogul.com/hc/en-us/articles/4416682609426)
+**Sources:** [Drivetrain](https://www.drivetrain.ai/strategic-finance-glossary/mrr-in-saas), [Precision](https://precision.co/blog/what-is-mrr), [ChartMogul](https://help.chartmogul.com/article/163-understanding-mrr-movements)
 
 ---
 
@@ -345,7 +345,7 @@ Reactivation MRR is reported per customer segment.
 
 **Dual-lens note:** Net Revenue Retention (NRR) in its Market form counts reactivation of customers who were in the period-start cohort; the Operating form leaves it out, as [NRR](#net-revenue-retention-nrr) sets out.
 
-**Sources:** [ChartMogul](https://chartmogul.com/blog/mrr-movements/), [Baremetrics](https://baremetrics.com/academy/saas-calculate-mrr)
+**Sources:** [ChartMogul](https://help.chartmogul.com/article/163-understanding-mrr-movements), [Baremetrics](https://baremetrics.com/academy/saas-calculate-mrr)
 
 ---
 
@@ -364,7 +364,7 @@ Carry MRR = Beginning MRR - Churned MRR - Contraction MRR
 
 A falling Carry MRR beside rising Expansion MRR means retention is weakening under the growth.
 
-**Sources:** [Baremetrics](https://baremetrics.com/academy/saas-calculate-mrr), [ChartMogul](https://chartmogul.com/blog/mrr-movements/)
+**Sources:** [Baremetrics](https://baremetrics.com/academy/saas-calculate-mrr), [ChartMogul](https://help.chartmogul.com/article/163-understanding-mrr-movements)
 
 ---
 
@@ -440,7 +440,7 @@ The bundle discount ($100) is distributed proportionally across all items.
 **Sources:**
 - [Stripe: Standalone Selling Prices](https://docs.stripe.com/revenue-recognition/standalone-selling-price)
 - [Chargebee: Standalone Selling Price](https://www.chargebee.com/docs/revrec/revenue-recognition/standalone-selling-price)
-- [Zuora: Fair Value / SSP in Multiple-Element Arrangements](https://www.zuora.com/resource/fair-value-standalone-selling-price-multiple-element-arrangements-revpro/)
+- [Zuora: Fair Value / SSP in Multiple-Element Arrangements](https://web.archive.org/web/20231004172027/https://www.zuora.com/resource/fair-value-standalone-selling-price-multiple-element-arrangements-revpro/)
 - [Maxio: SaaS Revenue Recognition and ASC 606](https://www.maxio.com/blog/saas-revenue-recognition-asc-606)
 
 ---
@@ -816,7 +816,7 @@ Each percentage is a share of every respondent, so Passives count in the base an
 **Sources:**
 - [Bain & Company: Measuring Your Net Promoter Score](https://www.netpromotersystem.com/about/measuring-your-net-promoter-score/)
 - [Wikipedia: Net Promoter Score](https://en.wikipedia.org/wiki/Net_promoter_score)
-- [Qualtrics: Net Promoter Score Guide](https://www.qualtrics.com/en-au/experience-management/customer/net-promoter-score/)
+- [Qualtrics: Net Promoter Score Guide](https://www.qualtrics.com/en-au/articles/customer-experience/net-promoter-score/)
 
 ---
 
@@ -1004,8 +1004,8 @@ Express as ratio (e.g., "3:1" or "3.0x").
 
 **Sources:**
 - [Wall Street Prep: LTV/CAC Ratio](https://www.wallstreetprep.com/knowledge/ltv-cac-ratio/)
-- [SaaS Capital: LTV/CAC Benchmarks](https://www.saas-capital.com/blog-posts/ltv-to-cac-ratio/)
-- [Corporate Finance Institute: LTV/CAC](https://corporatefinanceinstitute.com/resources/valuation/ltv-cac-ratio/)
+- [SaaS Capital: The CAC Ratio Revisited](https://www.saas-capital.com/blog-posts/the-cac-ratio-revisited/)
+- [Corporate Finance Institute: LTV/CAC Ratio Template](https://corporatefinanceinstitute.com/resources/financial-modeling/ltv-cac-ratio-template/)
 
 #### Operating Form: Contribution LTV:CAC (LTV:CAC-O)
 

@@ -1,7 +1,7 @@
 /**
  * Rulings of the year-or-renewal test and the names for ARR: the topics
  * 'What counts in ARR', 'When ARR moves', part of 'Retention and customers'
- * and 'Names for the number'. The shape is in ./types.ts and the tests are
+ * and 'ARR, CARR and run rate'. The shape is in ./types.ts and the tests are
  * test/rulings.test.ts.
  */
 import type { PageRef, Ruling } from './types.js';
@@ -54,7 +54,8 @@ export const RECURRING: Ruling[] = [
     answer: 'No, unless it runs a year or more or renews. Under the GASP Standard any other pilot is Fixed-Term Revenue, outside Annual Recurring Revenue (ARR).',
     rule: [
       { file: 'metrics/finance.md', page: FIXED_TERM, sentences: ['Recognised revenue from product access sold for under 12 months with no renewal: a six-month project, a paid pilot, a short add-on with no renewal of its own.'] },
-      { file: 'metrics/core.md', page: MRR, sentences: [TEST, RENEWS, 'Including a short contract that will never renew, such as a six-month project or a paid pilot'] },
+      { file: 'metrics/core.md', page: MRR, sentences: [TEST, RENEWS] },
+      { file: 'metrics/core.md', page: MRR, sentences: ['Including a short contract that will never renew, such as a six-month project or a paid pilot'], label: 'Common mistakes' },
     ],
     engine: { contract: { kind: 'pilot', termMonths: 3, contractValue: 9000 }, reads: 'arr' },
     practices: ['fixedTerm'],
@@ -350,7 +351,7 @@ export const RECURRING: Ruling[] = [
   },
   {
     slug: 'is-arr-the-same-as-run-rate',
-    topic: 'Names for the number',
+    topic: 'ARR, CARR and run rate',
     question: 'Is ARR the same as annualised run rate?',
     alsoAsked: ['What is the difference between ARR and run-rate revenue?', 'Does ARR mean annual recurring revenue or annual run rate?', 'Can a company report its run rate as ARR?'],
     word: 'No',
@@ -379,7 +380,7 @@ export const RECURRING: Ruling[] = [
   },
   {
     slug: 'is-carr-the-same-as-arr',
-    topic: 'Names for the number',
+    topic: 'ARR, CARR and run rate',
     question: 'Is CARR the same as ARR?',
     alsoAsked: ['What is the difference between ARR and CARR?', 'Does ARR include contracts signed that have not started?', 'What is contracted ARR?'],
     word: 'No',

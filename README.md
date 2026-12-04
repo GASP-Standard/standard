@@ -20,7 +20,7 @@ The standard is published at **https://gaspwiki.com**. This repository holds its
 
 ## Use it
 
-**Read the standard** at https://gaspwiki.com/v1/overview, or in the per-department files under `standard/metrics/`.
+**Read the standard** at https://gaspwiki.com/v1/overview/, or in the per-department files under `standard/metrics/`.
 
 **Give it to an agent.** The MCP server has twenty-four tools: metric and glossary lookup, canonical formulas, data requirements, SQL generation from your adapter for Postgres, Snowflake, BigQuery or Databricks, mapping validation, a compiler that writes the covered metrics into your Apache Ossie semantic model, a target writer that hands them back as a Snowflake Cortex Analyst model, a Cube data model or a dbt MetricFlow project in your warehouse's SQL, a drift scorer that runs your metrics against the canonical ones on the synthetic dataset, a schema profiler that turns your warehouse schema into a minimal Ossie model, a mapping proposer and a Decide step that records the answers people give, the SQL that derives CEL revenue and credit events from your subscription, invoice or usage ledger, the readiness checks, the ranked fix plan and a readiness report that says which level you have reached, three graph traversal tools and a classifier that runs one contract through the year-or-renewal test.
 

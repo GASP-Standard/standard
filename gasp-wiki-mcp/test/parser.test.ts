@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { parseMetricsFile, parseDefinitions } from "../src/parser.js";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { parseMetricsFile, parseDefinitions, extractAliases, plainStatement } from "../src/parser.js";
 
 // ── parseMetricsFile ────────────────────────────────────────────────
 
@@ -391,5 +393,122 @@ A billing entity with one or more subscriptions.
 
   it("extracts usedIn departments", () => {
     expect(defs[0].usedIn).toEqual(["Core", "Finance", "RevOps"]);
+  });
+});
+
+// ── a glossary entry that opens on a list or a table ────────────────
+// Nine entries of standard/definitions.md have no sentence of their own: the
+// site printed a table's header row or a list marker as the definition
+// (2026-12-04).
+
+describe("parseDefinitions: entries with no first sentence", () => {
+  const defs = parseDefinitions(`
+## Counting Conventions
+
+### Unique vs Total
+- **Unique:** Deduplicated count (e.g., unique users)
+- **Total:** All occurrences (e.g., total sessions)
+
+### Hierarchy
+1. **Customers own subscriptions, not the reverse.** A customer churns when *all* their subscriptions end.
+2. **MRR lives at the subscription level.** Expansion is measured by [subscription](#subscription) changes.
+
+### Revenue Metrics
+| Metric | Typical Period | Notes |
+|--------|---------------|-------|
+| MRR | Monthly | Point-in-time, end of month |
+| ARR | Monthly | MRR × 12, point-in-time |
+
+### Period
+A defined time interval for measurement. Always specify:
+- Daily
+- Weekly
+- **Used in:** Core
+`);
+  const bySlug = new Map(defs.map((d) => [d.slug, d]));
+
+  it("gives a list entry no lead, its whole text as the body and its items as the definition", () => {
+    const d = bySlug.get("unique-vs-total")!;
+    expect(d.lead).toBeNull();
+    expect(d.body).toBe("- **Unique:** Deduplicated count (e.g., unique users)\n- **Total:** All occurrences (e.g., total sessions)");
+    expect(d.definition).toBe("Unique: Deduplicated count (e.g., unique users). Total: All occurrences (e.g., total sessions).");
+  });
+
+  it("reads a numbered list as sentences, without marks or link targets", () => {
+    const d = bySlug.get("hierarchy")!;
+    expect(d.lead).toBeNull();
+    expect(d.definition).toBe(
+      "Customers own subscriptions, not the reverse. A customer churns when all their subscriptions end. " +
+      "MRR lives at the subscription level. Expansion is measured by subscription changes.",
+    );
+  });
+
+  it("reads a table as its second column by its first", () => {
+    const d = bySlug.get("revenue-metrics")!;
+    expect(d.lead).toBeNull();
+    expect(d.body!.startsWith("| Metric | Typical Period | Notes |")).toBe(true);
+    expect(d.definition).toBe("Typical period by metric. MRR: Monthly; ARR: Monthly.");
+  });
+
+  it("keeps the first line as the lead of an entry that opens on a sentence", () => {
+    const d = bySlug.get("period")!;
+    expect(d.lead).toBe("A defined time interval for measurement. Always specify:");
+    expect(d.definition).toBe(d.lead);
+    expect(d.body).toBe("- Daily\n- Weekly");
+  });
+
+  it("gives every entry of the standard a definition that is a statement, never a table row or a list marker", () => {
+    const file = fileURLToPath(new URL("../../standard/definitions.md", import.meta.url));
+    const all = parseDefinitions(readFileSync(file, "utf8"));
+    expect(all.length).toBeGreaterThan(100);
+    const noLead = all.filter((d) => d.lead === null);
+    expect(noLead.length).toBeGreaterThan(0);
+    for (const d of all) {
+      expect(d.definition, d.term).not.toBe("");
+      expect(d.definition, d.term).not.toMatch(/^(\||[-*]\s|\d+\.\s)/);
+      expect(d.definition, d.term).not.toMatch(/\*\*|\|/);
+      if (d.lead === null) expect(d.body, d.term).toBeTruthy();
+      else expect(d.definition, d.term).toBe(d.lead);
+    }
+  });
+});
+
+describe("plainStatement", () => {
+  it("ends each item on a full stop and leaves one that ends on its own mark", () => {
+    expect(plainStatement("- One thing\n- Is it?\n- Done.")).toBe("One thing. Is it? Done.");
+  });
+});
+
+// ── extractAliases ──────────────────────────────────────────────────
+// The CAC Payback Period page printed "also known as: CAC" (2026-12-04).
+
+describe("extractAliases", () => {
+  it("reads an abbreviation set beside its expansion", () => {
+    expect(extractAliases("MRR (Monthly Recurring Revenue)")).toEqual(["MRR"]);
+    expect(extractAliases("Net Revenue Retention (NRR)")).toEqual(["NRR", "NDR"]);
+    expect(extractAliases("Paid Media Efficiency (ROAS)")).toEqual(["ROAS"]);
+    expect(extractAliases("NPS (Marketing context)")).toEqual(["NPS"]);
+  });
+
+  it("gives a metric named after another metric no alias", () => {
+    for (const name of ["CAC Payback Period", "CAC by Channel", "MRR Growth Rate", "ARR per CSM", "ARR Including Usage Run-Rate", "EBITDA Margin", "SLA Adherence", "ARR / MRR"]) {
+      expect(extractAliases(name), name).toEqual([]);
+    }
+  });
+
+  it("leaves out an abbreviation inside the name and a qualifier in parentheses", () => {
+    expect(extractAliases("Quarterly Business Review (QBR) Completion Rate")).toEqual([]);
+    expect(extractAliases("Revenue (GAAP)")).toEqual([]);
+  });
+
+  it("gives no metric of the standard an alias its own heading does not set beside the name", () => {
+    const dir = fileURLToPath(new URL("../../standard/metrics/", import.meta.url));
+    for (const dept of ["core", "finance", "marketing", "customer-success", "engineering"]) {
+      for (const m of parseMetricsFile(readFileSync(dir + dept + ".md", "utf8"), dept)) {
+        const first = m.aliases[0];
+        if (!first) continue;
+        expect(m.name.startsWith(first + " (") || m.name.endsWith("(" + first + ")"), m.name + ": " + first).toBe(true);
+      }
+    }
   });
 });

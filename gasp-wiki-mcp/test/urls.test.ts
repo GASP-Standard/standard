@@ -3,7 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { loadStandard, findDefinition, search } from "../src/loader.js";
-import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink, celClassUrl, datasetUrl, calculatorUrl, rulingUrl } from "../src/urls.js";
+import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink, celClassUrl, datasetUrl, calculatorUrl, rulingUrl, slashed } from "../src/urls.js";
 import { RULINGS } from "../src/rulings/index.js";
 import { PRESETS, questionToQuery } from "../src/recurring.js";
 import type { StandardData } from "../src/types.js";
@@ -44,6 +44,9 @@ function emittedUrls(d: StandardData): Array<{ from: string; url: string }> {
   return out;
 }
 
+/** A page's path as the route sets below hold it: without its closing slash */
+const routeOf = (url: string): string => new URL(url).pathname.replace(/(.)\/$/, "$1");
+
 /** Static page routes from src/pages (files without [params]) */
 function staticRoutes(): Set<string> {
   const routes = new Set<string>();
@@ -62,15 +65,15 @@ function staticRoutes(): Set<string> {
 
 describe("graph node URLs", () => {
   it("every metric node links to its canonical metric page and every entity or concept to a glossary page", () => {
-    const metricPaths = new Set(data.metrics.map((m) => new URL(metricUrl(m)).pathname));
+    const metricPaths = new Set(data.metrics.map((m) => routeOf(metricUrl(m))));
     for (const n of data.nodes) {
-      const path = new URL(nodeUrl(n)).pathname;
+      const path = routeOf(nodeUrl(n));
       if (!n.nodeType || n.nodeType === "metric") expect(metricPaths.has(path), n.id).toBe(true);
       else expect(path.startsWith("/v1/definitions"), n.id).toBe(true);
     }
     const withDefinition = data.nodes.filter((n) => n.nodeType && n.definition);
     expect(withDefinition.length).toBeGreaterThan(0);
-    for (const n of withDefinition) expect(nodeUrl(n)).toBe(`${SITE}/v1/definitions/${n.definition}`);
+    for (const n of withDefinition) expect(nodeUrl(n)).toBe(`${SITE}/v1/definitions/${n.definition}/`);
   });
 });
 
@@ -79,29 +82,46 @@ describe("URL helpers", () => {
     for (const slug of ["signal-type", "sensitivity-tier", "access-scope", "metric-owner"]) {
       const def = data.definitions.find((d) => d.slug === slug);
       expect(def, slug).toBeDefined();
-      expect(definitionUrl(def!)).toBe(`${SITE}/v1/definitions/${slug}`);
+      expect(definitionUrl(def!)).toBe(`${SITE}/v1/definitions/${slug}/`);
     }
   });
 
   it("parses **Reference:** links on framework terms", () => {
     const bySlug = (s: string) => data.definitions.find((d) => d.slug === s)!;
-    expect(bySlug("signal-type").referenceLink).toBe("/v1/taxonomy");
-    expect(bySlug("sensitivity-tier").referenceLink).toBe("/v1/governance#sensitivity-tier");
-    expect(bySlug("access-scope").referenceLink).toBe("/v1/governance#access-scope");
-    expect(bySlug("metric-owner").referenceLink).toBe("/v1/adapter#metric-owners");
+    // The standard may write a site path with or without its slash; the URL the tools print carries it.
+    const link = (s: string) => resolveDocLink(bySlug(s).referenceLink!);
+    expect(link("signal-type")).toBe(`${SITE}/v1/taxonomy/`);
+    expect(link("sensitivity-tier")).toBe(`${SITE}/v1/governance/#sensitivity-tier`);
+    expect(link("access-scope")).toBe(`${SITE}/v1/governance/#access-scope`);
+    expect(link("metric-owner")).toBe(`${SITE}/v1/adapter/#metric-owners`);
   });
 
   it("builds metric URLs from department and slug", () => {
     const nrr = data.metrics.find((m) => m.department === "Customer Success" && m.name.includes("NRR"));
     expect(nrr).toBeDefined();
-    expect(metricUrl(nrr!)).toBe(`${SITE}/v1/metrics/customer-success/${nrr!.slug}`);
+    expect(metricUrl(nrr!)).toBe(`${SITE}/v1/metrics/customer-success/${nrr!.slug}/`);
   });
 
   it("resolves standard file links the way the website does", () => {
-    expect(resolveDocLink("metrics/core.md#mrr")).toBe(`${SITE}/v1/metrics/core/mrr`);
-    expect(resolveDocLink("cel.md#change-nature")).toBe(`${SITE}/v1/cel#change-nature`);
-    expect(resolveDocLink("/v1/adapter#metric-owners")).toBe(`${SITE}/v1/adapter#metric-owners`);
+    expect(resolveDocLink("metrics/core.md#mrr")).toBe(`${SITE}/v1/metrics/core/mrr/`);
+    expect(resolveDocLink("cel.md#change-nature")).toBe(`${SITE}/v1/cel/#change-nature`);
+    expect(resolveDocLink("/v1/adapter#metric-owners")).toBe(`${SITE}/v1/adapter/#metric-owners`);
+    expect(resolveDocLink("/v1/adapter/#metric-owners")).toBe(`${SITE}/v1/adapter/#metric-owners`);
+    expect(resolveDocLink("/downloads/gasp-adapter-template.json")).toBe(`${SITE}/downloads/gasp-adapter-template.json`);
+    expect(resolveDocLink("/api/standard.json")).toBe(`${SITE}/api/standard.json`);
     expect(resolveDocLink("ontology.json in the GASP repository")).toBeNull();
+  });
+
+  // The site answers a page address without its closing slash with a redirect,
+  // so every page address the tools print carries the slash, before any query or fragment.
+  it("ends every emitted page address in a slash", () => {
+    const bare = emittedUrls(data).filter(({ url }) => !new URL(url).pathname.endsWith("/"));
+    expect(bare).toEqual([]);
+    expect(calculatorUrl("kind=subscription")).toBe(`${SITE}/research/does-it-count/?kind=subscription`);
+    expect(slashed(`${SITE}/v1/tools`)).toBe(`${SITE}/v1/tools/`);
+    expect(slashed(`${SITE}/v1/tools?ref=x#hosted`)).toBe(`${SITE}/v1/tools/?ref=x#hosted`);
+    expect(slashed(`${SITE}/llms.txt`)).toBe(`${SITE}/llms.txt`);
+    expect(slashed(SITE)).toBe(SITE);
   });
 });
 
@@ -124,12 +144,12 @@ describe("findDefinition", () => {
 describe("search results carry URLs", () => {
   it("links definition hits to their definition page", () => {
     const hit = search(data, "signal type", 5).find((r) => r.type === "definition");
-    expect(hit?.url).toBe(`${SITE}/v1/definitions/signal-type`);
+    expect(hit?.url).toBe(`${SITE}/v1/definitions/signal-type/`);
   });
 
   it("links metric hits to their metric page", () => {
     const hit = search(data, "NRR", 5).find((r) => r.type === "metric");
-    expect(hit?.url).toMatch(new RegExp(`^${SITE}/v1/metrics/[a-z-]+/[a-z0-9-]+$`));
+    expect(hit?.url).toMatch(new RegExp(`^${SITE}/v1/metrics/[a-z-]+/[a-z0-9-]+/$`));
   });
 });
 
@@ -140,24 +160,24 @@ if (!existsSync(PAGES)) console.log(`urls.test: ${FRONTEND} not found, skipping 
 describe.skipIf(!existsSync(PAGES))("every emitted URL resolves", () => {
   it("points at a real route (source pages + standard data)", () => {
     const statics = staticRoutes();
-    const metricPaths = new Set(data.metrics.map((m) => new URL(metricUrl(m)).pathname));
+    const metricPaths = new Set(data.metrics.map((m) => routeOf(metricUrl(m))));
     const defPaths = new Set(data.definitions.map((d) => `/v1/definitions/${d.slug}`));
     // metrics/[...slug].astro: one department page per standard/metrics/*.md
     for (const f of readdirSync(STANDARD_METRICS)) {
       if (f.endsWith(".md")) statics.add(`/v1/metrics/${f.replace(/\.md$/, "")}`);
     }
     // rulings/[slug].astro: one page per ruling in the list
-    const rulingPaths = new Set(existsSync(join(PAGES, "v1", "rulings", "[slug].astro")) ? RULINGS.map((r) => new URL(rulingUrl(r.slug)).pathname) : []);
+    const rulingPaths = new Set(existsSync(join(PAGES, "v1", "rulings", "[slug].astro")) ? RULINGS.map((r) => routeOf(rulingUrl(r.slug))) : []);
     const bad = emittedUrls(data).filter(({ url }) => {
       expect(url.startsWith(`${SITE}/`)).toBe(true);
-      const path = new URL(url).pathname;
+      const path = routeOf(url);
       return !(statics.has(path) || metricPaths.has(path) || defPaths.has(path) || rulingPaths.has(path));
     });
     expect(bad).toEqual([]);
   });
 
   it("a CEL class address is the CEL page with the class heading's anchor", () => {
-    expect(celClassUrl("Revenue_Event")).toBe(`${SITE}/v1/cel#revenue_event`);
+    expect(celClassUrl("Revenue_Event")).toBe(`${SITE}/v1/cel/#revenue_event`);
     expect(staticRoutes().has("/v1/cel")).toBe(true);
   });
 
@@ -169,7 +189,7 @@ describe.skipIf(!existsSync(PAGES))("every emitted URL resolves", () => {
   });
 
   it("a dataset address is the datasets reference with the dataset id as anchor", () => {
-    expect(datasetUrl("usage_record")).toBe(`${SITE}/v1/datasets#usage_record`);
+    expect(datasetUrl("usage_record")).toBe(`${SITE}/v1/datasets/#usage_record`);
     expect(staticRoutes().has("/v1/datasets")).toBe(true);
   });
 
@@ -182,7 +202,7 @@ describe.skipIf(!existsSync(PAGES))("every emitted URL resolves", () => {
 
   it.skipIf(!existsSync(DIST))("exists in the built site", () => {
     const missing = emittedUrls(data).filter(({ url }) => {
-      const path = new URL(url).pathname;
+      const path = routeOf(url);
       return !existsSync(join(DIST, path, "index.html")) && !existsSync(join(DIST, `${path}.html`));
     });
     expect(missing).toEqual([]);

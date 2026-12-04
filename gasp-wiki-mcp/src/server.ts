@@ -33,7 +33,7 @@ import {
   type PathStep,
 } from "./traversal.js";
 import { CHANGE_KINDS, REVENUE_KINDS, MAX_AMOUNT, MAX_LINES, MAX_TERM_MONTHS, type ChangeKind, type RevenueKind } from "./recurring.js";
-import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink } from "./urls.js";
+import { SITE, metricUrl, definitionUrl, nodeUrl, resolveDocLink, slashed } from "./urls.js";
 import { pageRulings, formatRevenueAnswer, formatCanonicalFormula, resolveMetric, suggestMatches, formatAmbiguous, fillTemplate, formatDataRequirement, breakdownTemplate, breakdownRequirement, chooseDialect } from "./tools.js";
 import { loadAdapter, validateMapping, parseDocument } from "./ossie/adapt.js";
 import { compileModelFromText } from "./ossie/company.js";
@@ -264,10 +264,14 @@ function renderClassifications(path: PathStep[]): string {
 
 /** Markdown for a glossary definition, with absolute links so agents never guess URLs */
 function formatDefinition(def: Definition): string {
-  const absolutise = (md: string) => md.replace(/\]\((\/[^)]*)\)/g, `](${SITE}$1)`);
+  const absolutise = (md: string) => md.replace(/\]\((\/[^)]*)\)/g, (_, path: string) => `](${slashed(SITE + path)})`);
   const parts = [`# ${def.term}`, `**Type:** Definition (${def.section})`, `**URL:** ${definitionUrl(def)}`];
-  parts.push(`\n**Definition:** ${absolutise(def.definition)}`);
-  if (def.body) parts.push(absolutise(def.body));
+  // An entry that opens on a list or a table has no first sentence: its body is the whole entry.
+  if (def.lead === null && def.body) parts.push(`\n${absolutise(def.body)}`);
+  else {
+    parts.push(`\n**Definition:** ${absolutise(def.definition)}`);
+    if (def.body) parts.push(absolutise(def.body));
+  }
   const canonical = def.canonicalLink ? resolveDocLink(def.canonicalLink) : null;
   if (canonical) parts.push(`\n**Canonical definition:** ${canonical}`);
   const reference = def.referenceLink ? resolveDocLink(def.referenceLink) : null;
@@ -415,9 +419,9 @@ tool(
       if (ac) {
         parts.push(
           `\n## Recommended Access Control\n` +
-          `- **Sensitivity:** ${ac.sensitivityTier} (${SITE}/v1/definitions/sensitivity-tier)\n` +
-          `- **Scope:** ${ac.accessScope} (${SITE}/v1/definitions/access-scope)\n` +
-          `See ${SITE}/v1/governance for policy patterns (Cedar, OPA, warehouse RLS).`
+          `- **Sensitivity:** ${ac.sensitivityTier} (${SITE}/v1/definitions/sensitivity-tier/)\n` +
+          `- **Scope:** ${ac.accessScope} (${SITE}/v1/definitions/access-scope/)\n` +
+          `See ${SITE}/v1/governance/ for policy patterns (Cedar, OPA, warehouse RLS).`
         );
       }
     }
@@ -993,7 +997,7 @@ tool(
 // --- infer_drivers ---
 tool(
   "infer_drivers",
-  "Rank the upstream metrics that could explain an observed movement in a metric. Walks the GASP relationship graph backwards from the metric up to maxDepth edges and returns up to 25 candidates, each with the direction it would have moved, a score and its path to the metric. Direction flips across a reduces edge and across an input with negative polarity (a denominator or subtracted term), marked ↓ in the path. A baseline input (read at period start, as NRR reads MRR) is listed as a candidate but not walked through, since its own drivers cannot move the metric within the period. Scores are products of edge attenuations: they rank structural links and say nothing about magnitude. Works on metric nodes only. Follow up with explain_path for the chain behind a candidate or coverage_gap to check you track it; for 'what if' simulation use the TWIN Modifier at https://gaspwiki.com/v1/twin-modifier.",
+  "Rank the upstream metrics that could explain an observed movement in a metric. Walks the GASP relationship graph backwards from the metric up to maxDepth edges and returns up to 25 candidates, each with the direction it would have moved, a score and its path to the metric. Direction flips across a reduces edge and across an input with negative polarity (a denominator or subtracted term), marked ↓ in the path. A baseline input (read at period start, as NRR reads MRR) is listed as a candidate but not walked through, since its own drivers cannot move the metric within the period. Scores are products of edge attenuations: they rank structural links and say nothing about magnitude. Works on metric nodes only. Follow up with explain_path for the chain behind a candidate or coverage_gap to check you track it; for 'what if' simulation use the TWIN Modifier at https://gaspwiki.com/v1/twin-modifier/.",
   {
     metric: z.string().describe("Metric name, abbreviation or graph id (e.g. 'ARR', 'Net Revenue Retention', 'nrr'), resolved as in lookup_metric. It must be a metric in the relationship graph."),
     direction: z.enum(["up", "down"]).describe("Observed movement of the metric: up or down"),
@@ -1189,7 +1193,7 @@ const followsEarlierTerm = z.boolean().optional().describe("The contract follows
 const amount = () => z.number().positive().max(MAX_AMOUNT).optional();
 tool(
   "classify_revenue",
-  "Apply the GASP year-or-renewal test to a contract or a charge and name every metric it reaches. It answers three questions; pass `kind`, `lines` or `change`. (1) One contract (`kind`): does it count in MRR and ARR, where is it reported if it does not (Fixed-Term Revenue, Services Revenue, Consumption Revenue), can it churn and what are its first and last day reported as (New, Expansion, Reactivation, Churned or Contraction MRR, or nothing). A subscription counts when its contract runs 12 months or more or when a shorter plan renews; product access under 12 months with neither is fixed-term revenue. `returning` asks about a customer who churned and comes back and `afterTrial` about a free trial that converts. (2) A contract with several lines (`lines`): each line answered by its own kind and term, what they add up to and, with `bundleValue` or `bundleMonthly`, one bundle price shared across the lines by standalone price. (3) A change to a subscription the customer holds (`change`): an upgrade, a new module, a price increase, a downgrade, a price cut, a discount with an end date, a move to annual billing, a one-off credit, notice of a cancellation, a late payment or a customer who stops paying inside a committed term, with the movement and the tags its Revenue_Event carries. Every answer lists the metrics reached with a yes, a part or a no and the reason: MRR, ARR, Contracted ARR, Bookings, Billings, Annual Contract Value, Net and Gross Revenue Retention with their adjusted variants, Total, New and Churned Customers, Consumption Revenue, Usage Run-Rate and Prepaid Credit Balance. Pass amounts as the customer pays them, after any discount. Use it to settle whether a deal belongs in ARR, whether an expiry is churn, how a discount moves retention or how a pilot, an add-on, a term or perpetual licence, hardware, a credit pack or a services engagement is reported. The answer links the metric pages, the rulings at gaspwiki.com/v1/rulings that ask the same question and the calculator at gaspwiki.com/research/does-it-count opened on it.",
+  "Apply the GASP year-or-renewal test to a contract or a charge and name every metric it reaches. It answers three questions; pass `kind`, `lines` or `change`. (1) One contract (`kind`): does it count in MRR and ARR, where is it reported if it does not (Fixed-Term Revenue, Services Revenue, Consumption Revenue), can it churn and what are its first and last day reported as (New, Expansion, Reactivation, Churned or Contraction MRR, or nothing). A subscription counts when its contract runs 12 months or more or when a shorter plan renews; product access under 12 months with neither is fixed-term revenue. `returning` asks about a customer who churned and comes back and `afterTrial` about a free trial that converts. (2) A contract with several lines (`lines`): each line answered by its own kind and term, what they add up to and, with `bundleValue` or `bundleMonthly`, one bundle price shared across the lines by standalone price. (3) A change to a subscription the customer holds (`change`): an upgrade, a new module, a price increase, a downgrade, a price cut, a discount with an end date, a move to annual billing, a one-off credit, notice of a cancellation, a late payment or a customer who stops paying inside a committed term, with the movement and the tags its Revenue_Event carries. Every answer lists the metrics reached with a yes, a part or a no and the reason: MRR, ARR, Contracted ARR, Bookings, Billings, Annual Contract Value, Net and Gross Revenue Retention with their adjusted variants, Total, New and Churned Customers, Consumption Revenue, Usage Run-Rate and Prepaid Credit Balance. Pass amounts as the customer pays them, after any discount. Use it to settle whether a deal belongs in ARR, whether an expiry is churn, how a discount moves retention or how a pilot, an add-on, a term or perpetual licence, hardware, a credit pack or a services engagement is reported. The answer links the metric pages, the rulings at gaspwiki.com/v1/rulings/ that ask the same question and the calculator at gaspwiki.com/research/does-it-count/ opened on it.",
   {
     kind: revenueKind.optional().describe(`One contract or charge. What is sold: ${KIND_HELP}`),
     termMonths,

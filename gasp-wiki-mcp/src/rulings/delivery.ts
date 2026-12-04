@@ -221,9 +221,9 @@ export const DELIVERY: Ruling[] = [
         sentences: [
           'The percentage of time the service is operational.',
           'Uptime = (Total time - Downtime) / Total time × 100',
-          `Excluding "scheduled maintenance" (customers don't care why it's down)`,
         ],
       },
+      { file: 'metrics/engineering.md', page: UPTIME, sentences: [`Excluding "scheduled maintenance" (customers don't care why it's down)`], label: 'Common mistakes' },
     ],
     related: ['is-mttr-measured-from-detection', 'does-error-rate-include-4xx-errors'],
     pages: [UPTIME, SLA_ADHERENCE, { definition: 'uptime-availability' }, { definition: 'sla-service-level-agreement' }],

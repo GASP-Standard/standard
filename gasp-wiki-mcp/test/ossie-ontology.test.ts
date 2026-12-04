@@ -146,7 +146,8 @@ describe("Ossie ontology export", () => {
         continue;
       }
       expect(c.iri, c.concept).toMatch(/^(gasp|cel|dataset):[A-Za-z0-9_-]+$/);
-      expect(expandIri(c.iri!, ontology.prefixes), c.concept).toBe(want);
+      // An iri is a name and stays as first published: the page's address without the slash a link carries, before the fragment or at the end.
+      expect(expandIri(c.iri!, ontology.prefixes), c.concept).toBe(want.replace(/\/(#|$)/, "$1"));
     }
     // Every graph entity and concept has a glossary page, so each of those addresses is a glossary one.
     for (const n of data.nodes) if (n.nodeType === "entity" || n.nodeType === "concept") expect(n.definition, n.id).toBeTruthy();
@@ -157,8 +158,10 @@ describe("Ossie ontology export", () => {
     const iris = ontology.ontology.flatMap((c) => (c.iri ? [c.iri] : []));
     expect(new Set(iris).size).toBe(iris.length);
     expect(iris.length).toBe(expected.size);
-    expect(expandIri("gasp:incident")).toBe(definitionUrl({ slug: "incident" }));
-    expect(expandIri("dataset:usage_record")).toBe(datasetUrl("usage_record"));
+    expect(expandIri("gasp:incident") + "/").toBe(definitionUrl({ slug: "incident" }));
+    expect(expandIri("dataset:usage_record")).toBe("https://gaspwiki.com/v1/datasets#usage_record");
+    expect(expandIri("cel:revenue_event")).toBe("https://gaspwiki.com/v1/cel#revenue_event");
+    expect(datasetUrl("usage_record")).toBe("https://gaspwiki.com/v1/datasets/#usage_record");
     expect(expandIri("https://example.com/x")).toBe("https://example.com/x");
   });
 

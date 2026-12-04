@@ -5,6 +5,114 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-04] A research article is linked from the pages it is about; a sidebar group's name is a paragraph
+
+**Context.** Two leftovers of the search audit. The research articles were linked from `/research/` and from each other: a ruling, a metric page or a glossary page on the same subject never led a reader to the article that argues it. Every docs page also opened its outline on the sidebar's group names, three `<h2>` ahead of the page's `<h1>`, on 658 built pages.
+
+**Decision.** A page lists the articles about it under `#research`. A ruling page lists each article whose `rulings` frontmatter names it. A metric or glossary page lists each article whose body links it, so the link runs both ways and an article that mentions a metric in passing with no link earns none back. `src/lib/research-links.ts` holds both rules and imports nothing from Astro. The ARR article now links the ARR entry where it quotes the definition. The sidebar's group names are paragraphs (`data-sidebar-group`).
+
+**Alternatives rejected.** A list of pages in each article's frontmatter (a second place to keep what the body's links already say). A heading of a lower rank in the sidebar (it still precedes the `<h1>`).
+
+**Consequences.** `test/research-links.test.ts` holds the two rules and the built sections, `test/page-guards.test.ts` that the first heading of every built page is its `<h1>`. A new article needs nothing beyond its links and its `rulings`.
+
+---
+
+## [2026-12-04] Every page address we write ends in a slash
+
+**Context.** Cloudflare Pages serves a page at the address with a trailing slash and answers the address without it with a 308. The canonicals and the sitemap carried the slash since 2026-12-01, while the links the project wrote did not: internal links on the site, `llms.txt`, the Markdown twins of the research articles, the addresses the MCP tools print, both READMEs and the redirect targets. A crawler that followed a link met a redirect before the page and an agent that read `llms.txt` made two requests for each one.
+
+**Decision.** A page address of gaspwiki.com is written with its slash, before any query or fragment, wherever the project writes one. A file with an extension, `/api/`, `/_astro/`, `/pagefind/`, the hosted endpoint `https://mcp.gaspwiki.com/mcp` and other hosts stay as they are. Two helpers hold the rule: `withPageSlash` in `gasp-wiki-frontend/src/lib/page-address.ts` and `slashed` in `gasp-wiki-mcp/src/urls.ts`. The source of a redirect in `_redirects` stays as people type it and its target carries the slash. Code that compares two paths drops the slash first (`unslash`).
+
+Two things keep the address they were published with:
+
+1. **An Ossie `iri` is a name.** The prefixes `gasp:`, `cel:` and `dataset:` expand to `https://gaspwiki.com/v1/definitions/<slug>`, `https://gaspwiki.com/v1/cel#<class>` and `https://gaspwiki.com/v1/datasets#<id>`, as first published. A model that names a concept by its `iri` compares strings, so moving one character would make each published concept a different concept. The links the tools print for the same pages (`definitionUrl`, `celClassUrl`, `datasetUrl`) carry the slash.
+2. **An edition's document is fixed text.** GASP Standard 2026.12 is held to its hash and its links are slashless. Each still answers through the redirect. The trailing-slash test leaves `.edition-document` out.
+
+**Rejected.** Serving both forms with no redirect (a `_redirects` rewrite or `trailingSlash: 'ignore'` on Pages) gives every page two addresses and leaves the choice to the canonical alone. Dropping the slash everywhere fights the host, which adds it back.
+
+**Consequences.** `test/trailing-slash.test.ts` walks the hand-maintained sources, the builders and the built site (every internal `href`, every JSON-LD address, the sitemap, `llms.txt`, `llms-full.txt` and the twins) and fails on a page address without its slash. `gasp-wiki-mcp/test/urls.test.ts` holds the same for every address a tool emits and `ossie-ontology.test.ts` holds the `iri` forms. `package.json` `homepage` and `server.json` `websiteUrl` read `https://gaspwiki.com/v1/tools/` and reach npm and the MCP Registry at the next release. The "Canonical definition" addresses in the Ossie example model gained the slash, so the example files in the repository differ from those in apache/ossie #698 until that branch is next synced.
+
+---
+
+## [2026-12-04] A link in the standard to a metric or a term lands on its page
+
+**Context.** The standard's Markdown links its own files (`metrics/sales.md#win-rate`, `definitions.md#arr`). The site turned each into a link to the department page or the glossary index with the same anchor, so 125 links landed on a long page beside the one written for the thing named. Seventeen links written with `../` or a bare file name reached the site unchanged and were dead. The department pages named each metric in a heading with no link in the served HTML: a script added "View metric page" in the browser, which a crawler that runs no script never saw.
+
+**Decision.** `gasp-wiki-frontend/scripts/standard-links.ts` rewrites every link between the standard's files when the content is generated: a link to a metric goes to the metric's page (a cross-reference stub to the entry it names), a link to a glossary term to the term's page and any other anchor to the page of its file. On a department page each metric heading is a link to the metric's page, written into the HTML at build by `src/plugins/rehype-metric-heading-links.ts` with the heading's id unchanged. The browser script is gone.
+
+**Consequences.** `test/standard-links.test.ts` fails on a relative link in the generated content and on a link to a department anchor that names a metric. The dead-link checks in `site-quality.test.ts` now cover relative hrefs and `.md` hrefs, the two forms the old check passed over. The standard's files are unchanged by this: the rewrite happens on the way to the site.
+
+---
+
+## [2026-12-04] A glossary page prints the whole entry and an abbreviation is a name only beside its expansion
+
+**Context.** The parser read a glossary entry's first line as its definition and the page printed that line alone, so 68 of the 123 glossary pages lost text the standard holds: the lists, tables and notes under the first line. Nine entries open on a list or a table and printed a table header or a list marker as their definition, on the page and in `lookup_definition`. Separately, `extractAliases` took any run of capitals in a metric's heading as its abbreviation, so the CAC Payback Period page read "also known as: CAC". Nine metric pages carried a name that belongs to another metric or to none.
+
+**Decision.**
+
+1. **A definition has `lead` and `body`.** `lead` is the entry's first line when it is a sentence and `null` when the entry opens on a list or a table; `body` is the rest, or the whole entry when there is no lead. `definition` stays one plain statement for every consumer that wants a sentence: the lead, or `plainStatement(body)`, which reads each list item as a sentence and a table as its second column by its first.
+2. **The glossary page prints the lead and the body** through the renderer the metric pages use, so every line of every entry is on its page. `lookup_definition` prints a list or table entry whole.
+3. **An abbreviation is a metric's name only where the heading sets the two side by side**: "MRR (Monthly Recurring Revenue)" or "Net Revenue Retention (NRR)". An abbreviation inside a longer name ("CAC Payback Period", "Quarterly Business Review (QBR) Completion Rate") and a qualifier in parentheses ("Revenue (GAAP)") give none. "CAC" resolves to Customer Acquisition Cost alone.
+4. **A description ends where a sentence does.** The helper keeps the last whole sentence that fits 160 characters, else stops at a clause boundary, else cuts at a word and ends on an ellipsis. Forty-three glossary descriptions had stopped inside a sentence.
+
+**Consequences.** `lead` is a new key in the bundle from the release after 1.27.0 and absent in an older one, so the type is optional. The fix of the four Measurement Period Conventions entries noted in the backlog is this change. `gasp-wiki-mcp/test/parser.test.ts` and the site's `test/glossary-entry.test.ts` hold each point, the second against every entry of the standard.
+
+---
+
+## [2026-12-04] A ruling page prints the standard's entries, marks a quoted mistake and links its comparison
+
+**Context.** The audit found the ruling pages thin beside what they rule on: an answer, one or two quoted sentences and links. Seven rulings quoted a bullet from a metric's "Common mistakes" list as the rule, which reads as the standard saying the mistake. Thirteen questions have both a ruling and a comparison and neither page linked the other. The topic "Names for the number" said little about the questions under it.
+
+**Decision.**
+
+1. **Each ruling page has a section "In the GASP Standard"** after the rule, the worked example and practice elsewhere: one card for each metric or glossary page the ruling names, with the definition, the formula and the Include and Exclude lists, read from the bundle by `sideModel` as a comparison page reads them. A cross-reference stub shows the entry it names, once. The answer stays the first text after the h1.
+2. **A sentence quoted from a list of mistakes carries `label`** and prints as "Common mistake: ..." with the caption naming the list. The MCP suite reads the label over each quoted sentence from the standard's files, so a ruling that quotes a mistake unmarked fails.
+3. **A comparison declares its ruling** (`ruling` in `COMPARISONS`, 13 pairs). The ruling page links "Compared side by side" and the comparison page links "The ruling on this question". The 17 `alsoAsked` strings the two lists shared stay on the ruling.
+4. **Topics follow the questions**: "Names for the number" is "ARR, CARR and run rate" and seven rulings on forecasts, quotes and renewals have their own topic. Every question is 70 characters or fewer, the length a search result prints, which shortened one.
+5. **A worked example for a ruling about staying in MRR asks that question**: "Stays in MRR? Yes" where the engine's headline read "Moves MRR? No".
+
+**Rejected.** Writing more prose on each ruling. A ruling restates the standard, so the added text is the standard's own and changes when the standard does.
+
+**Consequences.** A ruling page carries one to five cards. `test/search-wording.test.ts` fails if the template writes any of a card by hand. The six pairs listed in the backlog as having both pages are now 13 declared pairs that link each other.
+
+---
+
+## [2026-12-04] An about page and one node for the maintainer
+
+**Context.** Each research article named its author as a bare string in JSON-LD and on the page, the Organization had no person and the site had no page saying who maintains the standard or how a rule gets into it. A search engine weighing a definition page looks for who stands behind it.
+
+**Decision.** `/about/` says who maintains the GASP Standard, how a rule enters it (agreed industry practice quoted from a checked source, silence where practice splits), how editions and citation work, the licences, the Apache Ossie work and where to send a correction. It restates `mirror/GOVERNANCE.md` and names no company. The page declares one Person under `https://gaspwiki.com/about/#maintainer`; `src/lib/maintainer.ts` holds the id. The research articles' `author` and the Organization's `founder` reference that node. The article bylines and the footer link the page. No outside profile is claimed in `sameAs`.
+
+**Consequences.** The route is in `VALID_ROUTES`, `sourcesForPath()`, `llms.txt` and the commercial site's `_redirects`. `test/search-wording.test.ts` holds that each article byline reads the module. Adding a profile the owner wants linked (ORCID, LinkedIn, GitHub) is one line in the module.
+
+---
+
+## [2026-12-04] Titles: the site's name where it fits, a search title for an article, "Meaning" for a glossary twin
+
+**Context.** Every title ended " | GASP Standard", which pushed many metric titles past the 60 characters a search result prints, so the result cut the words a searcher typed. The research articles' headings are written for a reader ("The definitive guide to churn") and name no query. Thirty-three glossary terms also have a metric page. Both pages were titled as the definition of the same term with descriptions that opened alike.
+
+**Decision.**
+
+1. **`pageTitle` adds the site's name to a title of 55 characters or fewer** that does not already name GASP. A longer title keeps its own words. The site's name still prints above every result from the `WebSite` node.
+2. **A research article can carry `seoTitle`**, used for the title tag and `og:title` alone: "How Churn Rate Is Calculated: The Definitive Guide". The h1, the index and the JSON-LD headline keep `title`.
+3. **A glossary page whose term has a metric page is titled "<term>: Meaning"** and its description opens "What <term> means in the GASP Standard" and points at the metric page where there is room. The metric page keeps "Formula and Definition". Each glossary page keeps its own canonical.
+
+**Rejected for now.** Pointing the canonical of the 33 glossary twins at their metric pages. It removes the competition outright and takes 33 pages out of the index, which is hard to judge before the monthly query check shows which page a search engine picks. It stays in the backlog as the stronger step.
+
+**Consequences.** `test/search-wording.test.ts` holds the three rules and that descriptions stay 70 to 160 characters with none shared. The nine cross-reference stubs still share a title with the entry they name; they are canonicalised and out of the sitemap.
+
+---
+
+## [2026-12-04] Dead source links in the standard are replaced: the publisher's new address, an archive copy, the nearest page
+
+**Context.** The audit requested every source link in the standard's Markdown. 45 links in ten files (`definitions.md` and nine department files, 34 distinct addresses) answered 404 or redirected to a page that was a different document.
+
+**Decision.** In this order: the publisher's new address where the title and the text match the one cited; an Internet Archive copy where the publisher dropped the document (ten links); the publisher's nearest live page on the subject where neither exists. Five links took the third route: ChartMogul's help article "Understanding MRR movements", SaaS Capital's "The CAC Ratio Revisited", the Corporate Finance Institute's LTV/CAC template, Gainsight's customer health scores post and Mixpanel's 2024 benchmarks report. "SaaS Academy" is credited as Precision, the name the publisher now uses. No definition, formula or benchmark figure changed.
+
+**Consequences.** The text of the standard has moved since GASP Standard 2026.12 (`changedSinceEdition: true`); the edition keeps the old links, as fixed text does. The Mixpanel page renders by script and the 13% DAU/MAU median it is cited for could not be read there, so that figure's source is unverified (`TODO.md`). Six hosts refuse a scripted request and were left unchecked (drivetrain.ai, gartner.com, walnut.io, key.com, mckinsey.com, viewpoint.pwc.com). Records keep the addresses they were written with.
+
+---
+
 ## [2026-12-03] A root refresh for browsers that kept the November redirect
 
 **Context.** From 2026-11-09 to 2026-11-14 the standard lived on koinedata.com and `https://gaspwiki.com/` answered with a permanent redirect there. The server has answered 200 since the flip, checked on 2026-12-03, but a browser stores a 301 against the exact address and replays it with no request. On the owner's devices the bare root still opened koinedata.com while any other address on gaspwiki.com loaded. No header and no rule reaches such a browser, since it sends nothing.

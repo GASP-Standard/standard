@@ -92,7 +92,7 @@ The per-account composite is built upstream and lands on the customer record as 
 **Industry adoption:** Only ~42% of CS teams track health scores, despite evidence that AI-enhanced scoring can predict churn 3-6 months in advance with 85%+ accuracy.
 
 **Sources:**
-- [Gainsight: Customer Health Score](https://www.gainsight.com/blog/customer-health-score/)
+- [Gainsight: Customer Health Score](https://www.gainsight.com/blog/customer-health-scores/)
 - [Vitally: Customer Health Score Guide](https://www.vitally.io/post/how-to-create-a-customer-health-score-with-four-metrics)
 - [Custify: Customer Health Score Guide](https://www.custify.com/blog/customer-health-score-guide/)
 
@@ -219,7 +219,7 @@ Expansion Revenue Rate is reported per customer segment. Each customer counts in
 
 **Sources:**
 - [Ordway: New vs Expansion ARR](https://ordwaylabs.com/blog/new-versus-expansion-arr/)
-- [High Alpha: 2025 SaaS Benchmarks](https://www.highalpha.com/saas-benchmarks)
+- [High Alpha: 2025 SaaS Benchmarks](https://visible.vc/startup-benchmarks/2025/)
 - [ChartMogul: SaaS Benchmarks Report](https://chartmogul.com/reports/saas-benchmarks-report/)
 
 ---

@@ -28,7 +28,7 @@ Always specify whether weighted or unweighted.
 
 **What it tells you:** The potential revenue if deals close at expected rates.
 
-**Sources:** [Clari](https://www.clari.com/blog/pipeline-coverage-best-practices/), [Salesforce](https://www.salesforce.com/blog/sales-velocity/)
+**Sources:** [Clari](https://web.archive.org/web/20260509193240/https://www.clari.com/blog/pipeline-coverage-best-practices/), [Salesforce](https://www.salesforce.com/blog/sales/sales-velocity/)
 
 ---
 
@@ -63,9 +63,9 @@ Express as multiple (e.g., "3x" or "3:1").
 **Calculate your ideal:** Use your actual win rate, not generic benchmarks.
 
 **Sources:**
-- [Clari: Pipeline Coverage Best Practices](https://www.clari.com/blog/pipeline-coverage-best-practices/)
-- [Outreach: Sales Pipeline Coverage Ratio](https://www.outreach.io/resources/blog/sales-pipeline-coverage-ratio)
-- [Mosaic: Pipeline Coverage Ratio](https://www.mosaic.tech/financial-metrics/pipeline-coverage-ratio)
+- [Clari: Pipeline Coverage Best Practices](https://web.archive.org/web/20260509193240/https://www.clari.com/blog/pipeline-coverage-best-practices/)
+- [Outreach: Sales Pipeline Coverage Ratio](https://www.outreach.ai/resources/blog/sales-pipeline-coverage-ratio)
+- [Mosaic: Pipeline Coverage Ratio](https://web.archive.org/web/20251008102321/https://www.mosaic.tech/financial-metrics/pipeline-coverage-ratio)
 
 ---
 
@@ -94,7 +94,7 @@ Result is revenue per day (or per period).
 
 **Sources:**
 - [HubSpot: Sales Velocity](https://blog.hubspot.com/sales/sales-velocity)
-- [Salesforce: Sales Velocity](https://www.salesforce.com/blog/sales-velocity/)
+- [Salesforce: Sales Velocity](https://www.salesforce.com/blog/sales/sales-velocity/)
 - [Drivetrain: Sales Velocity in SaaS](https://www.drivetrain.ai/strategic-finance-glossary/sales-velocity-in-saas-what-it-is-why-its-important-and-how-to-calculate-it)
 
 ---
@@ -142,7 +142,7 @@ Compare your win rate with its own history first. The benchmarks only place you 
 
 **Sources:**
 - [Walnut: B2B Benchmarks for SaaS Sales](https://www.walnut.io/blog/sales-tips/saas-and-b2b-sales-benchmarks-what-to-measure-and-how/)
-- [Outreach: Win Rate vs Close Rate](https://www.outreach.io/resources/blog/win-rate-vs-close-rate)
+- [Outreach: Win Rate vs Close Rate](https://www.outreach.ai/resources/blog/win-rate-vs-close-rate)
 - [Kixie: SaaS Win Rate Benchmark](https://www.kixie.com/sales-blog/saas-win-rate-benchmark-proven-sales-strategies/)
 
 ---
@@ -180,7 +180,7 @@ Opportunity-to-Close = Closed Won / (Closed Won + Closed Lost) × 100
 
 **What it tells you:** AE effectiveness at converting qualified pipeline.
 
-**Sources:** [Outreach](https://www.outreach.io/resources/blog/win-rate-vs-close-rate)
+**Sources:** [Outreach](https://www.outreach.ai/resources/blog/win-rate-vs-close-rate)
 
 ---
 
@@ -402,8 +402,8 @@ Measured in months.
 **What it tells you:** How quickly new hires become productive. Impacts hiring planning and capacity forecasting.
 
 **Sources:**
-- [Mosaic: Sales Rep Ramp](https://www.mosaic.tech/financial-metrics/sales-rep-ramp)
-- [Revenue.io: Sales Ramp Time](https://www.revenue.io/blog/heres-how-long-it-should-take-for-your-sales-reps-to-be-at-fully-ramped-quota)
+- [Mosaic: Sales Rep Ramp](https://web.archive.org/web/20250912100604/https://www.mosaic.tech/financial-metrics/sales-rep-ramp)
+- [Revenue.io: Sales Ramp Time](https://web.archive.org/web/20250711085824/https://www.revenue.io/blog/heres-how-long-it-should-take-for-your-sales-reps-to-be-at-fully-ramped-quota)
 - [Everstage: Sales Ramp Time](https://www.everstage.com/blog/how-to-determine-the-right-sales-ramp-up-time-for-reps)
 
 ---

@@ -43,7 +43,7 @@ describe("MCP Registry entry (server.json)", () => {
       source: "github",
       subfolder: "gasp-wiki-mcp",
     });
-    expect(server.websiteUrl).toBe("https://gaspwiki.com/v1/tools");
+    expect(server.websiteUrl).toBe("https://gaspwiki.com/v1/tools/");
   });
 
   it("lists the npm package from the first release that carries the name", () => {

@@ -1,7 +1,9 @@
 /**
- * Rulings under the topic 'Billing, collections and revenue recognition',
- * drawn from the Revenue Operations file of the standard (metrics/revops.md)
- * and the Finance entries it shares (Bad Debt Rate, Collection Rate).
+ * Rulings under the topics 'Billing, collections and revenue recognition'
+ * and 'Forecasting, quoting and renewals' (the Pipeline Operations,
+ * Quote-to-Order and Renewal Operations sections), drawn from the Revenue
+ * Operations file of the standard (metrics/revops.md) and the Finance entries
+ * it shares (Bad Debt Rate, Collection Rate).
  * The shape is in ./types.ts and the tests are test/rulings.test.ts.
  */
 import type { PageRef, Ruling } from './types.js';
@@ -191,7 +193,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'is-forecast-accuracy-measured-against-actual-revenue',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Is forecast accuracy measured against actual revenue?',
     alsoAsked: ['Is forecast accuracy divided by the forecast or the actual?', 'Does beating the forecast lower forecast accuracy?', 'Does over-forecasting count against forecast accuracy?'],
     word: 'Yes',
@@ -202,7 +204,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'does-commit-accuracy-include-deals-added-mid-period',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Does commit accuracy include deals added to commit during the quarter?',
     alsoAsked: ['When is the commit forecast for commit accuracy taken?', 'Do deals pulled into commit late count in commit accuracy?'],
     word: 'No',
@@ -213,7 +215,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'does-a-slipped-deal-count-against-commit-accuracy',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Does a slipped deal count against commit accuracy?',
     alsoAsked: ['Does a committed deal that pushes to next quarter lower commit accuracy?', 'Does a committed deal that stays open count as a miss?'],
     word: 'Yes',
@@ -224,7 +226,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'is-discount-rate-an-average-of-deal-discounts',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Is discount rate an average of each deal\'s discount?',
     alsoAsked: ['Is average discount weighted by deal size?', 'How is discount rate calculated across quotes?'],
     word: 'No',
@@ -241,7 +243,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'does-renewal-notification-rate-include-lapsed-contracts',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Does renewal notification rate include contracts that lapsed?',
     alsoAsked: ['Which contracts are in the renewal notification rate denominator?', 'Do churned contracts count in renewal notification rate?'],
     word: 'Yes',
@@ -261,7 +263,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'does-auto-renewal-rate-include-contracts-that-lapsed',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Does auto-renewal rate include contracts that did not renew?',
     alsoAsked: ['What is the denominator of auto-renewal rate?', 'Is auto-renewal rate measured against all expiring contracts?'],
     word: 'No',
@@ -299,7 +301,7 @@ export const REVOPS: Ruling[] = [
   },
   {
     slug: 'is-quote-cycle-time-an-average',
-    topic: 'Billing, collections and revenue recognition',
+    topic: 'Forecasting, quoting and renewals',
     question: 'Is quote cycle time an average?',
     alsoAsked: ['Does quote cycle time use the mean or the median?', 'When does quote cycle time start?'],
     word: 'No',

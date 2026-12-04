@@ -346,7 +346,7 @@ datasets:
           synonyms:
             - NRR
             - NDR
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/core/net-revenue-retention-nrr. Staged (cohort): gasp_account_cohorts holds one row per customer_id per reporting period, the customers live on its first day, so filter its period_start to one period; grouping by customer_id gives the value per customer. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/core/net-revenue-retention-nrr/. Staged (cohort): gasp_account_cohorts holds one row per customer_id per reporting period, the customers live on its first day, so filter its period_start to one period; grouping by customer_id gives the value per customer. gasp.period_spine is a table of (period_start, period_end) rows the adopter provides."
         nonportable_extensions:
           - vendor_name: GASP
             data:

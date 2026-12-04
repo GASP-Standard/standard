@@ -37,8 +37,9 @@ export const EFFICIENCY: Ruling[] = [
       {
         file: 'metrics/core.md',
         page: CAC,
-        sentences: ['Sales salaries and commissions (for new customer acquisition)', 'Marketing salaries', ALLOCATION, "Excluding salaries (they're a real cost)"],
+        sentences: ['Sales salaries and commissions (for new customer acquisition)', 'Marketing salaries', ALLOCATION],
       },
+      { file: 'metrics/core.md', page: CAC, sentences: ["Excluding salaries (they're a real cost)"], label: 'Common mistakes' },
     ],
     related: ['does-cac-include-expansion-costs', 'does-cac-include-customer-success-costs'],
     pages: [CAC],
@@ -50,7 +51,10 @@ export const EFFICIENCY: Ruling[] = [
     alsoAsked: ['Should customer success be included in customer acquisition cost?', 'Are account retention costs part of CAC?'],
     word: 'No',
     answer: 'No. The GASP Standard leaves Customer Success costs out of Customer Acquisition Cost (CAC) because they serve retention rather than acquisition.',
-    rule: [{ file: 'metrics/core.md', page: CAC, sentences: ['Customer Success costs (retention, not acquisition)', 'Including Customer Success costs'] }],
+    rule: [
+      { file: 'metrics/core.md', page: CAC, sentences: ['Customer Success costs (retention, not acquisition)'] },
+      { file: 'metrics/core.md', page: CAC, sentences: ['Including Customer Success costs'], label: 'Common mistakes' },
+    ],
     related: ['does-cac-include-onboarding-costs', 'does-cac-include-expansion-costs'],
     pages: [CAC],
   },

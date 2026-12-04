@@ -605,13 +605,13 @@ describe("validate_adapter dataset check", () => {
 describe("data requirement entry", () => {
   it("shows the dataset each field is read from and the staged flag", () => {
     for (const dr of data.dataRequirements.slice(0, 40)) {
-      const md = formatDataRequirement(dr, "https://gaspwiki.com/v1/metrics/core/x");
+      const md = formatDataRequirement(dr, "https://gaspwiki.com/v1/metrics/core/x/");
       for (const p of dr.placeholders) {
         const [f, ds] = p.split("@");
         expect(md, p).toContain(`| \`${f}\` | ${ds} |`);
       }
       expect(md).toContain(`- **Staged:** ${dr.staged ? "yes" : "no"}`);
-      expect(md).toContain("- **URL:** https://gaspwiki.com/v1/metrics/core/x");
+      expect(md).toContain("- **URL:** https://gaspwiki.com/v1/metrics/core/x/");
     }
   });
 });
@@ -627,14 +627,14 @@ describe("formatAssessment", () => {
     const text = formatAssessment(data, { kind: "subscription", termMonths: 6, contractValue: 30000 });
     expect(text).toContain("# Does it count? Product access for 6 months with no renewal");
     expect(text).toContain("- **Counts in MRR and ARR:** No. Fixed-term revenue");
-    expect(text).toContain("- **Reported as:** [Fixed-Term Revenue](https://gaspwiki.com/v1/metrics/finance/fixed-term-revenue)");
+    expect(text).toContain("- **Reported as:** [Fixed-Term Revenue](https://gaspwiki.com/v1/metrics/finance/fixed-term-revenue/)");
     expect(text).toContain("- **Can churn:** No");
     expect(text).toContain("- **MRR:** $0");
     expect(text).toContain("- **ARR:** $0");
     expect(text).toContain("- **Fixed-Term Revenue:** $30,000, $5,000 for each month of the term");
     expect(text).toContain("would report $60,000 of ARR for a contract worth $30,000");
     expect(text).toContain("- **Ends:** Nothing in MRR, in churn or in contraction");
-    expect(text).toContain("https://gaspwiki.com/research/does-it-count?kind=subscription&term=6&value=30000");
+    expect(text).toContain("https://gaspwiki.com/research/does-it-count/?kind=subscription&term=6&value=30000");
   });
 
   it("answers a fixed year: MRR and ARR, churn on the day it ends", () => {
@@ -643,12 +643,12 @@ describe("formatAssessment", () => {
     expect(text).toContain("- **Can churn:** Yes, on the day it ends");
     expect(text).toContain("- **MRR:** $5,000");
     expect(text).toContain("- **ARR:** $60,000");
-    expect(text).toContain("- **Starts:** [New MRR](https://gaspwiki.com/v1/metrics/core/new-mrr) from its start date");
-    expect(text).toContain("- **Ends:** [Churned MRR](https://gaspwiki.com/v1/metrics/core/churned-mrr) and a churned customer, in the month it ends");
+    expect(text).toContain("- **Starts:** [New MRR](https://gaspwiki.com/v1/metrics/core/new-mrr/) from its start date");
+    expect(text).toContain("- **Ends:** [Churned MRR](https://gaspwiki.com/v1/metrics/core/churned-mrr/) and a churned customer, in the month it ends");
     expect(text).toContain("- **When:** On the day the contract ends, a date known from the start");
     const beside = formatAssessment(data, { kind: "subscription", termMonths: 12, contractValue: 60000, otherMrr: true });
-    expect(beside).toContain("- **Starts:** [Expansion MRR](https://gaspwiki.com/v1/metrics/core/expansion-mrr)");
-    expect(beside).toContain("- **Ends:** [Contraction MRR](https://gaspwiki.com/v1/metrics/core/contraction-mrr). The customer has not churned");
+    expect(beside).toContain("- **Starts:** [Expansion MRR](https://gaspwiki.com/v1/metrics/core/expansion-mrr/)");
+    expect(beside).toContain("- **Ends:** [Contraction MRR](https://gaspwiki.com/v1/metrics/core/contraction-mrr/). The customer has not churned");
     expect(beside).not.toContain("**Customer counts:**");
   });
 
@@ -715,7 +715,7 @@ describe("formatRevenueAnswer", () => {
       expect(metric, id).toBeDefined();
       expect(placePageUrl(data, id), id).toBe(metricUrl(metric!));
     }
-    expect(revenuePageUrl(data, "Reactivation MRR")).toBe("https://gaspwiki.com/v1/metrics/core/reactivation-mrr");
+    expect(revenuePageUrl(data, "Reactivation MRR")).toBe("https://gaspwiki.com/v1/metrics/core/reactivation-mrr/");
   });
 
   it("lists every metric a contract reaches, group by group, each linked to its page", () => {
@@ -735,16 +735,16 @@ describe("formatRevenueAnswer", () => {
 
   it("answers the six-month contract in Bookings and Fixed-Term Revenue, where MRR, ARR and CARR hold nothing", () => {
     const text = formatAssessment(data, { kind: "subscription", termMonths: 6, contractValue: 30000 });
-    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings):** Yes, at its total contract value in the period it is signed ($30,000)");
-    expect(text).toContain("- **[Contracted Annual Recurring Revenue (CARR)](https://gaspwiki.com/v1/metrics/finance/carr-contracted-annual-recurring-revenue):** No. A fixed-term contract carries no ACV and adds nothing to CARR");
-    expect(text).toContain("- **[Fixed-Term Revenue](https://gaspwiki.com/v1/metrics/finance/fixed-term-revenue):** Yes");
+    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings/):** Yes, at its total contract value in the period it is signed ($30,000)");
+    expect(text).toContain("- **[Contracted Annual Recurring Revenue (CARR)](https://gaspwiki.com/v1/metrics/finance/carr-contracted-annual-recurring-revenue/):** No. A fixed-term contract carries no ACV and adds nothing to CARR");
+    expect(text).toContain("- **[Fixed-Term Revenue](https://gaspwiki.com/v1/metrics/finance/fixed-term-revenue/):** Yes");
   });
 
   it("answers a customer who comes back with Reactivation MRR", () => {
     const text = formatRevenueAnswer(data, { kind: "subscription", termMonths: 12, renews: true, returning: true, contractValue: 24000 });
-    expect(text).toContain("- **Starts:** [Reactivation MRR](https://gaspwiki.com/v1/metrics/core/reactivation-mrr) from its start date, counted apart from New MRR");
-    expect(text).toContain("- **[New Customers](https://gaspwiki.com/v1/metrics/core/new-customers):** No. A reactivated customer returns through a reactivation event, counted in Reactivation MRR");
-    expect(text).toContain("https://gaspwiki.com/research/does-it-count?kind=subscription&term=12&renews=1&returning=1&value=24000");
+    expect(text).toContain("- **Starts:** [Reactivation MRR](https://gaspwiki.com/v1/metrics/core/reactivation-mrr/) from its start date, counted apart from New MRR");
+    expect(text).toContain("- **[New Customers](https://gaspwiki.com/v1/metrics/core/new-customers/):** No. A reactivated customer returns through a reactivation event, counted in Reactivation MRR");
+    expect(text).toContain("https://gaspwiki.com/research/does-it-count/?kind=subscription&term=12&renews=1&returning=1&value=24000");
   });
 
   it("answers one question at a time and says which three it takes", () => {
@@ -767,11 +767,11 @@ describe("formatDeal", () => {
     const text = formatDeal(data, DEAL_PRESETS[0].question);
     expect(text).toContain("# Does it count? A contract with 3 lines");
     expect(text).toContain("## The whole contract");
-    expect(text).toContain("- **[Monthly Recurring Revenue (MRR)](https://gaspwiki.com/v1/metrics/core/mrr-monthly-recurring-revenue):** $5,000");
-    expect(text).toContain("- **[Annual Recurring Revenue (ARR)](https://gaspwiki.com/v1/metrics/core/arr-annual-recurring-revenue):** $60,000");
-    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings):** $80,000");
-    expect(text).toContain("- **[Services Revenue](https://gaspwiki.com/v1/metrics/professional-services/services-revenue):** $15,000");
-    expect(text).toContain("- **[Consumption Revenue](https://gaspwiki.com/v1/metrics/finance/consumption-revenue):** $5,000");
+    expect(text).toContain("- **[Monthly Recurring Revenue (MRR)](https://gaspwiki.com/v1/metrics/core/mrr-monthly-recurring-revenue/):** $5,000");
+    expect(text).toContain("- **[Annual Recurring Revenue (ARR)](https://gaspwiki.com/v1/metrics/core/arr-annual-recurring-revenue/):** $60,000");
+    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings/):** $80,000");
+    expect(text).toContain("- **[Services Revenue](https://gaspwiki.com/v1/metrics/professional-services/services-revenue/):** $15,000");
+    expect(text).toContain("- **[Consumption Revenue](https://gaspwiki.com/v1/metrics/finance/consumption-revenue/):** $5,000");
     expect(text).toContain("## Line 1: Product access for 12 months that renews");
     expect(text).toContain("## Line 2: Delivered work: implementation, consulting, training");
     expect(text).toContain("## Line 3: A pack of credits bought once");
@@ -810,7 +810,7 @@ describe("formatDeal", () => {
 
   it("says a total is partial when a line carries no amount", () => {
     const text = formatDeal(data, { lines: [{ kind: "subscription", termMonths: 12, contractValue: 60000 }, { kind: "professional_services" }] });
-    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings):** $60,000 from the lines that give an amount");
+    expect(text).toContain("- **[Bookings](https://gaspwiki.com/v1/metrics/finance/bookings/):** $60,000 from the lines that give an amount");
   });
 });
 
@@ -818,14 +818,14 @@ describe("formatChange", () => {
   it("answers the standard's example: $1,000 a month to annual billing at 10% off", () => {
     const text = formatChange(data, { change: "annual_billing_discount", monthlyValue: 1000, changeMonthly: 100 });
     expect(text).toContain("# Does it count? A move to annual billing at a lower price");
-    expect(text).toContain("- **Reported as:** [Contraction MRR](https://gaspwiki.com/v1/metrics/core/contraction-mrr) on the day the change takes effect");
+    expect(text).toContain("- **Reported as:** [Contraction MRR](https://gaspwiki.com/v1/metrics/core/contraction-mrr/) on the day the change takes effect");
     expect(text).toContain("- **Tagged:** expansion_classification `recontracting`, change_nature `permanent`");
     expect(text).toContain("- **MRR before:** $1,000");
     expect(text).toContain("- **Change in MRR:** -$100");
     expect(text).toContain("- **MRR after:** $900");
     expect(text).toContain("- **ARR after:** $10,800");
-    expect(text).toContain("The rule is stated under Contraction MRR (https://gaspwiki.com/v1/metrics/core/contraction-mrr).");
-    expect(text).toContain("https://gaspwiki.com/research/does-it-count?change=annual_billing_discount&monthly=1000&by=100");
+    expect(text).toContain("The rule is stated under Contraction MRR (https://gaspwiki.com/v1/metrics/core/contraction-mrr/).");
+    expect(text).toContain("https://gaspwiki.com/research/does-it-count/?change=annual_billing_discount&monthly=1000&by=100");
   });
 
   it("says a credit or refund leaves MRR where it was", () => {
@@ -843,16 +843,16 @@ describe("formatChange", () => {
       expect(text, change).not.toContain("**Tagged:**");
       expect(text, change).toContain("- **Change in MRR:** $0");
       expect(text, change).toContain("- **MRR after:** $1,000");
-      expect(text, change).toContain("The rule is stated under MRR (https://gaspwiki.com/v1/metrics/core/mrr-monthly-recurring-revenue)");
+      expect(text, change).toContain("The rule is stated under MRR (https://gaspwiki.com/v1/metrics/core/mrr-monthly-recurring-revenue/)");
       expect(text, change).toContain("No. The customer has not churned");
     }
     expect(formatChange(data, { change: "notice" })).toContain("CARR net of known churn takes the cancellation's annual value off from the day notice is given");
     expect(formatChange(data, { change: "credit_or_refund" })).toContain("The rule is stated under Contraction MRR (");
     // 2026-11-27: the committed-term case names Billings, linked, and the day the customer churns
     const unpaid = formatChange(data, { change: "unpaid_in_term", monthlyValue: 1000 });
-    expect(unpaid).toContain("- **[Billings](https://gaspwiki.com/v1/metrics/finance/billings):** Yes. Each invoice of the term is issued and stays in Billings");
+    expect(unpaid).toContain("- **[Billings](https://gaspwiki.com/v1/metrics/finance/billings/):** Yes. Each invoice of the term is issued and stays in Billings");
     expect(unpaid).toContain("It is a churned customer on the day the contract ends");
-    expect(unpaid).toContain("https://gaspwiki.com/research/does-it-count?change=unpaid_in_term&monthly=1000");
+    expect(unpaid).toContain("https://gaspwiki.com/research/does-it-count/?change=unpaid_in_term&monthly=1000");
     const core = readFileSync(join(new URL(".", import.meta.url).pathname, "..", "..", "standard", "metrics", "core.md"), "utf-8");
     for (const heading of ["**A right to cancel and notice:**", "**Late payment:**"]) {
       const mrr = core.slice(core.indexOf("### MRR (Monthly Recurring Revenue)"), core.indexOf("### ARR (Annual Recurring Revenue)"));

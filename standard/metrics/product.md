@@ -65,7 +65,7 @@ Stickiness = DAU / MAU × 100
 **What it tells you:** How habit-forming the product is. Higher = users come back more frequently.
 
 **Sources:**
-- [Mixpanel: Product Benchmarks 2024](https://mixpanel.com/blog/product-benchmarks/)
+- [Mixpanel: Product Benchmarks 2024](https://mixpanel.com/blog/2024-mixpanel-benchmarks-report/)
 - [Gainsight: DAU/MAU Guide](https://www.gainsight.com/essential-guide/product-management-metrics/dau-mau/)
 
 ---

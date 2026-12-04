@@ -4,7 +4,7 @@
   "title": "GASP Standard",
   "description": "The definitive standard for SaaS metrics: authoritative definitions, formulas, benchmarks and SQL",
   "version": "1.27.0",
-  "websiteUrl": "https://gaspwiki.com/v1/tools",
+  "websiteUrl": "https://gaspwiki.com/v1/tools/",
   "repository": {
     "url": "https://github.com/GASP-Standard/standard",
     "source": "github",

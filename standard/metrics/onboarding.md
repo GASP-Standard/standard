@@ -43,7 +43,7 @@ TTFV = Median of (First value milestone date - Contract start date)
 **What it tells you:** How quickly customers realise value, which feeds directly into retention.
 
 **Sources:**
-- [Userpilot: Time-to-Value Benchmark Report 2024](https://userpilot.com/blog/time-to-value-benchmark-report-2024/)
+- [Userpilot: Time-to-Value Benchmark Report 2024](https://web.archive.org/web/20260314223928/https://userpilot.com/blog/time-to-value-benchmark-report-2024/)
 - [Userpilot: SaaS Product Metrics](https://userpilot.com/saas-product-metrics/)
 
 ---
@@ -163,8 +163,8 @@ Onboarding Engagement Score = Average engagement score of onboardings in progres
 Each team sets its own weights, so the score for one onboarding is built upstream and lands on the onboarding record as one number from 0 to 100. The Onboarding Engagement Score is the average of that number across the onboardings still in progress at period end. A period that ends with no onboarding in progress has no value.
 
 **Sources:**
-- [Gainsight: Measure weights in scorecards](https://support.gainsight.com/gainsight_nxt/05Scorecards/02Admin_Guides/Measure_Weights_in_Scorecards)
-- [Vitally: Health scores](https://docs.vitally.io/account-health-scores-and-metrics/health-scores)
+- [Gainsight: Measure weights in scorecards](https://support.gainsight.com/docs/measure-weights-in-scorecards)
+- [Vitally: Health scores](https://docs.vitally.io/en/articles/9901284-health-scores)
 
 **What it tells you:** Customer investment in onboarding success.
 
@@ -327,7 +327,7 @@ A customer counts as active once it has an activation date: the date it first me
 **What it tells you:** Whether onboarding turns into real product usage.
 
 **Sources:**
-- [Userpilot: User Activation Rate Benchmark 2024](https://userpilot.com/blog/user-activation-rate-benchmark-report-2024/)
+- [Userpilot: User Activation Rate Benchmark 2024](https://web.archive.org/web/20260416112354/https://userpilot.com/blog/user-activation-rate-benchmark-report-2024/)
 - [Userpilot: Activation Metrics for SaaS](https://userpilot.com/blog/activation-metrics-saas/)
 
 ---

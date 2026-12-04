@@ -34,12 +34,28 @@ export type PageRef =
   /** A heading of /v1/cel, by its anchor */
   | { cel: string };
 
+/**
+ * The bold labels of the standard whose list a ruling may quote while the
+ * sentences say the opposite of the rule: a list of mistakes. Each maps to the
+ * words printed before one sentence taken from it.
+ */
+export const REFERENCE_LABELS = { 'Common mistakes': 'Common mistake' } as const;
+
+export type ReferenceLabel = keyof typeof REFERENCE_LABELS;
+
 /** Sentences of one file of the standard, as they read once bold, code marks and link targets are taken out */
 export interface Reference {
   file: StandardFile;
   /** The page that prints these sentences */
   page: PageRef;
   sentences: string[];
+  /**
+   * The bold label the standard writes above these sentences, when it is a
+   * list of mistakes. Every page and tool that prints the sentences prints
+   * the label with each, so a mistake never reads as the rule.
+   * test/rulings.test.ts derives it from the file for every sentence.
+   */
+  label?: ReferenceLabel;
 }
 
 /**
@@ -65,12 +81,13 @@ export const TOPICS = [
   'Acquisition cost and payback',
   'Margin and efficiency',
   'Sales and pipeline',
+  'Forecasting, quoting and renewals',
   'Marketing',
   'Partners',
   'Product, support and satisfaction',
   'Reliability and engineering',
   'People and hiring',
-  'Names for the number',
+  'ARR, CARR and run rate',
 ] as const;
 
 export type Topic = (typeof TOPICS)[number];

@@ -183,7 +183,7 @@ Change Failure Rate = Deployments causing incidents / Total deployments × 100
 The four key DORA metrics are Deployment Frequency, Lead Time for Changes, Mean Time to Recovery and Change Failure Rate (listed under Incident Metrics above). DORA added a fifth, Rework Rate, in 2024. GASP does not define it.
 
 **Sources:**
-- [DORA: Metrics Guide](https://dora.dev/guides/dora-metrics-four-keys/)
+- [DORA: Metrics Guide](https://dora.dev/guides/dora-metrics/)
 - [Google Cloud: Four Keys](https://cloud.google.com/blog/products/devops-sre/using-the-four-keys-to-measure-your-devops-performance)
 
 ### Deployment Frequency

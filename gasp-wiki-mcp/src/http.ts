@@ -217,7 +217,7 @@ export function startHttpServer(options: HttpOptions = {}): Server {
     }
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       res.writeHead(200, { "Content-Type": "application/json", ...CORS });
-      res.end(JSON.stringify({ name: "gasp-standard", version: PKG_VERSION, tools: toolCount(!!ws), endpoint: path, documentation: "https://gaspwiki.com/v1/tools" }));
+      res.end(JSON.stringify({ name: "gasp-standard", version: PKG_VERSION, tools: toolCount(!!ws), endpoint: path, documentation: "https://gaspwiki.com/v1/tools/" }));
       return;
     }
     res.writeHead(404, { "Content-Type": "text/plain" });

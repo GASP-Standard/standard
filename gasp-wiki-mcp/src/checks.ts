@@ -314,7 +314,7 @@ WHERE c.${ph("snapshot_date", "customer")} = (SELECT MAX(${ph("snapshot_date", "
       id: `freshness:${ds}`,
       name: `Freshness of ${ds}`,
       rule: `the latest ${meta.date} in ${ds} is within ${window} day${window === 1 ? "" : "s"} of ${opts.asOf ?? "today"}`,
-      source: "/v1/digital-twin",
+      source: "/v1/digital-twin/",
       datasets: [ds],
       placeholders: [`${meta.date}@${ds}`],
       protects: { dataset: ds },

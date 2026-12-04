@@ -18,7 +18,7 @@ import {
   type ChangeQuestion, type ContractQuestion, type DealQuestion,
 } from "../src/recurring.js";
 import {
-  ANSWER_WORDS, RULINGS, TOPICS, engineWord, pageHref, rulingBySlug, rulingPath, rulingsForChange, rulingsForContract, rulingsForPage, type PageRef,
+  ANSWER_WORDS, REFERENCE_LABELS, RULINGS, TOPICS, engineWord, pageHref, rulingBySlug, rulingPath, rulingsForChange, rulingsForContract, rulingsForPage, type PageRef,
 } from "../src/rulings/index.js";
 import { createServer } from "../src/server.js";
 import { formatRevenueAnswer, pageRulings, rulingLine } from "../src/tools.js";
@@ -76,8 +76,8 @@ describe("Rulings: the list", () => {
   });
 
   it("builds a ruling's address once, for the site and for the tools", () => {
-    expect(rulingPath("is-a-6-month-contract-arr")).toBe("/v1/rulings/is-a-6-month-contract-arr");
-    expect(rulingUrl("is-a-6-month-contract-arr")).toBe(`${SITE}/v1/rulings/is-a-6-month-contract-arr`);
+    expect(rulingPath("is-a-6-month-contract-arr")).toBe("/v1/rulings/is-a-6-month-contract-arr/");
+    expect(rulingUrl("is-a-6-month-contract-arr")).toBe(`${SITE}/v1/rulings/is-a-6-month-contract-arr/`);
   });
 
   it("names related rulings that exist, never itself", () => {
@@ -98,6 +98,17 @@ describe("Rulings: the list", () => {
     }
   });
 
+  it("asks each question in 70 characters or fewer, the length a search result prints", () => {
+    for (const r of RULINGS) expect(r.question.length, r.question).toBeLessThanOrEqual(70);
+  });
+
+  it("files the forecasting, quoting and renewal rulings apart from billing", () => {
+    // revops.md puts these under Pipeline Operations, Quote-to-Order and Renewal Operations.
+    const forecasting = RULINGS.filter((r) => r.topic === "Forecasting, quoting and renewals").map((r) => r.slug);
+    expect(forecasting).toEqual(expect.arrayContaining(["is-forecast-accuracy-measured-against-actual-revenue", "is-quote-cycle-time-an-average", "does-auto-renewal-rate-include-contracts-that-lapsed"]));
+    expect(RULINGS.find((r) => r.slug === "is-invoice-cycle-time-measured-in-business-days")?.topic).toBe("Billing, collections and revenue recognition");
+  });
+
   it("begins each answer with its word", () => {
     for (const r of RULINGS) {
       expect(r.answer.startsWith(r.word), r.slug).toBe(true);
@@ -115,6 +126,63 @@ describe("Rulings: the rule is the standard's own words", () => {
       for (const ref of r.rule) {
         expect(ref.sentences.length, ref.file).toBeGreaterThan(0);
         for (const sentence of ref.sentences) expect(source(ref.file).includes(sentence), `${ref.file}: ${sentence}`).toBe(true);
+      }
+    });
+  }
+});
+
+// The bold label each quoted sentence sits under in its file: the nearest
+// "**Label**" that starts a line above it, reset by a heading. A sentence
+// found in more than one place gives each label it sits under.
+function labelsOf(markdown: string): (sentence: string) => (string | null)[] {
+  let label: string | null = null;
+  let text = "";
+  const starts: number[] = [];
+  const labels: (string | null)[] = [];
+  for (const line of markdown.split("\n")) {
+    if (/^#{1,6}\s/.test(line)) label = null;
+    const bold = line.match(/^\*\*([^*]+?)\*\*/);
+    if (bold) label = bold[1].replace(/:$/, "").trim();
+    starts.push(text.length);
+    labels.push(label);
+    text += plain(line) + "\n";
+  }
+  return (sentence) => {
+    const found: (string | null)[] = [];
+    for (let at = text.indexOf(sentence); at >= 0; at = text.indexOf(sentence, at + 1)) {
+      let k = starts.length - 1;
+      while (starts[k] > at) k--;
+      found.push(labels[k]);
+    }
+    return found;
+  };
+}
+
+describe("Rulings: a sentence from a list of mistakes carries its label", () => {
+  const files = new Map<string, ReturnType<typeof labelsOf>>();
+  const labelled = (file: string) => files.get(file) ?? files.set(file, labelsOf(read(file))).get(file)!;
+  const MISTAKES = new Set<string>(Object.keys(REFERENCE_LABELS));
+
+  it("knows the label the standard writes over its lists of mistakes", () => {
+    for (const label of MISTAKES) expect(read("metrics/core.md")).toContain(`**${label}:**`);
+  });
+
+  for (const r of RULINGS) {
+    it(`${r.slug}: marks each sentence quoted from a list of mistakes, and no other`, () => {
+      for (const ref of r.rule) {
+        for (const sentence of ref.sentences) {
+          const under = [...new Set(labelled(ref.file)(sentence))];
+          expect(under.length, `${ref.file}: ${sentence}`).toBeGreaterThan(0);
+          const mistakes = under.filter((l) => l !== null && /mistake/i.test(l));
+          // A sentence the file prints both in and out of a list of mistakes is ambiguous: quote the other place.
+          expect(mistakes.length === 0 || mistakes.length === under.length, `${sentence} sits under ${under.join(", ")}`).toBe(true);
+          if (mistakes.length > 0) {
+            expect(MISTAKES.has(mistakes[0]!), `the label ${mistakes[0]} needs an entry in REFERENCE_LABELS`).toBe(true);
+            expect(ref.label, `${ref.file}: ${sentence}`).toBe(mistakes[0]);
+          } else {
+            expect(ref.label, `${ref.file}: ${sentence}`).toBeUndefined();
+          }
+        }
       }
     });
   }
@@ -199,7 +267,7 @@ describe("Rulings: the ruling on a question the engine answered", () => {
 });
 
 describe("Rulings: the tools link them", () => {
-  const sixMonths = "- [Is a 6-month contract ARR?](https://gaspwiki.com/v1/rulings/is-a-6-month-contract-arr) No, unless it renews.";
+  const sixMonths = "- [Is a 6-month contract ARR?](https://gaspwiki.com/v1/rulings/is-a-6-month-contract-arr/) No, unless it renews.";
 
   it("prints a ruling as its question, linked, and its answer", () => {
     const r = rulingBySlug("is-a-6-month-contract-arr")!;

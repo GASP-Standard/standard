@@ -278,7 +278,7 @@ export function targetModel(r: CompiledModel, data: StandardData): TargetModel {
       name: m.name,
       gaspId: id,
       label: `${owner?.name ?? id}${qualifier}`,
-      url: owner ? metricUrl(owner) : `${SITE}/v1/metrics`,
+      url: owner ? metricUrl(owner) : `${SITE}/v1/metrics/`,
       sql,
       datasets: tablesIn(sql, tableNames),
       ...(staged ? { staged } : {}),

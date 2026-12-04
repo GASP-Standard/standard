@@ -48,22 +48,34 @@ const ABBREVIATION_MAP: Record<string, string[]> = {
 };
 
 /**
+ * A capitalised token in parentheses that says which rules a metric is stated
+ * under and is no name for it ("Revenue (GAAP)").
+ */
+const QUALIFIERS = new Set(["GAAP"]);
+
+/**
  * Extract abbreviation from metric name heading.
  * e.g. "MRR (Monthly Recurring Revenue)" → ["MRR"]
  * e.g. "Net Revenue Retention (NRR)" → ["NRR", "NDR"]
+ * An abbreviation names the metric only where the heading sets the two side
+ * by side: the abbreviation followed by its expansion in parentheses, or the
+ * name followed by its abbreviation in parentheses at the end. A heading that
+ * opens on another metric's abbreviation ("CAC Payback Period", "MRR Growth
+ * Rate") or carries one mid-name ("Quarterly Business Review (QBR) Completion
+ * Rate") gives none: "CAC" is no name for CAC Payback Period.
  */
-function extractAliases(name: string): string[] {
+export function extractAliases(name: string): string[] {
   const aliases: string[] = [];
 
-  // Match abbreviation at start: "MRR (Monthly Recurring Revenue)"
-  const leadingMatch = name.match(/^([A-Z]{2,})\s/);
+  // Abbreviation, then its expansion: "MRR (Monthly Recurring Revenue)"
+  const leadingMatch = name.match(/^([A-Z]{2,})\s+\(/);
   if (leadingMatch) {
     aliases.push(leadingMatch[1]);
   }
 
-  // Match abbreviation in parens: "Net Revenue Retention (NRR)"
-  const parenMatch = name.match(/\(([A-Z]{2,})\)/);
-  if (parenMatch) {
+  // Name, then its abbreviation: "Net Revenue Retention (NRR)"
+  const parenMatch = name.match(/\(([A-Z]{2,})\)$/);
+  if (parenMatch && !QUALIFIERS.has(parenMatch[1]) && !aliases.includes(parenMatch[1])) {
     aliases.push(parenMatch[1]);
   }
 
@@ -409,6 +421,54 @@ function parseBridgeSection(section: string): DualLensBridge {
   return { reconciliation, diagnostic };
 }
 
+
+/** A line that opens a table, a bullet list or a numbered list. */
+const NON_PROSE = /^(\||[-*]\s|\d+\.\s)/;
+
+/** One line of markdown as plain text: no bold, emphasis, code marks or link targets. */
+function plainText(line: string): string {
+  return line
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .replace(/\*\*([^*]+)\*\*/g, "$1")
+    .replace(/\*([^*]+)\*/g, "$1")
+    .replace(new RegExp("`" + "([^`]+)" + "`", "g"), "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * A glossary entry written as a list or a table, read as one plain statement:
+ * each list item a sentence, a table as "<second column> by <first column>"
+ * followed by each row as "<first>: <second>". It is what a search result, a tool and a page
+ * description print where a prose entry prints its first line.
+ */
+export function plainStatement(body: string): string {
+  const lines = body.split("\n").map((l) => l.trim()).filter(Boolean);
+  const cells = (l: string) => l.replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => plainText(c));
+  const isRule = (l: string) => /^\|?[\s:|-]+\|?$/.test(l) && l.includes("-");
+  const parts: string[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.startsWith("|")) {
+      const head = cells(line);
+      const rows: string[][] = [];
+      i++;
+      while (i < lines.length && lines[i].startsWith("|")) {
+        if (!isRule(lines[i])) rows.push(cells(lines[i]));
+        i++;
+      }
+      i--;
+      const listed = rows.map((r) => (r[1] ? `${r[0]}: ${r[1]}` : r[0])).join("; ");
+      const sentence = (t: string) => t.charAt(0) + t.slice(1).toLowerCase();
+      parts.push(head[1] ? `${sentence(head[1])} by ${head[0].toLowerCase()}. ${listed}.` : `${listed}.`);
+      continue;
+    }
+    const item = plainText(line.replace(/^([-*]|\d+\.)\s+/, ""));
+    if (item) parts.push(/[.!?:]$/.test(item) ? item : `${item}.`);
+  }
+  return parts.join(" ");
+}
+
 /**
  * Parse definitions.md into Definition objects.
  * Each ### heading is a term.
@@ -445,9 +505,13 @@ export function parseDefinitions(content: string): Definition[] {
 
       const raw = sectionLines.join("\n").trim();
 
-      // First non-empty line after heading is the definition
-      const defLine = raw.split("\n").find((l) => l.trim() && !l.startsWith("---"));
-      const definition = defLine?.trim() || "";
+      // The first line is the definition when it is a sentence. An entry
+      // that opens on a list or a table has no sentence of its own: it has
+      // no lead, its body is the whole entry and its definition is that
+      // entry read as plain text.
+      const entryLines = raw.split("\n").filter((l) => !l.startsWith("---"));
+      const defLine = entryLines.find((l) => l.trim());
+      const lead = defLine && !NON_PROSE.test(defLine.trim()) ? defLine.trim() : null;
 
       // Extract canonical link
       const linkMatch = raw.match(
@@ -460,11 +524,12 @@ export function parseDefinitions(content: string): Definition[] {
       const referenceLink = refMatch ? refMatch[2] : null;
 
       // Remaining body (bullets, examples) minus the link/metadata lines
-      const bodyLines = raw.split("\n").filter((l) => l !== defLine && !l.startsWith("---"));
-      const body = bodyLines
+      const body = entryLines
+        .filter((l) => !(lead && l === defLine))
         .filter((l) => !/\*\*(Canonical definition|Reference|Used in):\*\*/.test(l))
         .join("\n")
         .trim();
+      const definition = lead ?? plainStatement(body);
 
       // Other names the term answers to
       const alsoMatch = raw.match(/\*\*Also called:\*\*\s*(.+)/);
@@ -480,6 +545,7 @@ export function parseDefinitions(content: string): Definition[] {
         term,
         slug,
         definition,
+        lead,
         section: currentSection,
         aliases,
         canonicalLink,
