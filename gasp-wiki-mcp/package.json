@@ -1,6 +1,6 @@
 {
   "name": "gasp-standard-mcp",
-  "version": "1.27.0",
+  "version": "1.28.0",
   "description": "The definitive standard for SaaS metrics. One authoritative definition, formula, benchmark and warehouse SQL query for each of 320 metrics, with the graph of how they relate. MCP server for the GASP Standard.",
   "type": "module",
   "license": "Apache-2.0",

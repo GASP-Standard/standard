@@ -85,7 +85,7 @@ The traversal tools (`infer_drivers`, `explain_path`, `coverage_gap`) return pat
 
 ## Data
 
-Version 1.27.0.
+Version 1.28.0.
 
 - 320 metrics across 13 departments
 - Editions: fixed, dated copies of the whole text to cite by name, in `standard/editions/` and at https://gaspwiki.com/editions/. GASP Standard 2026.12 is the first
