@@ -4,6 +4,10 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+### Added
+
+- **A ruling on credit packs.** "Is a credit pack revenue when it is sold?" answers No: the payment is a prepayment and each dollar drawn is Consumption Revenue. `lookup_metric` links it from Consumption Revenue, Prepaid Credit Balance and Billings.
+
 ## [1.28.0] - 2026-12-04
 
 ### Added

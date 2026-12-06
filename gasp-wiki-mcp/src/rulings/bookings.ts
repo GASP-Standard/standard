@@ -13,6 +13,8 @@ const CARR: PageRef = { metric: ['Finance', 'carr-contracted-annual-recurring-re
 const FIXED_TERM: PageRef = { metric: ['Finance', 'fixed-term-revenue'] };
 const DEFERRED: PageRef = { metric: ['Finance', 'deferred-revenue'] };
 const DEFERRED_BALANCE: PageRef = { metric: ['RevOps', 'deferred-revenue-balance'] };
+const CONSUMPTION: PageRef = { metric: ['Finance', 'consumption-revenue'] };
+const PREPAID_BALANCE: PageRef = { metric: ['Finance', 'prepaid-credit-balance'] };
 const ACV: PageRef = { metric: ['Sales', 'acv-annual-contract-value'] };
 const DEAL_SIZE: PageRef = { metric: ['Sales', 'average-deal-size'] };
 const TCV: PageRef = { definition: 'tcv-total-contract-value' };
@@ -94,6 +96,28 @@ export const BOOKINGS: Ruling[] = [
     ],
     related: ['are-billings-the-same-as-revenue'],
     pages: [DEFERRED, DEFERRED_BALANCE, BILLINGS],
+  },
+  {
+    slug: 'is-a-credit-pack-revenue-when-it-is-sold',
+    topic: 'Bookings, billings and revenue',
+    question: 'Is a credit pack revenue when it is sold?',
+    alsoAsked: ['When are prepaid credits recognised as revenue?', 'Are unused prepaid credits revenue?', 'Is revenue from AI credits recognised on purchase or on usage?'],
+    word: 'No',
+    answer: 'No. Under the GASP Standard a credit pack is a prepayment when it is sold and becomes Consumption Revenue as the credits are used.',
+    rule: [
+      {
+        file: 'metrics/finance.md',
+        page: PREPAID_BALANCE,
+        sentences: ['A prepayment is a contract liability when it is received and becomes revenue as the service is consumed (ASC 606-10-55-46, IFRS 15.B44).'],
+      },
+      {
+        file: 'metrics/finance.md',
+        page: CONSUMPTION,
+        sentences: ['The payment is a purchase event on the ledger and stays out of MRR and ARR.', 'Each dollar drawn from the pack is Consumption Revenue with basis top_up.'],
+      },
+    ],
+    related: ['do-prepaid-credits-count-as-arr', 'is-deferred-revenue-created-when-cash-is-received', 'are-billings-the-same-as-revenue'],
+    pages: [CONSUMPTION, PREPAID_BALANCE, BILLINGS],
   },
   {
     slug: 'does-an-annual-prepayment-count-in-mrr-when-paid',
