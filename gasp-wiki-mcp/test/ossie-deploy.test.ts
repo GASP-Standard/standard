@@ -118,6 +118,14 @@ describe.skipIf(!uvAvailable())("apply.py, the deployment reference reading", ()
     expect(r.applied!.datasets[1].source).toBe("SELECT * FROM sales.orders WHERE gross > 100");
   });
 
+  it("reads an identifier part written with a level as the plain name", async () => {
+    // The fixtures write plain parts; #869 also allows { name, level } and the two must apply alike.
+    const plain = await apply(deployment(), ["--catalog", "catalog.json"], BASE_ONLY);
+    const labelled = await apply(deployment({}, { source: { kind: "table", identifier: [{ name: "dev", level: "schema" }, { name: "orders", level: "table" }] } }), ["--catalog", "catalog.json"], BASE_ONLY);
+    expect(labelled.lines).toEqual(["accept"]);
+    expect(labelled.applied).toEqual(plain.applied);
+  });
+
   it("stays quiet on a table that is no dataset of the model and on a dataset bound to its own source", async () => {
     // The rule of apache/ossie #869 (2026-12-09): the warning is for a read that disagrees with a binding.
     const spine = { ...MODEL, datasets: [MODEL.datasets[0], { ...MODEL.datasets[1], source: "SELECT * FROM sales.calendar WHERE gross > 100" }] };

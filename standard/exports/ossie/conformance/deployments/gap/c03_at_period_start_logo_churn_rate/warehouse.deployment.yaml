@@ -10,18 +10,14 @@ sources:
     source:
       kind: table
       identifier:
-        - name: WAREHOUSE
-          level: schema
-        - name: REVENUE_EVENTS
-          level: table
+        - WAREHOUSE
+        - REVENUE_EVENTS
   - dataset: customer
     source:
       kind: table
       identifier:
-        - name: WAREHOUSE
-          level: schema
-        - name: ACCOUNTS
-          level: table
+        - WAREHOUSE
+        - ACCOUNTS
     columns:
       CUSTOMER_ID: ACCOUNT_ID
       CUSTOMER_STATUS: STATUS

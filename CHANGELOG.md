@@ -4,6 +4,8 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-12
+
 ### Added
 
 - **A ruling on credit packs.** "Is a credit pack revenue when it is sold?" answers No: the payment is a prepayment and each dollar drawn is Consumption Revenue. `lookup_metric` links it from Consumption Revenue, Prepaid Credit Balance and Billings.
@@ -13,7 +15,7 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 - **Breaking: the Ossie ontology file follows apache/ossie #850** (`DECISIONS.md` 2026-12-12). `gasp.ontology.yaml` and the Core example's ontology list their concepts under `concepts`, each named by `name`. They wrote `ontology` and `concept`. A role and a mapping still refer to a concept with `concept`. A reader of the older file renames the two keys.
 - **The tools read an expression's vendor forms under `nonportable_dialects`** (apache/ossie #817) and treat an `OSSIE_SQL_2026` entry there as opaque (#868): the top-level `sql` is the only portable form. A model in the older form still loads. Its `dialects` key is renamed and an old portable entry moves into `sql`.
 - **The upstream validator and the `ost` runner are vendored at apache/ossie `415b400`** (2026-12-12). The GASP semantic model, ontology and mapping validate there and every conformance case returns the same output.
-- **The deployment fixtures follow the stage 2 warning apache/ossie #869 gained on 2026-12-09.** `apply.py` warns when a derived query reads the model's source for a base dataset the deployment binds to another relation. A table outside the model, `gasp.period_spine`, gets no warning.
+- **The deployment fixtures follow the stage 2 warning apache/ossie #869 gained on 2026-12-09.** `apply.py` warns when a derived query reads the model's source for a base dataset the deployment binds to another relation. A table outside the model, `gasp.period_spine`, gets no warning. A deployment's table source lists plain name parts, the form apache/ossie #704 and #869 both accept, where 25 fixtures labelled each part with a level.
 
 ## [1.28.0] - 2026-12-04
 

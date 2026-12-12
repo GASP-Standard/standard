@@ -3,7 +3,7 @@
   "name": "io.github.GASP-Standard/gasp-standard-mcp",
   "title": "GASP Standard",
   "description": "The definitive standard for SaaS metrics: authoritative definitions, formulas, benchmarks and SQL",
-  "version": "1.28.0",
+  "version": "1.29.0",
   "websiteUrl": "https://gaspwiki.com/v1/tools/",
   "repository": {
     "url": "https://github.com/GASP-Standard/standard",
@@ -20,7 +20,7 @@
     {
       "registryType": "npm",
       "identifier": "gasp-standard-mcp",
-      "version": "1.28.0",
+      "version": "1.29.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

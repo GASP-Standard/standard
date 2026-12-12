@@ -138,7 +138,8 @@ function warehouseDoc(c: ConformanceCase, depth: number): Doc {
       const renames = Object.entries(WAREHOUSE_RENAMES[ds] ?? {});
       return {
         dataset: ds,
-        source: { kind: "table", identifier: [{ name: WAREHOUSE_SCHEMA, level: "schema" }, { name: WAREHOUSE_TABLES[ds], level: "table" }] },
+        // Plain name parts: the one form both apache/ossie #704 (strings only since 2026-12-10) and #869 accept.
+        source: { kind: "table", identifier: [WAREHOUSE_SCHEMA, WAREHOUSE_TABLES[ds]] },
         ...(renames.length ? { columns: Object.fromEntries(renames.map(([field, stored]) => [field.toUpperCase(), stored])) } : {}),
       };
     }),
@@ -216,7 +217,7 @@ export function deploymentSpecs(cases: ConformanceCase[]): DeploymentSpec[] {
   }
   {
     const doc = base();
-    (binding(doc).source as { identifier: Array<{ name: string }> }).identifier[1].name = "SUBSCRIPTION";
+    (binding(doc).source as { identifier: string[] }).identifier[1] = "SUBSCRIPTION";
     rejection("unknown_relation", "Missing required source column (the relation itself)", `the binding names ${WAREHOUSE_SCHEMA}.SUBSCRIPTION, which the catalog does not hold`, doc, { outcome: "reject", stage: 3, names: ["subscription", `${WAREHOUSE_SCHEMA}.SUBSCRIPTION`] });
   }
   {

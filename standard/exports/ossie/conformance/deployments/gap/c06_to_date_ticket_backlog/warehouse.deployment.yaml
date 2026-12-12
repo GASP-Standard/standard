@@ -10,7 +10,5 @@ sources:
     source:
       kind: table
       identifier:
-        - name: WAREHOUSE
-          level: schema
-        - name: TICKETS
-          level: table
+        - WAREHOUSE
+        - TICKETS

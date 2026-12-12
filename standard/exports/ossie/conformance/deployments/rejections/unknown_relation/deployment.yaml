@@ -10,10 +10,8 @@ sources:
     source:
       kind: table
       identifier:
-        - name: WAREHOUSE
-          level: schema
-        - name: SUBSCRIPTION
-          level: table
+        - WAREHOUSE
+        - SUBSCRIPTION
     columns:
       MRR: MONTHLY_AMOUNT
       SUBSCRIPTION_STATUS: STATUS
