@@ -118,6 +118,14 @@ describe.skipIf(!uvAvailable())("apply.py, the deployment reference reading", ()
     expect(r.applied!.datasets[1].source).toBe("SELECT * FROM sales.orders WHERE gross > 100");
   });
 
+  it("stays quiet on a table that is no dataset of the model and on a dataset bound to its own source", async () => {
+    // The rule of apache/ossie #869 (2026-12-09): the warning is for a read that disagrees with a binding.
+    const spine = { ...MODEL, datasets: [MODEL.datasets[0], { ...MODEL.datasets[1], source: "SELECT * FROM sales.calendar WHERE gross > 100" }] };
+    expect((await apply(deployment(), ["--catalog", "catalog.json"], spine)).lines).toEqual(["accept"]);
+    const own = deployment({}, { source: { kind: "table", identifier: ["sales", "orders"] } });
+    expect((await apply(own)).lines.filter((l) => l.startsWith("warn") && l.includes("big_orders"))).toEqual([]);
+  });
+
   it("rejects a naming policy it does not know and a document that is no deployment", async () => {
     expect((await apply(deployment({ naming: "snake" }), [], BASE_ONLY)).lines).toContain("reject stage 1 [naming] naming is 'snake'; this reading knows exact, upper and lower");
     expect((await apply({ name: "x", datasets: [] }, [], BASE_ONLY)).lines).toEqual(["reject", "reject stage 1 not a deployment document: it needs semantic_model_ref and sources"]);

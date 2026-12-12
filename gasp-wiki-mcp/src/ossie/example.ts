@@ -95,7 +95,7 @@ export function exportExample(data: StandardData, exp: OssieExport): OssieExampl
   };
 
   // ── ontology: the kept datasets' concepts, the value types they use, the relationships among them ──
-  const conceptByName = new Map(exp.ontology.ontology.map((c) => [c.concept, c]));
+  const conceptByName = new Map(exp.ontology.concepts.map((c) => [c.name, c]));
   const entityConcepts = new Set(datasets.map((d) => plan.datasetConcept[d]));
   const isValueType = (name: string): boolean => BUILT_INS.has(name) || conceptByName.get(name)?.type === "ValueType";
   const valueTypes = new Set<string>();
@@ -106,19 +106,19 @@ export function exportExample(data: StandardData, exp: OssieExport): OssieExampl
   };
   const keptRelationships = new Map<string, Set<string>>();
   const entities: OssieConcept[] = [];
-  for (const c of exp.ontology.ontology) {
-    if (!entityConcepts.has(c.concept)) continue;
+  for (const c of exp.ontology.concepts) {
+    if (!entityConcepts.has(c.name)) continue;
     const relationships = (c.relationships ?? []).filter((r) => (r.roles ?? []).every((role) => entityConcepts.has(role.concept) || isValueType(role.concept)));
     for (const r of relationships) for (const role of r.roles ?? []) if (isValueType(role.concept)) addValueType(role.concept);
     const names = new Set(relationships.map((r) => r.name));
-    keptRelationships.set(c.concept, names);
+    keptRelationships.set(c.name, names);
     const identify = (c.identify_by ?? []).filter((n) => names.has(n));
     entities.push({ ...c, ...(relationships.length ? { relationships } : { relationships: undefined }), ...(identify.length ? { identify_by: identify } : { identify_by: undefined }) });
   }
   const kept = new Set([...entityConcepts, ...valueTypes]);
-  const concepts = exp.ontology.ontology
-    .filter((c) => kept.has(c.concept))
-    .map((c) => entities.find((e) => e.concept === c.concept) ?? c)
+  const concepts = exp.ontology.concepts
+    .filter((c) => kept.has(c.name))
+    .map((c) => entities.find((e) => e.name === c.name) ?? c)
     .map((c) => JSON.parse(JSON.stringify(c)) as OssieConcept); // drop the undefined keys
   const mentions = (line: string) => [...line.matchAll(/\b([A-Z][A-Za-z0-9]*)\b/g)].map((m) => m[1]).filter((n) => conceptByName.has(n));
   const ontology: OssieOntology = {
@@ -127,7 +127,7 @@ export function exportExample(data: StandardData, exp: OssieExport): OssieExampl
     description: `The concepts behind the Core metrics of the GASP Standard: ${entityConcepts.size} entity types (one per dataset the metrics read), their relationships and ${valueTypes.size} value types, cut from the full GASP ontology at https://gaspwiki.com/downloads/ossie/.`,
     ...(exp.ontology.requires ? { requires: exp.ontology.requires.filter((line) => mentions(line).every((n) => kept.has(n))) } : {}),
     ...(exp.ontology.prefixes ? { prefixes: Object.fromEntries(Object.entries(exp.ontology.prefixes).filter(([p]) => concepts.some((c) => c.iri?.startsWith(`${p}:`)))) } : {}),
-    ontology: concepts,
+    concepts,
   };
 
   // ── mapping: the kept concepts, pruned to kept datasets and concepts ──
@@ -184,7 +184,7 @@ The Core department of the GASP Standard (Generally Accepted SaaS Principles) as
 
 | File | Contents |
 | --- | --- |
-| \`${EXAMPLE_BASENAME}.ontology.yaml\` | ${ex.ontology.ontology.filter((c) => c.type === "EntityType").length} entity types (one per dataset), their relationships and ${ex.ontology.ontology.filter((c) => c.type === "ValueType").length} value types with enum constraints |
+| \`${EXAMPLE_BASENAME}.ontology.yaml\` | ${ex.ontology.concepts.filter((c) => c.type === "EntityType").length} entity types (one per dataset), their relationships and ${ex.ontology.concepts.filter((c) => c.type === "ValueType").length} value types with enum constraints |
 | \`${EXAMPLE_BASENAME}.semantic_model.yaml\` | ${ex.datasets.length} datasets (${ex.datasets.join(", ")}), ${ex.model.relationships?.length ?? 0} relationships, ${ex.model.datasets.length - ex.datasets.length} staged datasets and ${metricCount(ex.model)} metrics |
 | \`${EXAMPLE_BASENAME}.mapping.yaml\` | The ontology mapped onto the model, by name and relative IRI |
 

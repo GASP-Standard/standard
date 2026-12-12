@@ -327,7 +327,7 @@ export function exportOntology(data: StandardData): OssieOntology {
     const entity = entityOf(data, plan, id, d);
     const iri = (entity && glossary(`entity_${entity.id}`)) ?? (d.cel ? `cel:${d.cel.toLowerCase()}` : `dataset:${id}`);
     concepts.push({
-      concept: name,
+      name,
       type: "EntityType",
       description: datasetDescription(data, plan, id, d),
       ...(iri ? { iri } : {}),
@@ -340,12 +340,12 @@ export function exportOntology(data: StandardData): OssieOntology {
     const name = plan.gaspConcept[c.id];
     const rels = edgesFrom(name);
     const iri = glossary(`concept_${c.id}`);
-    concepts.push({ concept: name, type: "EntityType", description: `${c.label}. ${c.definition}`, ...(iri ? { iri } : {}), ...(rels.length ? { relationships: rels } : {}) });
+    concepts.push({ name, type: "EntityType", description: `${c.label}. ${c.definition}`, ...(iri ? { iri } : {}), ...(rels.length ? { relationships: rels } : {}) });
   }
   for (const f of plan.fields) {
     if (isBuiltInRole(f.type)) continue;
     const name = plan.roleConcept[f.id];
-    const vt: OssieConcept = { concept: name, type: "ValueType", description: f.description, extends: [builtInFor(f.type)] };
+    const vt: OssieConcept = { name, type: "ValueType", description: f.description, extends: [builtInFor(f.type)] };
     if (f.type === "enum" && f.values?.length) vt.requires = [enumRequires(name, f.values)];
     concepts.push(vt);
   }
@@ -361,7 +361,7 @@ export function exportOntology(data: StandardData): OssieOntology {
     ...(used.size ? { prefixes } : {}),
     // `version` above is the Ossie specification's; this is the ontology's own.
     ...(contentVersion ? { annotations: { gasp_ontology_version: contentVersion } } : {}),
-    ontology: concepts,
+    concepts,
   };
 }
 

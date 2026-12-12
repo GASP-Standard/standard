@@ -4,45 +4,45 @@ description: >
   GASP Standard SaaS ontology, spike subset: the concepts Net Revenue Retention (NRR)
   needs. Generated-by-hand for the Ossie interop spike; the real file is exported
   from /standard/ontology.json.
-ontology:
+concepts:
 # ── value types ──────────────────────────────────────────────────────────────
-- concept: CustomerId
+- name: CustomerId
   type: ValueType
   extends: [ String ]
-- concept: SubscriptionId
+- name: SubscriptionId
   type: ValueType
   extends: [ String ]
-- concept: EventId
+- name: EventId
   type: ValueType
   extends: [ String ]
-- concept: Mrr
+- name: Mrr
   description: "Monthly recurring revenue in the reporting currency"
   type: ValueType
   extends: [ Decimal ]
-- concept: MrrChange
+- name: MrrChange
   description: "Change in MRR caused by one revenue event; negative for contraction and churn"
   type: ValueType
   extends: [ Decimal ]
-- concept: CustomerStatus
+- name: CustomerStatus
   type: ValueType
   extends: [ String ]
   requires: [ "CustomerStatus == 'trial' OR CustomerStatus == 'active' OR CustomerStatus == 'churned' OR CustomerStatus == 'dormant'" ]
-- concept: SubscriptionStatus
+- name: SubscriptionStatus
   type: ValueType
   extends: [ String ]
   requires: [ "SubscriptionStatus == 'active' OR SubscriptionStatus == 'cancelled' OR SubscriptionStatus == 'expired' OR SubscriptionStatus == 'paused'" ]
-- concept: RevenueEventType
+- name: RevenueEventType
   description: "CEL Revenue_Event event_type"
   type: ValueType
   extends: [ String ]
   requires: [ "RevenueEventType == 'new' OR RevenueEventType == 'expansion' OR RevenueEventType == 'contraction' OR RevenueEventType == 'churn' OR RevenueEventType == 'reactivation' OR RevenueEventType == 'renewal'" ]
-- concept: ExpansionClassification
+- name: ExpansionClassification
   description: "ATL expansion classification"
   type: ValueType
   extends: [ String ]
   requires: [ "ExpansionClassification == 'same_product' OR ExpansionClassification == 'new_module' OR ExpansionClassification == 'new_buying_centre' OR ExpansionClassification == 'pricing_adjustment' OR ExpansionClassification == 'recontracting' OR ExpansionClassification == 'usage_realisation'" ]
 # ── entity types ─────────────────────────────────────────────────────────────
-- concept: Customer
+- name: Customer
   description: "A distinct billing entity with one or more subscriptions"
   type: EntityType
   identify_by: [ id ]
@@ -60,7 +60,7 @@ ontology:
     verbalizes: [ '{Customer} on {Date} has {Mrr}' ]
     multiplicity: ManyToOne
     derived_by: [ 'Mrr == SUM[Subscription.mrr_on(Date, Mrr) WHERE Subscription.customer(Customer) GROUP BY Customer, Date]' ]
-- concept: Subscription
+- name: Subscription
   description: "A contract for recurring revenue between a customer and the company"
   type: EntityType
   identify_by: [ id ]
@@ -81,7 +81,7 @@ ontology:
     roles: [ { concept: Date }, { concept: SubscriptionStatus } ]
     verbalizes: [ '{Subscription} on {Date} has {SubscriptionStatus}' ]
     multiplicity: ManyToOne
-- concept: RevenueEvent
+- name: RevenueEvent
   description: "CEL Revenue_Event: one change to a customer's recurring revenue"
   type: EntityType
   identify_by: [ id ]

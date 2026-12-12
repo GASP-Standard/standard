@@ -226,7 +226,7 @@ describe("Ossie conformance set", async () => {
         expect(lines[0], x.file).toBe("accept");
         expect(lines.slice(1).every((l) => l.startsWith("warn stage 2 ") && l.includes(" by name")), x.file).toBe(true);
         expect(lines.length - 1, x.file).toBe(x.warnings);
-        expect(x.warnings, x.file).toBeGreaterThanOrEqual(2);
+        expect(x.warnings, x.file).toBeGreaterThanOrEqual(1);
       }
     });
 

@@ -8,8 +8,8 @@ prefixes:
   dataset: https://gaspwiki.com/v1/datasets#
 annotations:
   gasp_ontology_version: "1.0"
-ontology:
-  - concept: RevenueEvent
+concepts:
+  - name: RevenueEvent
     type: EntityType
     description: "Revenue event (event dataset `revenue_event`). CEL class: Revenue_Event."
     iri: cel:revenue_event
@@ -107,7 +107,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{RevenueEvent} belongs to {Subscription}"
-  - concept: CostEvent
+  - name: CostEvent
     type: EntityType
     description: "Cost event (event dataset `cost_event`). CEL class: Cost_Event."
     iri: cel:cost_event
@@ -191,7 +191,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{CostEvent} belongs to {Project}"
-  - concept: ContractEvent
+  - name: ContractEvent
     type: EntityType
     description: "Contract event (event dataset `contract_event`). CEL class: Contract_Event."
     iri: cel:contract_event
@@ -282,7 +282,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{ContractEvent} has {TcvValue}"
-  - concept: AmendmentEvent
+  - name: AmendmentEvent
     type: EntityType
     description: "Amendment event (event dataset `amendment_event`). CEL class: Amendment_Event."
     iri: cel:amendment_event
@@ -359,7 +359,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{AmendmentEvent} belongs to {Subscription}"
-  - concept: LifecycleEvent
+  - name: LifecycleEvent
     type: EntityType
     description: "Lifecycle state change (event dataset `lifecycle_event`). CEL class: Lifecycle_State_Change."
     iri: cel:lifecycle_state_change
@@ -408,7 +408,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{LifecycleEvent} has {StateCategory}"
-  - concept: Trial
+  - name: Trial
     type: EntityType
     description: Trial (fact dataset `trial`).
     iri: dataset:trial
@@ -446,7 +446,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Trial} on {Date} has {TrialStatus}"
-  - concept: Customer
+  - name: Customer
     type: EntityType
     description: 'Customer (snapshot dataset `customer`). A distinct billing entity with one or more subscriptions. The "who" of your business relationship. Also known as: Account, Organization.'
     iri: gasp:customer-account-organization
@@ -619,7 +619,7 @@ ontology:
           - "{Customer} belongs to {Segment}"
         annotations:
           gasp_edge_class: generative
-  - concept: Contact
+  - name: Contact
     type: EntityType
     description: "Contact (snapshot dataset `contact`). A named individual at a customer account involved in the buying or expansion process. Distinct from User (product user) and Lead (pre-qualification). Also known as: Stakeholder, Decision Maker, Champion."
     iri: gasp:contact
@@ -658,7 +658,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Contact} on {Date} has {ContactEngaged}"
-  - concept: Plan
+  - name: Plan
     type: EntityType
     description: "Plan (snapshot dataset `plan`). A pricing tier offered to customers (e.g. Starter, Pro, Enterprise). Each plan defines a price point and a set of included products and quotas. Also known as: Tier, Pricing Plan, Package."
     iri: gasp:plan
@@ -690,7 +690,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Plan} on {Date} has {BillingPeriod}"
-  - concept: Product
+  - name: Product
     type: EntityType
     description: "Product (snapshot dataset `product`). A distinct purchasable unit within the company's offering (e.g. Analytics Module, Automation Module). A subscription may include multiple products. Also known as: Module, SKU, Feature Bundle."
     iri: gasp:product
@@ -722,7 +722,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Product} on {Date} has {ProductLine}"
-  - concept: License
+  - name: License
     type: EntityType
     description: 'License (snapshot dataset `license`). A specific capability, quantity, or configuration granted by a subscription. The "how much" of the relationship. Also known as: Entitlement, Access, Quota.'
     iri: gasp:license-entitlement-access-quota
@@ -784,7 +784,7 @@ ontology:
           - "{License} grants {Product}"
         annotations:
           gasp_edge_class: structural
-  - concept: Subscription
+  - name: Subscription
     type: EntityType
     description: 'Subscription (snapshot dataset `subscription`). A billable agreement between a customer and your product, with defined terms, pricing, and status. The "what and when" of the relationship. Also known as: Contract, Agreement.'
     iri: gasp:subscription-contract-agreement
@@ -978,7 +978,7 @@ ontology:
           - "{Subscription} is priced by {Plan}"
         annotations:
           gasp_edge_class: structural
-  - concept: Opportunity
+  - name: Opportunity
     type: EntityType
     description: "Opportunity (snapshot dataset `opportunity`). A qualified sales prospect with an estimated value, stage, and expected close date. Also known as: Deal, Pipeline Item."
     iri: gasp:opportunity
@@ -1200,7 +1200,7 @@ ontology:
           - "{Opportunity} produces {Tcv}"
         annotations:
           gasp_edge_class: generative
-  - concept: Lead
+  - name: Lead
     type: EntityType
     description: "Lead (snapshot dataset `lead`). A person or company that has shown interest but has not been qualified as a sales opportunity. Also known as: Prospect."
     iri: gasp:lead
@@ -1267,7 +1267,7 @@ ontology:
           - "{Lead} converts to {Opportunity}"
         annotations:
           gasp_edge_class: lifecycle
-  - concept: User
+  - name: User
     type: EntityType
     description: "User (snapshot dataset `user`). An individual who uses the product. In B2B, one Customer may have many Users. Usage metrics are measured at this level. Also known as: Product User, End User."
     iri: gasp:user
@@ -1342,7 +1342,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{User} on {Date} has {UserStatus}"
-  - concept: Employee
+  - name: Employee
     type: EntityType
     description: "Employee (snapshot dataset `employee`). An internal team member. People metrics and efficiency ratios (revenue per employee) are measured at this level. Also known as: Team Member, Headcount."
     iri: gasp:employee
@@ -1473,7 +1473,7 @@ ontology:
           - "{Employee} manages {Customer}"
         annotations:
           gasp_edge_class: assignment
-  - concept: Partner
+  - name: Partner
     type: EntityType
     description: "Partner (snapshot dataset `partner`). An external organization that sources, influences, or resells deals. Partner metrics are measured at this level. Also known as: Channel Partner, Reseller."
     iri: gasp:partner
@@ -1563,7 +1563,7 @@ ontology:
           - "{Partner} submits {DealRegistration}"
         annotations:
           gasp_edge_class: behavioral
-  - concept: Project
+  - name: Project
     type: EntityType
     description: "Project (snapshot dataset `project`). A professional services engagement with defined scope, timeline, and deliverables. Also known as: Engagement, SOW."
     iri: gasp:project
@@ -1709,7 +1709,7 @@ ontology:
           - "{Project} produces {Deliverable}"
         annotations:
           gasp_edge_class: generative
-  - concept: Invoice
+  - name: Invoice
     type: EntityType
     description: "Invoice (snapshot dataset `invoice`). A billing document representing money owed or collected. Cash flow and collections metrics are measured at this level. Also known as: Transaction, Billing Document."
     iri: gasp:invoice
@@ -1856,7 +1856,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Invoice} belongs to {Subscription}"
-  - concept: Campaign
+  - name: Campaign
     type: EntityType
     description: "Campaign spend (fact dataset `campaign`). A marketing initiative with defined objectives, channels, budget and dates. Campaigns source leads and influence opportunities. Also known as: Marketing Campaign, Initiative."
     iri: gasp:campaign
@@ -1896,7 +1896,7 @@ ontology:
           - "{Campaign} sources {Lead}"
         annotations:
           gasp_edge_class: assignment
-  - concept: SalesRep
+  - name: SalesRep
     type: EntityType
     description: Sales rep period (fact dataset `sales_rep`).
     iri: dataset:sales_rep
@@ -1944,7 +1944,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{SalesRep} is identified by {RepId}"
-  - concept: Consultant
+  - name: Consultant
     type: EntityType
     description: Consultant capacity (fact dataset `consultant`).
     iri: dataset:consultant
@@ -1966,7 +1966,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{Consultant} is identified by {ConsultantId}"
-  - concept: Ticket
+  - name: Ticket
     type: EntityType
     description: "Support ticket (event dataset `ticket`). A discrete support interaction initiated by a customer or user, tracked to resolution. Also known as: Support Case."
     iri: gasp:ticket
@@ -2066,7 +2066,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Ticket} has {TicketType}"
-  - concept: ProductEvent
+  - name: ProductEvent
     type: EntityType
     description: Product usage event (event dataset `product_event`).
     iri: dataset:product_event
@@ -2143,7 +2143,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{ProductEvent} belongs to {User}"
-  - concept: SurveyResponse
+  - name: SurveyResponse
     type: EntityType
     description: Survey response (event dataset `survey_response`).
     iri: dataset:survey_response
@@ -2248,7 +2248,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{SurveyResponse} has {BrandAwareness}"
-  - concept: KbArticle
+  - name: KbArticle
     type: EntityType
     description: "Knowledge base article (fact dataset `kb_article`). A self-service help article. Ticket deflection and self-service rates are measured at this level. Also known as: Help Article, KB Article."
     iri: gasp:knowledge-article
@@ -2272,7 +2272,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{KbArticle} on {Date} has {Deflections}"
-  - concept: Requisition
+  - name: Requisition
     type: EntityType
     description: "Job requisition (snapshot dataset `requisition`). An approved request to hire for a role, open until filled or closed. Recruiting metrics (time to fill, offer acceptance rate) are measured at this level. Also known as: Job Opening, Req."
     iri: gasp:requisition
@@ -2339,7 +2339,7 @@ ontology:
           - "{Requisition} converts to {Employee}"
         annotations:
           gasp_edge_class: lifecycle
-  - concept: Incident
+  - name: Incident
     type: EntityType
     description: "Incident (event dataset `incident`). An unplanned interruption or degradation of service, tracked from start to resolution. Reliability metrics (MTTR, incident rate) are measured at this level. Also known as: Outage, SEV."
     iri: gasp:incident
@@ -2404,7 +2404,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Incident} has started at {DateTime}"
-  - concept: Deployment
+  - name: Deployment
     type: EntityType
     description: "Deployment (event dataset `deployment`). A release of code to production. DORA delivery metrics (deployment frequency, lead time for changes, change failure rate) are measured at this level. Also known as: Deploy, Production Change."
     iri: gasp:deployment
@@ -2449,7 +2449,7 @@ ontology:
           - "{Deployment} generates {Incident}"
         annotations:
           gasp_edge_class: generative
-  - concept: Vulnerability
+  - name: Vulnerability
     type: EntityType
     description: "Vulnerability (snapshot dataset `vulnerability`). A security weakness found in the product or its infrastructure, tracked from discovery to patch. Security remediation metrics are measured at this level. Also known as: CVE, Security Finding."
     iri: gasp:vulnerability
@@ -2489,7 +2489,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Vulnerability} on {Date} has {VulnerabilityStatus}"
-  - concept: ServiceMetrics
+  - name: ServiceMetrics
     type: EntityType
     description: Service reliability (fact dataset `service_metrics`).
     iri: dataset:service_metrics
@@ -2551,7 +2551,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{ServiceMetrics} on {Date} has {Utilization}"
-  - concept: Issue
+  - name: Issue
     type: EntityType
     description: "Issue (bug or request) (event dataset `issue`). A tracked defect or request in the engineering backlog, with its source and the environment it was found in. Quality metrics (escaped defects, bug rate) are measured at this level. Also known as: Bug, Defect, Feature Request."
     iri: gasp:issue
@@ -2595,7 +2595,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Issue} has {IssueType}"
-  - concept: Feature
+  - name: Feature
     type: EntityType
     description: "Feature (snapshot dataset `feature`). A unit of product functionality with planned and actual ship dates and a first use by customers. Adoption and roadmap delivery metrics are measured at this level. Also known as: Capability."
     iri: gasp:feature
@@ -2671,7 +2671,7 @@ ontology:
           - "{Feature} belongs to {Release}"
         annotations:
           gasp_edge_class: generative
-  - concept: Release
+  - name: Release
     type: EntityType
     description: "Release (event dataset `release`). A versioned bundle of features shipped to customers. Delivery predictability metrics are measured at this level. Also known as: Version."
     iri: gasp:release
@@ -2694,7 +2694,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{Release} is identified by {ReleaseId}"
-  - concept: RoadmapItem
+  - name: RoadmapItem
     type: EntityType
     description: Roadmap item (snapshot dataset `roadmap_item`).
     iri: dataset:roadmap_item
@@ -2716,7 +2716,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{RoadmapItem} is identified by {RoadmapItemId}"
-  - concept: ProjectMilestone
+  - name: ProjectMilestone
     type: EntityType
     description: "Project milestone (snapshot dataset `project_milestone`). A dated checkpoint inside a professional services project, with a planned and an actual date. Delivery predictability is measured at this level. Also known as: Milestone."
     iri: gasp:project-milestone
@@ -2757,7 +2757,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{ProjectMilestone} is identified by {ProjectMilestoneId}"
-  - concept: TimeEntry
+  - name: TimeEntry
     type: EntityType
     description: Time entry (event dataset `time_entry`).
     iri: dataset:time_entry
@@ -2834,7 +2834,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{TimeEntry} has {WrittenOffHours}"
-  - concept: Deliverable
+  - name: Deliverable
     type: EntityType
     description: "Deliverable (snapshot dataset `deliverable`). An artefact a professional services project hands to the customer, which the customer accepts or sends back for rework. Delivery quality is measured at this level. Also known as: Work Product."
     iri: gasp:deliverable
@@ -2865,7 +2865,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Deliverable} on {Date} has {Reworked}"
-  - concept: Onboarding
+  - name: Onboarding
     type: EntityType
     description: Onboarding engagement (snapshot dataset `onboarding`).
     iri: dataset:onboarding
@@ -2970,7 +2970,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Onboarding} on {Date} has {ImplementationQualityScore}"
-  - concept: OnboardingMilestone
+  - name: OnboardingMilestone
     type: EntityType
     description: Onboarding milestone (event dataset `onboarding_milestone`).
     iri: dataset:onboarding_milestone
@@ -3012,7 +3012,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{OnboardingMilestone} has {OnboardingMilestoneValue}"
-  - concept: OnboardingSession
+  - name: OnboardingSession
     type: EntityType
     description: Onboarding session (event dataset `onboarding_session`).
     iri: dataset:onboarding_session
@@ -3040,7 +3040,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{OnboardingSession} has onboarding session date {Date}"
-  - concept: Quote
+  - name: Quote
     type: EntityType
     description: "Quote (snapshot dataset `quote`). A priced offer sent to a prospect or customer before an order. Quote turnaround and discounting are measured at this level. Also known as: Proposal, Pricing Quote."
     iri: gasp:quote
@@ -3104,7 +3104,7 @@ ontology:
           - "{Quote} converts to {Order}"
         annotations:
           gasp_edge_class: lifecycle
-  - concept: Order
+  - name: Order
     type: EntityType
     description: "Order (snapshot dataset `order`). An accepted quote in fulfilment, from receipt to completion. Order accuracy and fulfilment time are measured at this level. Also known as: Sales Order."
     iri: gasp:order
@@ -3151,7 +3151,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Order} belongs to {Quote}"
-  - concept: RevenueSchedule
+  - name: RevenueSchedule
     type: EntityType
     description: Revenue schedule (fact dataset `revenue_schedule`).
     iri: dataset:revenue_schedule
@@ -3196,7 +3196,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{RevenueSchedule} is identified by {SubscriptionId}"
-  - concept: UsageRecord
+  - name: UsageRecord
     type: EntityType
     description: Usage record (fact dataset `usage_record`).
     iri: dataset:usage_record
@@ -3250,7 +3250,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{UsageRecord} is identified by {SubscriptionId}"
-  - concept: Financials
+  - name: Financials
     type: EntityType
     description: Income statement and cash flow (fact dataset `financials`).
     iri: dataset:financials
@@ -3313,7 +3313,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{Financials} has {RevenueType}"
-  - concept: BalanceSheet
+  - name: BalanceSheet
     type: EntityType
     description: Balance sheet (snapshot dataset `balance_sheet`).
     iri: dataset:balance_sheet
@@ -3341,7 +3341,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{BalanceSheet} is identified by {Date}"
-  - concept: WebTraffic
+  - name: WebTraffic
     type: EntityType
     description: Web traffic (fact dataset `web_traffic`).
     iri: dataset:web_traffic
@@ -3363,7 +3363,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{WebTraffic} on {Date} has {UniqueVisitors}"
-  - concept: BrandMention
+  - name: BrandMention
     type: EntityType
     description: Brand mentions (fact dataset `brand_mention`).
     iri: dataset:brand_mention
@@ -3393,7 +3393,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{BrandMention} is identified by {MentionSource}"
-  - concept: CrmRecord
+  - name: CrmRecord
     type: EntityType
     description: CRM record quality (snapshot dataset `crm_record`).
     iri: dataset:crm_record
@@ -3431,7 +3431,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{CrmRecord} on {Date} has {SyncStatus}"
-  - concept: PartnerActivity
+  - name: PartnerActivity
     type: EntityType
     description: Partner activity (event dataset `partner_activity`).
     iri: dataset:partner_activity
@@ -3466,7 +3466,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{PartnerActivity} belongs to {Partner}"
-  - concept: DealRegistration
+  - name: DealRegistration
     type: EntityType
     description: "Partner deal registration (snapshot dataset `deal_registration`). A partner's claim on an opportunity it sourced, moving from qualification to close. Partner pipeline and conflict metrics are measured at this level. Also known as: Partner Registration."
     iri: gasp:deal-registration
@@ -3530,7 +3530,7 @@ ontology:
           - "{DealRegistration} converts to {Opportunity}"
         annotations:
           gasp_edge_class: lifecycle
-  - concept: Forecast
+  - name: Forecast
     type: EntityType
     description: Revenue forecast (fact dataset `forecast`).
     iri: dataset:forecast
@@ -3558,7 +3558,7 @@ ontology:
         multiplicity: OneToOne
         verbalizes:
           - "{Forecast} is identified by {Date}"
-  - concept: CreditEvent
+  - name: CreditEvent
     type: EntityType
     description: "Credit event (event dataset `credit_event`). CEL class: Credit_Event."
     iri: cel:credit_event
@@ -3649,7 +3649,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{CreditEvent} has expires on {Date}"
-  - concept: EmailCampaign
+  - name: EmailCampaign
     type: EntityType
     description: Email campaign results (fact dataset `email_campaign`).
     iri: dataset:email_campaign
@@ -3719,7 +3719,7 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{EmailCampaign} on {Date} has {EmailSpamComplaints}"
-  - concept: SalesActivity
+  - name: SalesActivity
     type: EntityType
     description: Sales activity (event dataset `sales_activity`).
     iri: dataset:sales_activity
@@ -3754,1276 +3754,1276 @@ ontology:
         multiplicity: ManyToOne
         verbalizes:
           - "{SalesActivity} has {SalesActivityType}"
-  - concept: Revenue
+  - name: Revenue
     type: EntityType
     description: Revenue (GAAP). Recognized revenue under accrual accounting. The financial outcome of delivering on subscription obligations.
     iri: gasp:revenue-gaap
-  - concept: Bookings
+  - name: Bookings
     type: EntityType
     description: Bookings. The total value of new contracts signed in a period. A forward-looking commitment that converts to revenue over the contract term.
     iri: gasp:bookings
-  - concept: Cogs
+  - name: Cogs
     type: EntityType
     description: "COGS. Cost of Goods Sold: the direct cost of delivering the product, infrastructure only (hosting, compute, payment processing, delivery software). Support, success engineering, implementation and onboarding are subtracted in Gross Margin's Operating form, not in COGS. Subtracted from revenue in Gross Margin."
     iri: gasp:cogs-cost-of-goods-sold
-  - concept: Cohort
+  - name: Cohort
     type: EntityType
     description: Cohort. A time-bound grouping of customers by acquisition period. Used for retention and expansion analysis to isolate vintage effects.
     iri: gasp:cohort
-  - concept: Pipeline
+  - name: Pipeline
     type: EntityType
     description: Pipeline. The aggregate weighted value of active opportunities. Represents potential future bookings at various probability stages.
     iri: gasp:pipeline
-  - concept: Segment
+  - name: Segment
     type: EntityType
     description: Segment. A classification of customers by size, vertical or fit (e.g. SMB, Mid-Market, Enterprise). Used for cohort analysis and benchmark comparison. Recorded in the segment field, which revenue, contract and amendment events carry as of the event and the customer and subscription snapshots carry as of the snapshot.
     iri: gasp:segment
-  - concept: Tcv
+  - name: Tcv
     type: EntityType
     description: TCV (Total Contract Value). The total value of a contract over its full term, including one-time fees and multi-year commitments. Distinct from Bookings (period-attributable) and ACV (annualised).
     iri: gasp:tcv-total-contract-value
-  - concept: AccountsReceivable
+  - name: AccountsReceivable
     type: ValueType
     description: Accounts receivable balance at period end
     extends:
       - Decimal
-  - concept: ActivityId
+  - name: ActivityId
     type: ValueType
     description: Partner activity identifier
     extends:
       - String
-  - concept: ActualRevenue
+  - name: ActualRevenue
     type: ValueType
     description: Revenue actually closed in the period
     extends:
       - Decimal
-  - concept: Acv
+  - name: Acv
     type: ValueType
     description: "Annual contract value, recurring only: empty on a fixed-term contract (under 12 months with no renewal), whose value is in tcv alone. On a cancellation, the annual recurring value that ends"
     extends:
       - Decimal
-  - concept: AdSpend
+  - name: AdSpend
     type: ValueType
     description: Media spend in the period
     extends:
       - Decimal
-  - concept: AdvancedToNextStage
+  - name: AdvancedToNextStage
     type: ValueType
     description: Advanced one stage in the period
     extends:
       - Boolean
-  - concept: AgentId
+  - name: AgentId
     type: ValueType
     description: Handling agent
     extends:
       - String
-  - concept: AmendmentType
+  - name: AmendmentType
     type: ValueType
     description: Mid-term change kind (CEL, extended with cross_sell)
     extends:
       - String
     requires:
       - AmendmentType == 'upgrade' OR AmendmentType == 'downgrade' OR AmendmentType == 'add_on' OR AmendmentType == 'cross_sell' OR AmendmentType == 'seat_change' OR AmendmentType == 'pricing_change'
-  - concept: ArticleId
+  - name: ArticleId
     type: ValueType
     description: Knowledge base article identifier
     extends:
       - String
-  - concept: Attendees
+  - name: Attendees
     type: ValueType
     description: Customer attendees at the session
     extends:
       - Integer
-  - concept: AutoRenewed
+  - name: AutoRenewed
     type: ValueType
     description: Renewal happened without manual intervention
     extends:
       - Boolean
-  - concept: AvailableHours
+  - name: AvailableHours
     type: ValueType
     description: Capacity hours in the period
     extends:
       - Decimal
-  - concept: BadDebtExpense
+  - name: BadDebtExpense
     type: ValueType
     description: Bad debt written off in the period
     extends:
       - Decimal
-  - concept: BilledAmount
+  - name: BilledAmount
     type: ValueType
     description: Amount billed for the subscription in the period
     extends:
       - Decimal
-  - concept: BilledHours
+  - name: BilledHours
     type: ValueType
     description: Hours billed to the customer
     extends:
       - Decimal
-  - concept: BilledRevenue
+  - name: BilledRevenue
     type: ValueType
     description: Revenue billed for the entry
     extends:
       - Decimal
-  - concept: CampaignId
+  - name: CampaignId
     type: ValueType
     description: Campaign identifier
     extends:
       - String
-  - concept: CapitalExpenditures
+  - name: CapitalExpenditures
     type: ValueType
     description: Capital expenditure for the period
     extends:
       - Decimal
-  - concept: CashBalance
+  - name: CashBalance
     type: ValueType
     description: Cash and equivalents at period end
     extends:
       - Decimal
-  - concept: CertificationStatus
+  - name: CertificationStatus
     type: ValueType
     description: Certification state
     extends:
       - String
     requires:
       - CertificationStatus == 'none' OR CertificationStatus == 'in_progress' OR CertificationStatus == 'certified' OR CertificationStatus == 'expired'
-  - concept: CesScore
+  - name: CesScore
     type: ValueType
     description: 1 to 7 effort score
     extends:
       - Integer
-  - concept: ChangeNature
+  - name: ChangeNature
     type: ValueType
     description: "permanent, temporary or scheduled_reversal. temporary marks revenue with an end date the contract states and no renewal: a contract or add-on of 12 months or more with no renewal, a discount with an end date. scheduled_reversal marks its end (Adjusted NRR/GRR, CARR net of known churn)"
     extends:
       - String
     requires:
       - ChangeNature == 'permanent' OR ChangeNature == 'temporary' OR ChangeNature == 'scheduled_reversal'
-  - concept: Channel
+  - name: Channel
     type: ValueType
     description: "Marketing channel: the channel a campaign runs in, and the first-touch channel of an opportunity"
     extends:
       - String
     requires:
       - Channel == 'paid_ads' OR Channel == 'organic_search' OR Channel == 'email' OR Channel == 'events' OR Channel == 'content' OR Channel == 'referral' OR Channel == 'marketplace' OR Channel == 'direct' OR Channel == 'other'
-  - concept: CloseDateValid
+  - name: CloseDateValid
     type: ValueType
     description: Close date is in the future or matches the actual close
     extends:
       - Boolean
-  - concept: ClosedRevenue
+  - name: ClosedRevenue
     type: ValueType
     description: Closed-won value credited to the rep in the period
     extends:
       - Decimal
-  - concept: CompositeScore
+  - name: CompositeScore
     type: ValueType
     description: Health score on a 0 to 100 scale
     extends:
       - Decimal
-  - concept: ConsultantId
+  - name: ConsultantId
     type: ValueType
     description: Consultant identifier
     extends:
       - String
-  - concept: ContractEventType
+  - name: ContractEventType
     type: ValueType
     description: Contract milestone (CEL Contract_Event.event_type)
     extends:
       - String
     requires:
       - ContractEventType == 'new_contract' OR ContractEventType == 'renewal' OR ContractEventType == 'amendment' OR ContractEventType == 'cancellation'
-  - concept: CoreFeaturesAdopted
+  - name: CoreFeaturesAdopted
     type: ValueType
     description: User has adopted the defined core feature set
     extends:
       - Boolean
-  - concept: Cost
+  - name: Cost
     type: ValueType
     description: Cost amount (CEL Cost_Event.amount)
     extends:
       - Decimal
-  - concept: CostCentre
+  - name: CostCentre
     type: ValueType
     description: Department or team that incurred the cost
     extends:
       - String
     requires:
       - CostCentre == 'marketing' OR CostCentre == 'sales' OR CostCentre == 'customer_success' OR CostCentre == 'support' OR CostCentre == 'engineering' OR CostCentre == 'product' OR CostCentre == 'finance' OR CostCentre == 'people' OR CostCentre == 'services' OR CostCentre == 'partnerships' OR CostCentre == 'general'
-  - concept: CostFunction
+  - name: CostFunction
     type: ValueType
     description: Purpose of cost (ATL cost function, extended to all cost events)
     extends:
       - String
     requires:
       - CostFunction == 'gtm' OR CostFunction == 'implementation' OR CostFunction == 'onboarding' OR CostFunction == 'infrastructure' OR CostFunction == 'support' OR CostFunction == 'success_engineering' OR CostFunction == 'account_management' OR CostFunction == 'research_development' OR CostFunction == 'general_administrative' OR CostFunction == 'services_delivery' OR CostFunction == 'recruiting' OR CostFunction == 'partner_program' OR CostFunction == 'partner_commission'
-  - concept: CostType
+  - name: CostType
     type: ValueType
     description: Nature of cost (CEL)
     extends:
       - String
     requires:
       - CostType == 'personnel' OR CostType == 'software' OR CostType == 'services' OR CostType == 'infrastructure' OR CostType == 'other'
-  - concept: CreditMemoCount
+  - name: CreditMemoCount
     type: ValueType
     description: Credit memos issued against the invoice
     extends:
       - Integer
-  - concept: CriteriaMet
+  - name: CriteriaMet
     type: ValueType
     description: Product-qualified criteria met
     extends:
       - Boolean
-  - concept: CsmId
+  - name: CsmId
     type: ValueType
     description: Assigned customer success manager
     extends:
       - String
-  - concept: Currency
+  - name: Currency
     type: ValueType
     description: ISO 4217 currency code
     extends:
       - String
-  - concept: CustomerId
+  - name: CustomerId
     type: ValueType
     description: Customer (account) identifier. Primary business noun; CEL name
     extends:
       - String
-  - concept: CustomerStatus
+  - name: CustomerStatus
     type: ValueType
     description: Customer lifecycle status; active means at least one active paid subscription (an account that moves from every paid plan to a free plan is churned), pay_as_you_go an open account with no active subscription that buys usage, on demand or as credits bought once, and fixed_term an account whose only paid contracts are fixed-term revenue (under 12 months with no renewal) and which buys no usage
     extends:
       - String
     requires:
       - CustomerStatus == 'trial' OR CustomerStatus == 'active' OR CustomerStatus == 'pay_as_you_go' OR CustomerStatus == 'fixed_term' OR CustomerStatus == 'churned' OR CustomerStatus == 'dormant'
-  - concept: Deflections
+  - name: Deflections
     type: ValueType
     description: Sessions resolved without a ticket
     extends:
       - Integer
-  - concept: DeliverableId
+  - name: DeliverableId
     type: ValueType
     description: Deliverable identifier
     extends:
       - String
-  - concept: Department
+  - name: Department
     type: ValueType
     description: Department
     extends:
       - String
-  - concept: DeploymentId
+  - name: DeploymentId
     type: ValueType
     description: Deployment identifier
     extends:
       - String
-  - concept: DowntimeMinutes
+  - name: DowntimeMinutes
     type: ValueType
     description: Minutes unavailable in the period
     extends:
       - Integer
-  - concept: Ebitda
+  - name: Ebitda
     type: ValueType
     description: EBITDA for the period
     extends:
       - Decimal
-  - concept: EmployeeId
+  - name: EmployeeId
     type: ValueType
     description: Employee identifier
     extends:
       - String
-  - concept: EmployeeStatus
+  - name: EmployeeStatus
     type: ValueType
     description: Employment status
     extends:
       - String
     requires:
       - EmployeeStatus == 'active' OR EmployeeStatus == 'on_leave' OR EmployeeStatus == 'terminated'
-  - concept: EngagementScore
+  - name: EngagementScore
     type: ValueType
     description: Engagement survey score
     extends:
       - Decimal
-  - concept: EntryId
+  - name: EntryId
     type: ValueType
     description: Time entry identifier
     extends:
       - String
-  - concept: ErrorCount
+  - name: ErrorCount
     type: ValueType
     description: Failed requests
     extends:
       - Integer
-  - concept: Escalated
+  - name: Escalated
     type: ValueType
     description: Escalated beyond first line
     extends:
       - Boolean
-  - concept: EventId
+  - name: EventId
     type: ValueType
     description: Unique, immutable event identifier
     extends:
       - String
-  - concept: EventType
+  - name: EventType
     type: ValueType
     description: Revenue movement classifier (CEL Revenue_Event.event_type)
     extends:
       - String
     requires:
       - EventType == 'new' OR EventType == 'expansion' OR EventType == 'contraction' OR EventType == 'churn' OR EventType == 'reactivation' OR EventType == 'renewal'
-  - concept: ExpansionClassification
+  - name: ExpansionClassification
     type: ValueType
     description: ATL expansion tag; read by ARR-O and NRR-O
     extends:
       - String
     requires:
       - ExpansionClassification == 'same_product' OR ExpansionClassification == 'new_module' OR ExpansionClassification == 'new_buying_centre' OR ExpansionClassification == 'pricing_adjustment' OR ExpansionClassification == 'recontracting'
-  - concept: FeatureId
+  - name: FeatureId
     type: ValueType
     description: Feature identifier
     extends:
       - String
-  - concept: ForecastCategory
+  - name: ForecastCategory
     type: ValueType
     description: Forecast category
     extends:
       - String
     requires:
       - ForecastCategory == 'pipeline' OR ForecastCategory == 'best_case' OR ForecastCategory == 'commit' OR ForecastCategory == 'closed'
-  - concept: ForecastRenewalAmount
+  - name: ForecastRenewalAmount
     type: ValueType
     description: Forecast annual recurring value of the subscription after its current term, zero when it is expected to end
     extends:
       - Decimal
-  - concept: ForecastedRevenue
+  - name: ForecastedRevenue
     type: ValueType
     description: Revenue forecast made before the period
     extends:
       - Decimal
-  - concept: HasError
+  - name: HasError
     type: ValueType
     description: Order needed correction
     extends:
       - Boolean
-  - concept: ContactId
+  - name: ContactId
     type: ValueType
     description: "Contact identifier: a named person at a customer account"
     extends:
       - String
-  - concept: ContactRole
+  - name: ContactRole
     type: ValueType
     description: The contact's role in the account relationship
     extends:
       - String
     requires:
       - ContactRole == 'executive_sponsor' OR ContactRole == 'decision_maker' OR ContactRole == 'champion' OR ContactRole == 'day_to_day' OR ContactRole == 'procurement' OR ContactRole == 'other'
-  - concept: ContactEngaged
+  - name: ContactEngaged
     type: ValueType
     description: The contact had recorded activity (meeting, email, call, QBR) in the trailing 90 days
     extends:
       - Boolean
-  - concept: PlanId
+  - name: PlanId
     type: ValueType
     description: Pricing plan identifier; the plan a subscription is priced by
     extends:
       - String
-  - concept: PlanName
+  - name: PlanName
     type: ValueType
     description: Plan display name (Starter, Pro, Enterprise)
     extends:
       - String
-  - concept: BillingPeriod
+  - name: BillingPeriod
     type: ValueType
     description: How often the plan bills
     extends:
       - String
     requires:
       - BillingPeriod == 'monthly' OR BillingPeriod == 'annual' OR BillingPeriod == 'multi_year'
-  - concept: ProductId
+  - name: ProductId
     type: ValueType
     description: Product identifier; the purchasable unit a license grants access to
     extends:
       - String
-  - concept: ProductName
+  - name: ProductName
     type: ValueType
     description: Product display name
     extends:
       - String
-  - concept: ProductLine
+  - name: ProductLine
     type: ValueType
     description: Product family the product belongs to
     extends:
       - String
-  - concept: LicenseId
+  - name: LicenseId
     type: ValueType
     description: "License identifier: one entitlement a subscription grants"
     extends:
       - String
-  - concept: LicenseStatus
+  - name: LicenseStatus
     type: ValueType
     description: Whether the license currently grants access
     extends:
       - String
     requires:
       - LicenseStatus == 'active' OR LicenseStatus == 'suspended' OR LicenseStatus == 'expired'
-  - concept: SeatsPurchased
+  - name: SeatsPurchased
     type: ValueType
     description: Seats the license entitles the customer to
     extends:
       - Integer
-  - concept: SeatsAssigned
+  - name: SeatsAssigned
     type: ValueType
     description: Seats assigned to a named user
     extends:
       - Integer
-  - concept: HireSource
+  - name: HireSource
     type: ValueType
     description: Recruiting channel the employee was hired through
     extends:
       - String
     requires:
       - HireSource == 'referral' OR HireSource == 'inbound' OR HireSource == 'sourced' OR HireSource == 'agency' OR HireSource == 'internal' OR HireSource == 'campus' OR HireSource == 'other'
-  - concept: Hours
+  - name: Hours
     type: ValueType
     description: Hours logged
     extends:
       - Decimal
-  - concept: HoursActual
+  - name: HoursActual
     type: ValueType
     description: Actual hours
     extends:
       - Decimal
-  - concept: HoursBudgeted
+  - name: HoursBudgeted
     type: ValueType
     description: Budgeted hours
     extends:
       - Decimal
-  - concept: IncidentId
+  - name: IncidentId
     type: ValueType
     description: Incident identifier
     extends:
       - String
-  - concept: IncidentType
+  - name: IncidentType
     type: ValueType
     description: Incident category
     extends:
       - String
     requires:
       - IncidentType == 'availability' OR IncidentType == 'performance' OR IncidentType == 'security' OR IncidentType == 'data'
-  - concept: IncludesServices
+  - name: IncludesServices
     type: ValueType
     description: Deal includes professional services
     extends:
       - Boolean
-  - concept: InvoiceAmount
+  - name: InvoiceAmount
     type: ValueType
     description: Invoiced amount
     extends:
       - Decimal
-  - concept: RecurringAmount
+  - name: RecurringAmount
     type: ValueType
     description: "The recurring part of invoice_amount, as billed for the service period: subscription charges only, with one-off charges, fixed-term revenue, usage billed beyond a commitment, credits and tax excluded. MRR is this over the months the service period covers"
     extends:
       - Decimal
-  - concept: InvoiceCorrected
+  - name: InvoiceCorrected
     type: ValueType
     description: Corrected after issue
     extends:
       - Boolean
-  - concept: InvoiceDisputed
+  - name: InvoiceDisputed
     type: ValueType
     description: Disputed by the customer
     extends:
       - Boolean
-  - concept: InvoiceId
+  - name: InvoiceId
     type: ValueType
     description: Invoice identifier
     extends:
       - String
-  - concept: IsCompetitor
+  - name: IsCompetitor
     type: ValueType
     description: Mention is of a competitor
     extends:
       - Boolean
-  - concept: IsHighPerformer
+  - name: IsHighPerformer
     type: ValueType
     description: Rated high performer
     extends:
       - Boolean
-  - concept: IssueEnvironment
+  - name: IssueEnvironment
     type: ValueType
     description: Where the issue was found
     extends:
       - String
     requires:
       - IssueEnvironment == 'production' OR IssueEnvironment == 'pre_production'
-  - concept: IssueId
+  - name: IssueId
     type: ValueType
     description: Issue identifier
     extends:
       - String
-  - concept: IssueSource
+  - name: IssueSource
     type: ValueType
     description: Who reported the issue
     extends:
       - String
     requires:
       - IssueSource == 'user_report' OR IssueSource == 'internal' OR IssueSource == 'monitoring'
-  - concept: IssueType
+  - name: IssueType
     type: ValueType
     description: Issue kind
     extends:
       - String
     requires:
       - IssueType == 'bug' OR IssueType == 'feature_request' OR IssueType == 'question' OR IssueType == 'incident'
-  - concept: JobLevel
+  - name: JobLevel
     type: ValueType
     description: Seniority level
     extends:
       - String
     requires:
       - JobLevel == 'individual_contributor' OR JobLevel == 'manager' OR JobLevel == 'director' OR JobLevel == 'vp' OR JobLevel == 'c_level'
-  - concept: LeadId
+  - name: LeadId
     type: ValueType
     description: Lead identifier
     extends:
       - String
-  - concept: LeadSource
+  - name: LeadSource
     type: ValueType
     description: Lead source
     extends:
       - String
-  - concept: LeadStage
+  - name: LeadStage
     type: ValueType
     description: Lead funnel stage
     extends:
       - String
     requires:
       - LeadStage == 'lead' OR LeadStage == 'mql' OR LeadStage == 'sql' OR LeadStage == 'opportunity' OR LeadStage == 'disqualified'
-  - concept: LifecycleAttribution
+  - name: LifecycleAttribution
     type: ValueType
     description: ATL lifecycle tag
     extends:
       - String
     requires:
       - LifecycleAttribution == 'acquisition' OR LifecycleAttribution == 'activation' OR LifecycleAttribution == 'retention' OR LifecycleAttribution == 'expansion' OR LifecycleAttribution == 'reactivation' OR LifecycleAttribution == 'servicing'
-  - concept: ListPrice
+  - name: ListPrice
     type: ValueType
     description: List price of the quote
     extends:
       - Decimal
-  - concept: MarketMidpoint
+  - name: MarketMidpoint
     type: ValueType
     description: Market midpoint for the role
     extends:
       - Decimal
-  - concept: MarketingInfluenced
+  - name: MarketingInfluenced
     type: ValueType
     description: A marketing touch exists on the opportunity
     extends:
       - Boolean
-  - concept: MarketingSource
+  - name: MarketingSource
     type: ValueType
     description: Team that sourced the opportunity
     extends:
       - String
     requires:
       - MarketingSource == 'marketing' OR MarketingSource == 'sales' OR MarketingSource == 'partner' OR MarketingSource == 'other'
-  - concept: MentionCount
+  - name: MentionCount
     type: ValueType
     description: Brand mentions in the period
     extends:
       - Integer
-  - concept: MentionSource
+  - name: MentionSource
     type: ValueType
     description: Mention source
     extends:
       - String
-  - concept: Mrr
+  - name: Mrr
     type: ValueType
     description: "Monthly recurring revenue of the subscription. The dataset holds the contracts that count in MRR: a term of 12 months or more, or a shorter one that renews. A contract under 12 months with no renewal is fixed-term revenue and has no row"
     extends:
       - Decimal
-  - concept: MrrChange
+  - name: MrrChange
     type: ValueType
     description: Change in MRR; negative for contraction and churn
     extends:
       - Decimal
-  - concept: MrrEnd
+  - name: MrrEnd
     type: ValueType
     description: MRR at period end (cohort form)
     extends:
       - Decimal
-  - concept: MrrStart
+  - name: MrrStart
     type: ValueType
     description: MRR at period start (cohort form)
     extends:
       - Decimal
-  - concept: NetIncome
+  - name: NetIncome
     type: ValueType
     description: Net income for the period
     extends:
       - Decimal
-  - concept: NewMrr
+  - name: NewMrr
     type: ValueType
     description: MRR after the event
     extends:
       - Decimal
-  - concept: NewState
+  - name: NewState
     type: ValueType
     description: New lifecycle state
     extends:
       - String
-  - concept: NpsScore
+  - name: NpsScore
     type: ValueType
     description: 0 to 10 recommend score
     extends:
       - Integer
-  - concept: OfferStatus
+  - name: OfferStatus
     type: ValueType
     description: Status of the latest offer
     extends:
       - String
     requires:
       - OfferStatus == 'extended' OR OfferStatus == 'accepted' OR OfferStatus == 'declined' OR OfferStatus == 'withdrawn'
-  - concept: OnboardingId
+  - name: OnboardingId
     type: ValueType
     description: Onboarding engagement identifier
     extends:
       - String
-  - concept: OnboardingMilestoneValue
+  - name: OnboardingMilestoneValue
     type: ValueType
     description: Milestone reached
     extends:
       - String
     requires:
       - OnboardingMilestoneValue == 'kickoff' OR OnboardingMilestoneValue == 'first_value' OR OnboardingMilestoneValue == 'go_live' OR OnboardingMilestoneValue == 'full_adoption'
-  - concept: OperatingCashFlow
+  - name: OperatingCashFlow
     type: ValueType
     description: Operating cash flow for the period
     extends:
       - Decimal
-  - concept: OpportunityAmount
+  - name: OpportunityAmount
     type: ValueType
     description: Opportunity value (recurring)
     extends:
       - Decimal
-  - concept: OpportunityId
+  - name: OpportunityId
     type: ValueType
     description: Opportunity (deal) identifier
     extends:
       - String
-  - concept: OpportunityStage
+  - name: OpportunityStage
     type: ValueType
     description: Sales stage of an opportunity, or of a partner's registered deal
     extends:
       - String
     requires:
       - OpportunityStage == 'qualification' OR OpportunityStage == 'discovery' OR OpportunityStage == 'proposal' OR OpportunityStage == 'negotiation' OR OpportunityStage == 'closed_won' OR OpportunityStage == 'closed_lost'
-  - concept: OrderId
+  - name: OrderId
     type: ValueType
     description: Order identifier
     extends:
       - String
-  - concept: OutstandingAmount
+  - name: OutstandingAmount
     type: ValueType
     description: Unpaid balance as of snapshot_date
     extends:
       - Decimal
-  - concept: PartnerActivityType
+  - name: PartnerActivityType
     type: ValueType
     description: Joint marketing activity kind
     extends:
       - String
     requires:
       - PartnerActivityType == 'webinar' OR PartnerActivityType == 'event' OR PartnerActivityType == 'content' OR PartnerActivityType == 'campaign'
-  - concept: PartnerId
+  - name: PartnerId
     type: ValueType
     description: Partner identifier
     extends:
       - String
-  - concept: PartnerSourced
+  - name: PartnerSourced
     type: ValueType
     description: Sourced by a partner
     extends:
       - Boolean
-  - concept: PartnerStatus
+  - name: PartnerStatus
     type: ValueType
     description: Partner lifecycle status
     extends:
       - String
     requires:
       - PartnerStatus == 'recruited' OR PartnerStatus == 'active' OR PartnerStatus == 'churned'
-  - concept: PartnerTier
+  - name: PartnerTier
     type: ValueType
     description: Partner programme tier
     extends:
       - String
     requires:
       - PartnerTier == 'registered' OR PartnerTier == 'silver' OR PartnerTier == 'gold' OR PartnerTier == 'platinum'
-  - concept: PaymentMethod
+  - name: PaymentMethod
     type: ValueType
     description: Payment method
     extends:
       - String
     requires:
       - PaymentMethod == 'credit_card' OR PaymentMethod == 'ach' OR PaymentMethod == 'wire' OR PaymentMethod == 'check' OR PaymentMethod == 'other'
-  - concept: PaymentStatus
+  - name: PaymentStatus
     type: ValueType
     description: Payment status
     extends:
       - String
     requires:
       - PaymentStatus == 'paid' OR PaymentStatus == 'unpaid' OR PaymentStatus == 'partial' OR PaymentStatus == 'written_off'
-  - concept: PerformanceRating
+  - name: PerformanceRating
     type: ValueType
     description: Most recent performance rating
     extends:
       - Decimal
-  - concept: CommittedAmount
+  - name: CommittedAmount
     type: ValueType
     description: The recurring charge the customer committed to for the period, at the price it is billed at. Already in the subscription's MRR
     extends:
       - Decimal
-  - concept: UsageAmount
+  - name: UsageAmount
     type: ValueType
     description: The charge for the usage recorded in the period at the contract's rates, before the commitment is applied. The part above committed_amount is billed as overage, which is Consumption Revenue on the basis overage and stays out of MRR
     extends:
       - Decimal
-  - concept: PopulatedFieldCount
+  - name: PopulatedFieldCount
     type: ValueType
     description: Required fields populated
     extends:
       - Integer
-  - concept: PriorMrr
+  - name: PriorMrr
     type: ValueType
     description: MRR before the event
     extends:
       - Decimal
-  - concept: PriorState
+  - name: PriorState
     type: ValueType
     description: Previous lifecycle state
     extends:
       - String
-  - concept: ProductEventType
+  - name: ProductEventType
     type: ValueType
     description: Kind of product event; qualifying events define active use
     extends:
       - String
     requires:
       - ProductEventType == 'qualifying' OR ProductEventType == 'action' OR ProductEventType == 'error' OR ProductEventType == 'reactivation' OR ProductEventType == 'login'
-  - concept: ProjectCost
+  - name: ProjectCost
     type: ValueType
     description: Delivery cost of the project
     extends:
       - Decimal
-  - concept: ProjectId
+  - name: ProjectId
     type: ValueType
     description: Services project identifier; null on costs not attributable to a project
     extends:
       - String
-  - concept: ProjectMilestoneId
+  - name: ProjectMilestoneId
     type: ValueType
     description: Project milestone identifier
     extends:
       - String
-  - concept: ProjectRevenue
+  - name: ProjectRevenue
     type: ValueType
     description: Revenue recognised on the project
     extends:
       - Decimal
-  - concept: QbrCompleted
+  - name: QbrCompleted
     type: ValueType
     description: A QBR was held in the period
     extends:
       - Boolean
-  - concept: QbrDue
+  - name: QbrDue
     type: ValueType
     description: A QBR was due in the period
     extends:
       - Boolean
-  - concept: Quota
+  - name: Quota
     type: ValueType
     description: Quota for the period
     extends:
       - Decimal
-  - concept: QuoteId
+  - name: QuoteId
     type: ValueType
     description: Quote identifier
     extends:
       - String
-  - concept: QuotedPrice
+  - name: QuotedPrice
     type: ValueType
     description: Net price of the quote
     extends:
       - Decimal
-  - concept: RecognitionCorrect
+  - name: RecognitionCorrect
     type: ValueType
     description: Recognition matched policy on review
     extends:
       - Boolean
-  - concept: RecognizedRevenue
+  - name: RecognizedRevenue
     type: ValueType
     description: Revenue recognised for the subscription in the period
     extends:
       - Decimal
-  - concept: RecordId
+  - name: RecordId
     type: ValueType
     description: CRM record identifier
     extends:
       - String
-  - concept: RecoveryTime
+  - name: RecoveryTime
     type: ValueType
     description: Minutes from start to service restored
     extends:
       - Integer
-  - concept: Referenceable
+  - name: Referenceable
     type: ValueType
     description: Customer agreed to be a reference
     extends:
       - Boolean
-  - concept: RegistrationId
+  - name: RegistrationId
     type: ValueType
     description: Partner deal registration identifier
     extends:
       - String
-  - concept: ReleaseId
+  - name: ReleaseId
     type: ValueType
     description: Release identifier
     extends:
       - String
-  - concept: RenewalAmount
+  - name: RenewalAmount
     type: ValueType
     description: Value up for renewal
     extends:
       - Decimal
-  - concept: RenewalNotifiedOnTime
+  - name: RenewalNotifiedOnTime
     type: ValueType
     description: Renewal notice sent within the agreed window
     extends:
       - Boolean
-  - concept: Renewed
+  - name: Renewed
     type: ValueType
     description: Renewed at the most recent term end
     extends:
       - Boolean
-  - concept: Renewable
+  - name: Renewable
     type: ValueType
     description: "The contract carries a renewal provision (it renews unless cancelled, or the customer holds an option to renew) or is itself the renewal of an earlier term, one that follows the term before with no break in access. A contract with neither that runs under 12 months is fixed-term revenue: it has no subscription row and its contract event carries no acv"
     extends:
       - Boolean
-  - concept: Reopened
+  - name: Reopened
     type: ValueType
     description: Reopened after resolution
     extends:
       - Boolean
-  - concept: RepId
+  - name: RepId
     type: ValueType
     description: Sales rep identifier
     extends:
       - String
-  - concept: RequestCount
+  - name: RequestCount
     type: ValueType
     description: Total requests
     extends:
       - Integer
-  - concept: RequiredFieldCount
+  - name: RequiredFieldCount
     type: ValueType
     description: Required fields defined
     extends:
       - Integer
-  - concept: RequiredFieldsComplete
+  - name: RequiredFieldsComplete
     type: ValueType
     description: All required CRM fields populated
     extends:
       - Boolean
-  - concept: RequisitionId
+  - name: RequisitionId
     type: ValueType
     description: Requisition identifier
     extends:
       - String
-  - concept: RequisitionStatus
+  - name: RequisitionStatus
     type: ValueType
     description: Requisition status
     extends:
       - String
     requires:
       - RequisitionStatus == 'open' OR RequisitionStatus == 'filled' OR RequisitionStatus == 'closed'
-  - concept: ResolvedFirstContact
+  - name: ResolvedFirstContact
     type: ValueType
     description: Resolved in the first interaction
     extends:
       - Boolean
-  - concept: ResourceId
+  - name: ResourceId
     type: ValueType
     description: Onboarding specialist
     extends:
       - String
-  - concept: ResponseId
+  - name: ResponseId
     type: ValueType
     description: Survey response identifier
     extends:
       - String
-  - concept: ResponseTimeMs
+  - name: ResponseTimeMs
     type: ValueType
     description: Response time per request sample
     extends:
       - Integer
-  - concept: RevenueValue
+  - name: RevenueValue
     type: ValueType
     description: GAAP recognised revenue for the period
     extends:
       - Decimal
-  - concept: RevenueType
+  - name: RevenueType
     type: ValueType
     description: "Revenue line type: subscription is the revenue MRR counts, support, maintenance and managed services on subscription terms included; services is delivered work (implementation, consulting, training) at any length; usage is consumption; fixed_term is product access sold for under 12 months with no renewal"
     extends:
       - String
     requires:
       - RevenueType == 'subscription' OR RevenueType == 'services' OR RevenueType == 'usage' OR RevenueType == 'fixed_term' OR RevenueType == 'other'
-  - concept: RevisionCount
+  - name: RevisionCount
     type: ValueType
     description: Revisions before acceptance
     extends:
       - Integer
-  - concept: Reworked
+  - name: Reworked
     type: ValueType
     description: Deliverable required rework
     extends:
       - Boolean
-  - concept: RoadmapItemCompleted
+  - name: RoadmapItemCompleted
     type: ValueType
     description: Roadmap item delivered
     extends:
       - Boolean
-  - concept: RoadmapItemId
+  - name: RoadmapItemId
     type: ValueType
     description: Roadmap item identifier
     extends:
       - String
-  - concept: Salary
+  - name: Salary
     type: ValueType
     description: Base salary
     extends:
       - Decimal
-  - concept: SatisfactionScore
+  - name: SatisfactionScore
     type: ValueType
     description: 1 to 5 satisfaction score
     extends:
       - Integer
-  - concept: ScopeChanged
+  - name: ScopeChanged
     type: ValueType
     description: Scope changed after kickoff
     extends:
       - Boolean
-  - concept: ServiceId
+  - name: ServiceId
     type: ValueType
     description: Service identifier
     extends:
       - String
-  - concept: SessionDuration
+  - name: SessionDuration
     type: ValueType
     description: Session length in minutes
     extends:
       - Integer
-  - concept: SessionId
+  - name: SessionId
     type: ValueType
     description: Session identifier
     extends:
       - String
-  - concept: SegmentValue
+  - name: SegmentValue
     type: ValueType
     description: Customer segment (SMB, Mid-Market, Enterprise or the organisation's own scheme) at the time of the event or snapshot. The field behind the Segment concept; carried on revenue tables so churn and movement metrics slice by it without a join. A metric over a cohort (NRR, GRR) reads it from the customer snapshot on the cohort's day.
     extends:
       - String
-  - concept: Severity
+  - name: Severity
     type: ValueType
     description: Incident severity
     extends:
       - String
     requires:
       - Severity == 'sev1' OR Severity == 'sev2' OR Severity == 'sev3' OR Severity == 'sev4'
-  - concept: SlaMet
+  - name: SlaMet
     type: ValueType
     description: SLA met for the period row
     extends:
       - Boolean
-  - concept: StageAccurate
+  - name: StageAccurate
     type: ValueType
     description: Stage matches observed activity
     extends:
       - Boolean
-  - concept: StageProbability
+  - name: StageProbability
     type: ValueType
     description: Win probability for the stage, 0 to 1
     extends:
       - Decimal
-  - concept: StandardRate
+  - name: StandardRate
     type: ValueType
     description: Standard hourly rate
     extends:
       - Decimal
-  - concept: StateCategory
+  - name: StateCategory
     type: ValueType
     description: Lifecycle state after the change (CEL)
     extends:
       - String
     requires:
       - StateCategory == 'activation' OR StateCategory == 'onboarding_complete' OR StateCategory == 'healthy' OR StateCategory == 'at_risk' OR StateCategory == 'churned' OR StateCategory == 'reactivated'
-  - concept: StepsCompleted
+  - name: StepsCompleted
     type: ValueType
     description: Onboarding tasks completed
     extends:
       - Integer
-  - concept: StepsTotal
+  - name: StepsTotal
     type: ValueType
     description: Onboarding tasks assigned
     extends:
       - Integer
-  - concept: SubscriptionId
+  - name: SubscriptionId
     type: ValueType
     description: Subscription identifier
     extends:
       - String
-  - concept: SubscriptionStatus
+  - name: SubscriptionStatus
     type: ValueType
     description: Subscription status. A subscription with a payment overdue stays active until it is cancelled
     extends:
       - String
     requires:
       - SubscriptionStatus == 'active' OR SubscriptionStatus == 'cancelled' OR SubscriptionStatus == 'expired' OR SubscriptionStatus == 'paused'
-  - concept: SurveyCompleted
+  - name: SurveyCompleted
     type: ValueType
     description: Response completed
     extends:
       - Boolean
-  - concept: SurveyType
+  - name: SurveyType
     type: ValueType
     description: Survey programme the response belongs to
     extends:
       - String
     requires:
       - SurveyType == 'customer' OR SurveyType == 'onboarding' OR SurveyType == 'project' OR SurveyType == 'partner' OR SurveyType == 'employee' OR SurveyType == 'prospect'
-  - concept: SyncStatus
+  - name: SyncStatus
     type: ValueType
     description: Cross-system match state
     extends:
       - String
     requires:
       - SyncStatus == 'matched' OR SyncStatus == 'mismatched' OR SyncStatus == 'missing'
-  - concept: TcvValue
+  - name: TcvValue
     type: ValueType
     description: Total contract value
     extends:
       - Decimal
-  - concept: TerminationType
+  - name: TerminationType
     type: ValueType
     description: Voluntary or involuntary
     extends:
       - String
     requires:
       - TerminationType == 'voluntary' OR TerminationType == 'involuntary'
-  - concept: TicketId
+  - name: TicketId
     type: ValueType
     description: Ticket identifier
     extends:
       - String
-  - concept: TicketStatus
+  - name: TicketStatus
     type: ValueType
     description: Ticket status
     extends:
       - String
     requires:
       - TicketStatus == 'open' OR TicketStatus == 'pending' OR TicketStatus == 'resolved' OR TicketStatus == 'closed'
-  - concept: TicketType
+  - name: TicketType
     type: ValueType
     description: Ticket category the agent or the help desk assigns
     extends:
       - String
     requires:
       - TicketType == 'how_to' OR TicketType == 'bug' OR TicketType == 'billing' OR TicketType == 'account' OR TicketType == 'feature_request' OR TicketType == 'other'
-  - concept: TimeEntryType
+  - name: TimeEntryType
     type: ValueType
     description: Billable or non-billable category
     extends:
       - String
     requires:
       - TimeEntryType == 'billable' OR TimeEntryType == 'training' OR TimeEntryType == 'pre_sales' OR TimeEntryType == 'internal'
-  - concept: TrafficSource
+  - name: TrafficSource
     type: ValueType
     description: Traffic source
     extends:
       - String
     requires:
       - TrafficSource == 'organic_search' OR TrafficSource == 'paid_search' OR TrafficSource == 'paid_social' OR TrafficSource == 'social' OR TrafficSource == 'email' OR TrafficSource == 'referral' OR TrafficSource == 'direct' OR TrafficSource == 'other'
-  - concept: TrainingCompleted
+  - name: TrainingCompleted
     type: ValueType
     description: Required training completed
     extends:
       - Boolean
-  - concept: TrialId
+  - name: TrialId
     type: ValueType
     description: Trial identifier
     extends:
       - String
-  - concept: TrialStatus
+  - name: TrialStatus
     type: ValueType
     description: "Outcome of the trial: active while it runs, then converted, expired or cancelled"
     extends:
       - String
     requires:
       - TrialStatus == 'active' OR TrialStatus == 'converted' OR TrialStatus == 'expired' OR TrialStatus == 'cancelled'
-  - concept: UnderrepresentedGroup
+  - name: UnderrepresentedGroup
     type: ValueType
     description: Self-identified member of an underrepresented group
     extends:
       - Boolean
-  - concept: UniqueVisitors
+  - name: UniqueVisitors
     type: ValueType
     description: Unique visitors in the period
     extends:
       - Integer
-  - concept: UpdatedWithinSla
+  - name: UpdatedWithinSla
     type: ValueType
     description: Updated inside the hygiene SLA
     extends:
       - Boolean
-  - concept: UpgradeEligible
+  - name: UpgradeEligible
     type: ValueType
     description: Customer is on a plan with an upgrade path
     extends:
       - Boolean
-  - concept: UsageCount
+  - name: UsageCount
     type: ValueType
     description: Actions in the event or session
     extends:
       - Integer
-  - concept: UserId
+  - name: UserId
     type: ValueType
     description: Product user identifier
     extends:
       - String
-  - concept: UserStatus
+  - name: UserStatus
     type: ValueType
     description: User activity status
     extends:
       - String
     requires:
       - UserStatus == 'active' OR UserStatus == 'dormant' OR UserStatus == 'deactivated'
-  - concept: Utilization
+  - name: Utilization
     type: ValueType
     description: Resource utilisation, 0 to 1
     extends:
       - Decimal
-  - concept: VulnerabilityId
+  - name: VulnerabilityId
     type: ValueType
     description: Vulnerability identifier
     extends:
       - String
-  - concept: VulnerabilityStatus
+  - name: VulnerabilityStatus
     type: ValueType
     description: Vulnerability status
     extends:
       - String
     requires:
       - VulnerabilityStatus == 'open' OR VulnerabilityStatus == 'patched' OR VulnerabilityStatus == 'accepted'
-  - concept: WrittenOffHours
+  - name: WrittenOffHours
     type: ValueType
     description: Hours written off
     extends:
       - Decimal
-  - concept: CreditEventType
+  - name: CreditEventType
     type: ValueType
     description: "CEL Credit_Event classifier: purchase (a prepaid commitment, a block of credits or a top-up paid for, a rollover grant included), consumption (usage drawn down or billed), expiry (unused balance forfeited at its expiry date), adjustment (promotional grants, refunds, reversals, corrections)"
     extends:
       - String
     requires:
       - CreditEventType == 'purchase' OR CreditEventType == 'consumption' OR CreditEventType == 'expiry' OR CreditEventType == 'adjustment'
-  - concept: CreditAmount
+  - name: CreditAmount
     type: ValueType
     description: "Signed amount in currency at the contract's rates: positive for purchase and a granting adjustment, negative for consumption, expiry and a reducing adjustment. The sign convention mirrors mrr_change"
     extends:
       - Decimal
-  - concept: ConsumptionBasis
+  - name: ConsumptionBasis
     type: ValueType
     description: "On consumption events: committed (drawn from the balance of a commitment that sits in MRR), overage (above an exhausted or per-period commitment), on_demand (billed in arrears with no balance and no commitment), top_up (drawn from credits bought once, an automatic top-up included, with no commitment in MRR behind them). Consumption Revenue breaks down by it; Usage Run-Rate reads overage, on_demand and top_up"
     extends:
       - String
     requires:
       - ConsumptionBasis == 'committed' OR ConsumptionBasis == 'overage' OR ConsumptionBasis == 'on_demand' OR ConsumptionBasis == 'top_up'
-  - concept: CreditBalanceBefore
+  - name: CreditBalanceBefore
     type: ValueType
     description: "The customer's prepaid balance before the event; equal to credit_balance_after on on_demand consumption. Optional: billing systems that carry the signed amount alone leave it empty and the balance is summed"
     extends:
       - Decimal
-  - concept: CreditBalanceAfter
+  - name: CreditBalanceAfter
     type: ValueType
     description: "The customer's prepaid balance after the event. With credit_balance_before it gives the ledger its identity check: before + amount = after"
     extends:
       - Decimal
-  - concept: EmailsSent
+  - name: EmailsSent
     type: ValueType
     description: Emails sent in the period, one per recipient address
     extends:
       - Integer
-  - concept: EmailsDelivered
+  - name: EmailsDelivered
     type: ValueType
     description: "Emails the receiving server accepted in the period: sent less bounced"
     extends:
       - Integer
-  - concept: EmailUniqueOpens
+  - name: EmailUniqueOpens
     type: ValueType
     description: Delivered emails opened at least once, each recipient counted once per send
     extends:
       - Integer
-  - concept: EmailUniqueClicks
+  - name: EmailUniqueClicks
     type: ValueType
     description: Delivered emails with at least one link clicked, each recipient counted once per send
     extends:
       - Integer
-  - concept: EmailUnsubscribes
+  - name: EmailUnsubscribes
     type: ValueType
     description: Recipients who unsubscribed from an email sent in the period
     extends:
       - Integer
-  - concept: EmailBounces
+  - name: EmailBounces
     type: ValueType
     description: Emails the receiving server rejected, hard and soft bounces together
     extends:
       - Integer
-  - concept: EmailSpamComplaints
+  - name: EmailSpamComplaints
     type: ValueType
     description: Recipients who marked an email sent in the period as spam
     extends:
       - Integer
-  - concept: SalesActivityId
+  - name: SalesActivityId
     type: ValueType
     description: Sales activity identifier
     extends:
       - String
-  - concept: SalesActivityType
+  - name: SalesActivityType
     type: ValueType
     description: "Kind of sales activity: an outbound call made, an outbound email sent to a prospect, a discovery or demonstration meeting booked (counted on the day the invitation goes out) or a product demonstration given"
     extends:
       - String
     requires:
       - SalesActivityType == 'call' OR SalesActivityType == 'email' OR SalesActivityType == 'meeting_booked' OR SalesActivityType == 'demo_delivered'
-  - concept: OnboardingEngagementScore
+  - name: OnboardingEngagementScore
     type: ValueType
     description: Engagement score of the onboarding on a 0 to 100 scale, built upstream from session attendance, response time, task completion and login frequency
     extends:
       - Decimal
-  - concept: ImplementationQualityScore
+  - name: ImplementationQualityScore
     type: ValueType
     description: Implementation quality score on a 0 to 100 scale, assessed at completion against configuration accuracy, migrated data quality, integration health and user setup
     extends:
       - Decimal
-  - concept: BrandAwareness
+  - name: BrandAwareness
     type: ValueType
     description: "Answer to the brand awareness question: the respondent named the brand without a prompt, recognised it in a list or did neither; empty when the survey did not ask"
     extends:
       - String
     requires:
       - BrandAwareness == 'unaided' OR BrandAwareness == 'aided' OR BrandAwareness == 'unaware'
-  - concept: PartnerType
+  - name: PartnerType
     type: ValueType
     description: Partner type by the role the partner plays; on an opportunity, the type of the partner attached to the deal
     extends:

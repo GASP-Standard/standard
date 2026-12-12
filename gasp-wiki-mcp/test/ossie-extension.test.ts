@@ -24,7 +24,7 @@ import { exportOssie, ossieYaml } from "../src/ossie/index.js";
 import { exportOntology } from "../src/ossie/ontology.js";
 import { parseStatistics, profileSchema } from "../src/ossie/profile.js";
 import { proposeMapping } from "../src/ossie/propose.js";
-import { GASP_VENDOR, LEGACY_EXTENSIONS_KEY, LEGACY_OSSIE_VERSION, OSSIE_DIALECT, OSSIE_VERSION, canonicalName, expressionText, extensionData, gaspExtension, migrateDocument, portableEntries, readGaspExtension, sameName, sourceProblems, sourceText, writeGaspExtension, type OssieExtension, type OssieMapping, type OssieSemanticModel } from "../src/ossie/types.js";
+import { GASP_VENDOR, LEGACY_EXTENSIONS_KEY, LEGACY_OSSIE_VERSION, OSSIE_DIALECT, OSSIE_VERSION, canonicalName, expressionText, extensionData, gaspExtension, migrateDocument, opaquePortableEntry, portableEntries, readGaspExtension, sameName, sourceProblems, sourceText, writeGaspExtension, type OssieExpression, type OssieExtension, type OssieMapping, type OssieSemanticModel } from "../src/ossie/types.js";
 import { compileModelFromText, fieldSql } from "../src/ossie/company.js";
 import { parseDocument } from "../src/ossie/adapt.js";
 import { validateMapping } from "../src/ossie/adapt.js";
@@ -432,10 +432,19 @@ describe("documents in the forms upstream has proposed", () => {
     const exts = [{ vendor_name: "ACME", data: { a: 1 } }, { vendor_name: "gasp", data: { b: 2 } }];
     expect(readGaspExtension(exts)).toEqual({ b: 2 });
     expect(writeGaspExtension(exts, { c: 3 })).toEqual([{ vendor_name: GASP_VENDOR, data: { c: 3 } }, { vendor_name: "ACME", data: { a: 1 } }]);
-    const e = { dialects: [{ dialect: "Snowflake", expression: "amount_cents / 100" }, { dialect: "ossie_sql_2026", expression: "amount" }] };
+    // The older form: the portable text as a `dialects` entry. Migration moves it into `sql` (apache/ossie #817 and #868).
+    const field = { name: "amount", expression: { dialects: [{ dialect: "Snowflake", expression: "amount_cents / 100" }, { dialect: "ossie_sql_2026", expression: "amount" }] } as OssieExpression };
+    expect(migrateDocument(field)).toBe(2); // the key, and Snowflake respelled as GASP reads it
+    const e = field.expression;
+    expect(e).toEqual({ sql: "amount", nonportable_dialects: [{ dialect: "SNOWFLAKE", expression: "amount_cents / 100" }] });
     expect(expressionText({ expression: e })).toBe("amount");
-    expect(portableEntries(e)).toEqual([{ dialect: "Snowflake", expression: "amount_cents / 100" }, { dialect: OSSIE_DIALECT, expression: "amount" }]);
-    expect(portableEntries({ sql: "x", dialects: [{ dialect: "Ossie_Sql_2026", expression: "y" }] })).toEqual([{ dialect: OSSIE_DIALECT, expression: "x" }]);
+    expect(portableEntries(e)).toEqual([{ dialect: OSSIE_DIALECT, expression: "amount" }, { dialect: "SNOWFLAKE", expression: "amount_cents / 100" }]);
+    // In the current key an OSSIE_SQL_2026 entry is opaque: it is no portable form, beside `sql` or alone.
+    const opaque = { nonportable_dialects: [{ dialect: "Ossie_Sql_2026", expression: "y" }] };
+    expect(portableEntries({ sql: "x", ...opaque })).toEqual([{ dialect: OSSIE_DIALECT, expression: "x" }]);
+    expect(portableEntries(opaque)).toEqual([]);
+    expect(opaquePortableEntry(opaque)).toBe(true);
+    expect(opaquePortableEntry(e)).toBe(false);
     expect(fieldSql({ name: "amount", expression: e }, "snowflake")).toBe("amount_cents / 100");
     expect(fieldSql({ name: "amount", expression: e }, "bigquery")).toBe("amount");
 
@@ -457,8 +466,22 @@ describe("documents in the forms upstream has proposed", () => {
     };
     expect(migrateDocument(doc)).toBe(4);
     expect(doc.nonportable_extensions).toEqual([{ vendor_name: GASP_VENDOR, data: { vendor_name: "gasp" } }, { vendor_name: "acme", data: {} }]);
-    expect(doc.datasets[0].fields[0].expression.dialects.map((d) => d.dialect)).toEqual([OSSIE_DIALECT, "SNOWFLAKE", "POSTGRES", "my_dialect", "BIGQUERY"]);
+    const migrated = doc.datasets[0].fields[0].expression as OssieExpression;
+    expect(migrated.sql).toBe("f");
+    expect(migrated.nonportable_dialects!.map((d) => d.dialect)).toEqual(["SNOWFLAKE", "POSTGRES", "my_dialect", "BIGQUERY"]);
+    expect("dialects" in migrated).toBe(false);
     expect(migrateDocument(doc)).toBe(0);
+  });
+
+  it("migrateDocument reads an ontology written before apache/ossie #850 as the current one", () => {
+    const current = exportOssie(data).ontology;
+    const { concepts, ...head } = current;
+    const older = JSON.parse(JSON.stringify({ ...head, ontology: concepts.map(({ name, ...c }) => ({ concept: name, ...c })) }));
+    expect(migrateDocument(older)).toBe(1);
+    expect(older).toEqual(JSON.parse(JSON.stringify(current)));
+    // A role still names its player with `concept`, in both forms.
+    expect(JSON.stringify(older)).toContain('"roles":[{"concept":');
+    expect(migrateDocument(older)).toBe(0);
   });
 
   it("validate_mapping and compile_model read a table source written as an object as the string form", () => {

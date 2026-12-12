@@ -59,7 +59,7 @@ const isGaspDataset = (d: OssieDataset): boolean => ext(d).staged === true || d.
 
 /** A model field's SQL in the compile dialect: its entry for that dialect, else the portable one, else the first. */
 export function fieldSql(f: OssieField, dialect: DialectName): string {
-  const vendor = f.expression?.dialects?.find((d) => sameName(d.dialect, OSSIE_DIALECT_OF[dialect]));
+  const vendor = f.expression?.nonportable_dialects?.find((d) => sameName(d.dialect, OSSIE_DIALECT_OF[dialect]));
   return vendor?.expression ?? expressionText(f) ?? f.name;
 }
 

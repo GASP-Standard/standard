@@ -25,9 +25,12 @@ The checks follow the proposal's validation stages:
 * Stage 2, binding: the model reference, a binding for every base
   dataset and only those, no dataset bound twice, no duplicate map key
   and each map entry matching a column the dataset's expressions name
-  (a warning when it does not). A derived dataset whose query reads a
-  table by name is a warning too: the proposal leaves the query as it
-  is, so it reads that table whatever the deployment binds.
+  (a warning when it does not). A derived dataset whose query reads the
+  model's own source for a base dataset that the deployment binds to
+  another relation is a warning too (a SHOULD of the proposal's stage
+  2): the query is left as it is, so it reads the original table
+  whatever the deployment binds. A table that is no dataset of the
+  model has no binding to disagree with and gets no warning.
 * Stage 3, physical resolution, with ``--catalog``: each bound relation
   exists and holds every required column under its exact stored name.
 
@@ -248,16 +251,16 @@ def apply(model: dict, deployment: dict, duplicates: list[tuple[str, int]], cata
         for key in b.measures:
             warn(2, f"measures entry {key} of {name} matches no measure its expressions name", name, key)
 
-    # A derived dataset's query reads tables by name. No binding reaches them, so the query keeps reading them.
+    # A derived dataset's query reads tables by name. Where the deployment binds that table's dataset
+    # to another relation, the binding does not reach the query, which keeps reading the original.
     owner = {source_table(datasets[n]["source"]): n for n in base}
     for name, query in derived.items():
         for table in tables_read(query):
             parts = [p.name for p in table.parts]
             text = ".".join(parts)
-            if (b := owner.get(table_key(parts))) is not None:
+            b = owner.get(table_key(parts))
+            if b is not None and b in bindings and table_key(bindings[b].parts) != table_key(parts):
                 warn(2, f"derived dataset {name} reads {text} by name, the model's own source for {b}; the binding of {b} does not reach the query, which still reads {text}", name, text)
-            else:
-                warn(2, f"derived dataset {name} reads {text} by name, which is no dataset of the model, so no binding reaches it", name, text)
 
     # Stage 3: the bound relations and their columns, when a catalog is given.
     resolved: dict[str, dict[str, str]] = {}

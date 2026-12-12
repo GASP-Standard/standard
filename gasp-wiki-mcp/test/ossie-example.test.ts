@@ -42,7 +42,7 @@ describe("Ossie example (GASP SaaS core)", () => {
   });
 
   it("the ontology has one entity type per dataset read and the mapping covers each", () => {
-    const entities = ex.ontology.ontology.filter((c) => c.type === "EntityType").map((c) => c.concept).sort();
+    const entities = ex.ontology.concepts.filter((c) => c.type === "EntityType").map((c) => c.name).sort();
     expect(entities).toHaveLength(ex.datasets.length);
     expect(ex.mapping.concept_mappings.map((c) => c.concept).sort()).toEqual(entities);
     expect(ex.mapping.ontology_ref).toEqual({ name: ex.ontology.name, iri: `./${EXAMPLE_BASENAME}.ontology.yaml` });

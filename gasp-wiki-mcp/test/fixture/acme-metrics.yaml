@@ -15,58 +15,42 @@ metrics:
   - name: new_mrr
     description: MRR from customers acquired in the period
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type = 'new')
+      sql: SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type = 'new')
   - name: acme_mrr
     description: Monthly recurring revenue across every subscription on the books
     ai_context:
       synonyms: [MRR]
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: SUM(subscription.mrr)
+      sql: SUM(subscription.mrr)
   - name: customer_count
     description: Customers on the books at period end
     ai_context:
       synonyms: [Total Customers]
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: COUNT(DISTINCT customer.customer_id)
+      sql: COUNT(DISTINCT customer.customer_id)
   - name: lost_mrr
     description: MRR lost to cancellations and downgrades in the period
     ai_context:
       synonyms: [Churned MRR]
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: -SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type IN ('churn', 'contraction'))
+      sql: -SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type IN ('churn', 'contraction'))
   - name: cancelled_mrr
     description: MRR lost to cancellations in the period
     ai_context:
       synonyms: [Churned MRR]
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: -SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type = 'churn')
+      sql: -SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type = 'churn')
   - name: acme_nrr
     description: Net revenue retention as one plus the period's net movement over ending MRR
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: 1 + (SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type IN ('expansion', 'contraction', 'churn'))) / (SUM(subscription.mrr) FILTER (WHERE subscription.subscription_status = 'active'))
+      sql: 1 + (SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type IN ('expansion', 'contraction', 'churn'))) / (SUM(subscription.mrr) FILTER (WHERE subscription.subscription_status = 'active'))
   - name: logo_churn
     description: Customers lost in the period
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: COUNT(DISTINCT revenue_event.customer_id) FILTER (WHERE revenue_event.event_type = 'churn')
+      sql: COUNT(DISTINCT revenue_event.customer_id) FILTER (WHERE revenue_event.event_type = 'churn')
   - name: arr_from_contracts
     description: Annual recurring revenue from the contracted value of active subscriptions
     ai_context:
       synonyms: [ARR]
     expression:
-      dialects:
-        - dialect: OSSIE_SQL_2026
-          expression: SUM(subscription.contract_value) FILTER (WHERE subscription.subscription_status = 'active')
+      sql: SUM(subscription.contract_value) FILTER (WHERE subscription.subscription_status = 'active')

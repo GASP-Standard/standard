@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { parse, stringify } from "yaml";
 import { checkExport } from "../src/ossie/check.js";
 import { validateUpstream, uvAvailable } from "../src/ossie/validate.js";
-import type { OssieMapping, OssieOntology, OssieSemanticModel } from "../src/ossie/types.js";
+import { migrateDocument, type OssieMapping, type OssieOntology, type OssieSemanticModel } from "../src/ossie/types.js";
 
 const SPIKE = resolve(import.meta.dirname, "fixture/ossie-spike");
 const FILES = {
@@ -20,7 +20,7 @@ const load = (): Docs => ({
   model: parse(readFileSync(FILES.model, "utf8")),
   mapping: parse(readFileSync(FILES.mapping, "utf8")),
 });
-const concept = (d: Docs, n: string) => d.ontology.ontology.find((c) => c.concept === n)!;
+const concept = (d: Docs, n: string) => d.ontology.concepts.find((c) => c.name === n)!;
 const rel = (d: Docs, c: string, r: string) => concept(d, c).relationships!.find((x) => x.name === r)!;
 const metric = (d: Docs, n: string) => d.model.metrics!.find((m) => m.name === n)!;
 const expr = (m: { expression: { sql?: string } }) => m.expression as { sql: string };
@@ -35,7 +35,7 @@ describe("checkExport", () => {
     ["probe: identify_by naming an unknown relationship", (d) => { concept(d, "Customer").identify_by = ["missing"]; }, /identify_by names unknown relationship "missing"/],
     ["probe: metric referencing a dataset that does not exist", (d) => { expr(metric(d, d.model.metrics![0].name)).sql = "SUM(ghost.mrr_change)"; }, /dataset "ghost" does not exist/],
     ["probe: metric as a scalar subquery", (d) => { expr(d.model.metrics![0]).sql = "(SELECT SUM(revenue_event.mrr_change) FROM revenue_event)"; }, /contains SELECT/],
-    ["probe: metric as a scalar subquery in the older dialects form", (d) => { d.model.metrics![0].expression = { dialects: [{ dialect: "OSSIE_SQL_2026", expression: "(SELECT SUM(revenue_event.mrr_change) FROM revenue_event)" }] }; }, /contains SELECT/],
+    ["probe: metric as a scalar subquery in the older dialects form", (d) => { d.model.metrics![0].expression = { dialects: [{ dialect: "OSSIE_SQL_2026", expression: "(SELECT SUM(revenue_event.mrr_change) FROM revenue_event)" }] } as never; migrateDocument(d.model); }, /contains SELECT/],
     ["probe: relationship from_columns naming a missing field", (d) => { d.model.relationships![0].from_columns = ["nope"]; }, /from_columns names "nope"/],
     ["probe: mapping concept not in the ontology", (d) => { d.mapping.concept_mappings[0].concept = "Ghost"; }, /concept "Ghost", which is not in the ontology/],
     ["probe: mapping relationship not declared on the concept", (d) => { d.mapping.concept_mappings[1].link_mappings![0].children![0].relationship = "bogus"; }, /relationship "bogus", which is not declared on concept "Subscription"/],
@@ -43,16 +43,17 @@ describe("checkExport", () => {
     ["metric has a FROM clause", (d) => { expr(d.model.metrics![0]).sql = "SUM(revenue_event.mrr_change) FROM revenue_event"; }, /FROM clause/],
     ["metric has a WHERE clause", (d) => { expr(d.model.metrics![0]).sql = "SUM(revenue_event.mrr_change) WHERE 1 = 1"; }, /WHERE clause/],
     ["metric has a placeholder", (d) => { expr(d.model.metrics![0]).sql = "SUM({{mrr}})"; }, /"\{\{" placeholder/],
-    ["metric lacks the portable dialect", (d) => { d.model.metrics![0].expression = { dialects: [{ dialect: "SNOWFLAKE", expression: "SUM(revenue_event.mrr_change)" }] }; }, /has no OSSIE_SQL_2026 expression/],
-    ["metric has a dialect entry that differs from its sql", (d) => { d.model.metrics![0].expression = { sql: "SUM(revenue_event.mrr_change)", dialects: [{ dialect: "OSSIE_SQL_2026", expression: "SUM(revenue_event.mrr_change) * 2" }] }; }, /differs from its sql/],
-    ["field lacks the portable dialect", (d) => { d.model.datasets[0].fields![0].expression = { dialects: [{ dialect: "SNOWFLAKE", expression: "customer_id" }] }; }, /field "customer\..+" has no OSSIE_SQL_2026 expression/],
+    ["metric lacks the portable dialect", (d) => { d.model.metrics![0].expression = { nonportable_dialects: [{ dialect: "SNOWFLAKE", expression: "SUM(revenue_event.mrr_change)" }] }; }, /has no OSSIE_SQL_2026 expression/],
+    ["metric has an opaque OSSIE_SQL_2026 entry beside its sql", (d) => { d.model.metrics![0].expression = { sql: "SUM(revenue_event.mrr_change)", nonportable_dialects: [{ dialect: "OSSIE_SQL_2026", expression: "SUM(revenue_event.mrr_change) * 2" }] }; }, /is opaque there/],
+    ["metric whose only form is an opaque OSSIE_SQL_2026 entry", (d) => { d.model.metrics![0].expression = { nonportable_dialects: [{ dialect: "ossie_sql_2026", expression: "SUM(revenue_event.mrr_change)" }] }; }, /has no OSSIE_SQL_2026 expression/],
+    ["field lacks the portable dialect", (d) => { d.model.datasets[0].fields![0].expression = { nonportable_dialects: [{ dialect: "SNOWFLAKE", expression: "customer_id" }] }; }, /field "customer\..+" has no OSSIE_SQL_2026 expression/],
     ["duplicate dataset", (d) => { d.model.datasets.push({ ...d.model.datasets[0] }); }, /dataset name "customer" is declared more than once/],
     ["duplicate field", (d) => { d.model.datasets[0].fields!.push({ ...d.model.datasets[0].fields![0] }); }, /field "customer_id" is declared more than once in dataset "customer"/],
     ["duplicate metric", (d) => { d.model.metrics!.push({ ...d.model.metrics![0] }); }, /metric name ".+" is declared more than once/],
     ["relationship arity mismatch", (d) => { d.model.relationships![0].to_columns = []; }, /from_columns but 0 to_columns/],
     ["relationship names unknown dataset", (d) => { d.model.relationships![0].to = "ghost"; }, /to names unknown dataset "ghost"/],
     ["extension data is not an object", (d) => { d.model.datasets[3].nonportable_extensions![0].data = "{not json" as never; }, /is not an object/],
-    ["duplicate concept", (d) => { d.ontology.ontology.push({ ...concept(d, "Mrr") }); }, /concept name "Mrr" is declared more than once/],
+    ["duplicate concept", (d) => { d.ontology.concepts.push({ ...concept(d, "Mrr") }); }, /concept name "Mrr" is declared more than once/],
     ["concept iri with an undeclared prefix", (d) => { concept(d, "Customer").iri = "gasp:customer"; }, /concept "Customer" iri uses undeclared prefix "gasp"/],
     ["relationship iri with an undeclared prefix", (d) => { d.ontology.prefixes = { gasp: "https://gaspwiki.com/v1/definitions/" }; rel(d, "Customer", "status_on").iri = "cel:status"; }, /relationship "Customer\.status_on" iri uses undeclared prefix "cel"/],
     ["prefix that abbreviates no absolute IRI", (d) => { d.ontology.prefixes = { gasp: "definitions/" }; }, /prefix "gasp" does not abbreviate an absolute IRI/],

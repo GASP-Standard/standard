@@ -19,7 +19,7 @@ const data = loadStandard();
 const ontology = exportOntology(data);
 const mapping = exportMapping(data);
 const plan = planOntology(data);
-const concepts = new Map<string, OssieConcept>(ontology.ontology.map((c) => [c.concept, c]));
+const concepts = new Map<string, OssieConcept>(ontology.concepts.map((c) => [c.name, c]));
 const datasets = Object.entries(data.ontology!.datasets!);
 const fields = data.ontology!.fields!;
 const rel = (concept: string, name: string): OssieOntologyRelationship | undefined => concepts.get(concept)?.relationships?.find((r) => r.name === name);
@@ -50,43 +50,43 @@ describe("Ossie ontology export", () => {
   });
 
   it("has unique concept names and unique relationship names per concept", () => {
-    const names = ontology.ontology.map((c) => c.concept);
+    const names = ontology.concepts.map((c) => c.name);
     expect(names.length).toBe(new Set(names).size);
     for (const n of names) expect(BUILT_INS.has(n), n).toBe(false);
-    for (const c of ontology.ontology) {
+    for (const c of ontology.concepts) {
       const rels = (c.relationships ?? []).map((r) => r.name);
-      expect(rels.length, c.concept).toBe(new Set(rels).size);
+      expect(rels.length, c.name).toBe(new Set(rels).size);
     }
   });
 
   it("resolves every role, extends and identify_by", () => {
-    for (const c of ontology.ontology) {
-      for (const e of c.extends ?? []) expect(BUILT_INS.has(e) || concepts.has(e), `${c.concept} extends ${e}`).toBe(true);
+    for (const c of ontology.concepts) {
+      for (const e of c.extends ?? []) expect(BUILT_INS.has(e) || concepts.has(e), `${c.name} extends ${e}`).toBe(true);
       for (const id of c.identify_by ?? []) {
-        const r = rel(c.concept, id);
-        expect(r, `${c.concept} identify_by ${id}`).toBeDefined();
-        expect(r!.roles?.length, `${c.concept}.${id} is binary`).toBe(1);
+        const r = rel(c.name, id);
+        expect(r, `${c.name} identify_by ${id}`).toBeDefined();
+        expect(r!.roles?.length, `${c.name}.${id} is binary`).toBe(1);
       }
       for (const r of c.relationships ?? [])
-        for (const role of r.roles ?? []) expect(BUILT_INS.has(role.concept) || concepts.has(role.concept), `${c.concept}.${r.name} role ${role.concept}`).toBe(true);
+        for (const role of r.roles ?? []) expect(BUILT_INS.has(role.concept) || concepts.has(role.concept), `${c.name}.${r.name} role ${role.concept}`).toBe(true);
     }
   });
 
   it("names a role whenever its concept plays another role in the same relationship", () => {
-    for (const c of ontology.ontology)
+    for (const c of ontology.concepts)
       for (const r of c.relationships ?? []) {
-        const refs = [`{${c.concept}}`, ...(r.roles ?? []).map(roleRef)];
-        expect(refs.length, `${c.concept}.${r.name}`).toBe(new Set(refs).size);
+        const refs = [`{${c.name}}`, ...(r.roles ?? []).map(roleRef)];
+        expect(refs.length, `${c.name}.${r.name}`).toBe(new Set(refs).size);
       }
   });
 
   it("mentions every role in every verbalization", () => {
-    for (const c of ontology.ontology)
+    for (const c of ontology.concepts)
       for (const r of c.relationships ?? []) {
         expect(r.verbalizes.length).toBeGreaterThan(0);
         for (const v of r.verbalizes) {
-          expect(v, `${c.concept}.${r.name}`).toContain(`{${c.concept}}`);
-          for (const role of r.roles ?? []) expect(v, `${c.concept}.${r.name}`).toContain(roleRef(role));
+          expect(v, `${c.name}.${r.name}`).toContain(`{${c.name}}`);
+          for (const role of r.roles ?? []) expect(v, `${c.name}.${r.name}`).toContain(roleRef(role));
         }
       }
   });
@@ -137,25 +137,25 @@ describe("Ossie ontology export", () => {
     for (const [id, d] of datasets) if (d.cel && !expected.has(plan.datasetConcept[id])) expected.set(plan.datasetConcept[id], celClassUrl(d.cel));
     // Any other dataset: its entry in the datasets reference.
     for (const [id] of datasets) if (!expected.has(plan.datasetConcept[id])) expected.set(plan.datasetConcept[id], datasetUrl(id));
-    for (const c of ontology.ontology) {
-      const want = expected.get(c.concept);
+    for (const c of ontology.concepts) {
+      const want = expected.get(c.name);
       if (!want) {
         // A value type is described by its field and has no page.
-        expect(c.type, c.concept).not.toBe("EntityType");
-        expect(c.iri, c.concept).toBeUndefined();
+        expect(c.type, c.name).not.toBe("EntityType");
+        expect(c.iri, c.name).toBeUndefined();
         continue;
       }
-      expect(c.iri, c.concept).toMatch(/^(gasp|cel|dataset):[A-Za-z0-9_-]+$/);
+      expect(c.iri, c.name).toMatch(/^(gasp|cel|dataset):[A-Za-z0-9_-]+$/);
       // An iri is a name and stays as first published: the page's address without the slash a link carries, before the fragment or at the end.
-      expect(expandIri(c.iri!, ontology.prefixes), c.concept).toBe(want.replace(/\/(#|$)/, "$1"));
+      expect(expandIri(c.iri!, ontology.prefixes), c.name).toBe(want.replace(/\/(#|$)/, "$1"));
     }
     // Every graph entity and concept has a glossary page, so each of those addresses is a glossary one.
     for (const n of data.nodes) if (n.nodeType === "entity" || n.nodeType === "concept") expect(n.definition, n.id).toBeTruthy();
-    const entityTypes = ontology.ontology.filter((c) => c.type === "EntityType");
+    const entityTypes = ontology.concepts.filter((c) => c.type === "EntityType");
     expect(entityTypes.every((c) => c.iri)).toBe(true);
     expect(entityTypes.filter((c) => c.iri!.startsWith("gasp:")).length).toBe(data.ontology!.entities.length + (data.ontology!.concepts ?? []).length);
     // An iri says two concepts are the same thing, so no two share one.
-    const iris = ontology.ontology.flatMap((c) => (c.iri ? [c.iri] : []));
+    const iris = ontology.concepts.flatMap((c) => (c.iri ? [c.iri] : []));
     expect(new Set(iris).size).toBe(iris.length);
     expect(iris.length).toBe(expected.size);
     expect(expandIri("gasp:incident") + "/").toBe(definitionUrl({ slug: "incident" }));
@@ -184,21 +184,21 @@ describe("Ossie ontology export", () => {
       expect(rel(e.source, e.name)!.annotations, `${e.source}.${e.name}`).toEqual({ gasp_edge_class: classOf.get(e.edge.type) });
     }
     // A relationship that stands for a field carries none, and every key is GASP's own.
-    const annotated = ontology.ontology.flatMap((c) => [c.annotations, ...(c.relationships ?? []).map((r) => r.annotations)]).filter(Boolean) as Array<Record<string, unknown>>;
+    const annotated = ontology.concepts.flatMap((c) => [c.annotations, ...(c.relationships ?? []).map((r) => r.annotations)]).filter(Boolean) as Array<Record<string, unknown>>;
     expect(annotated.length).toBe(data.ontology!.entities.length + plan.edges.length);
     for (const a of annotated) for (const k of Object.keys(a)) expect(k).toMatch(/^gasp_/);
   });
 
   it("the Core example declares only the prefixes its concepts use", () => {
     const ex = exportExample(data, exportOssie(data)).ontology;
-    const used = new Set(ex.ontology.flatMap((c) => (c.iri ? [c.iri.split(":")[0]] : [])));
+    const used = new Set(ex.concepts.flatMap((c) => (c.iri ? [c.iri.split(":")[0]] : [])));
     expect(used.size).toBeGreaterThan(0);
     expect(Object.keys(ex.prefixes ?? {}).sort()).toEqual([...used].sort());
     expect(ex.annotations).toEqual(ontology.annotations);
   });
 
   it("reports renames and unmapped edges", () => {
-    console.log(`[ossie] ${ontology.ontology.length} concepts: ${datasets.length} datasets, ${(data.ontology!.concepts ?? []).length} GASP concepts, ${ontology.ontology.filter((c) => c.type === "ValueType").length} value types; ${ontology.ontology.reduce((n, c) => n + (c.relationships?.length ?? 0), 0)} relationships`);
+    console.log(`[ossie] ${ontology.concepts.length} concepts: ${datasets.length} datasets, ${(data.ontology!.concepts ?? []).length} GASP concepts, ${ontology.concepts.filter((c) => c.type === "ValueType").length} value types; ${ontology.concepts.reduce((n, c) => n + (c.relationships?.length ?? 0), 0)} relationships`);
     console.log(`[ossie] renames: ${plan.renames.join("; ") || "none"}`);
     console.log(`[ossie] unmapped edges: ${unmappedEdges(data).join("; ") || "none"}`);
     console.log(`[ossie] edges with no join dataset: ${edgesWithoutJoin(data).join("; ") || "none"}`);
@@ -283,10 +283,10 @@ describe("Ossie reference mapping", () => {
     for (const [id] of datasets) {
       const c = concepts.get(plan.datasetConcept[id])!;
       for (const r of c.relationships ?? []) {
-        const key = `${c.concept}.${r.name}`;
+        const key = `${c.name}.${r.name}`;
         // the identifying relationship is reached through the referent mappings
         if (c.identify_by?.includes(r.name)) {
-          const cm = mapping.concept_mappings.find((m) => m.concept === c.concept)!;
+          const cm = mapping.concept_mappings.find((m) => m.concept === c.name)!;
           if (!cm.object_mappings?.some((om) => om.referent_mappings?.some((x) => x.relationship === r.name))) missing.push(key);
           continue;
         }

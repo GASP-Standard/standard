@@ -38,7 +38,7 @@ function mapExpression(e: OssieExpression, f: (sql: string) => string): OssieExp
   return {
     ...e,
     ...(typeof e.sql === "string" ? { sql: f(e.sql) } : {}),
-    ...(Array.isArray(e.dialects) ? { dialects: e.dialects.map((d) => (typeof d?.expression === "string" ? { ...d, expression: f(d.expression) } : d)) } : {}),
+    ...(Array.isArray(e.nonportable_dialects) ? { nonportable_dialects: e.nonportable_dialects.map((d) => (typeof d?.expression === "string" ? { ...d, expression: f(d.expression) } : d)) } : {}),
   };
 }
 
@@ -46,7 +46,7 @@ function mapExpression(e: OssieExpression, f: (sql: string) => string): OssieExp
 function texts(e: OssieExpression | string | undefined): string[] {
   if (typeof e === "string") return [e];
   if (typeof e !== "object" || e === null) return [];
-  return [...(typeof e.sql === "string" ? [e.sql] : []), ...(Array.isArray(e.dialects) ? e.dialects.map((d) => d?.expression).filter((x): x is string => typeof x === "string") : [])];
+  return [...(typeof e.sql === "string" ? [e.sql] : []), ...(Array.isArray(e.nonportable_dialects) ? e.nonportable_dialects.map((d) => d?.expression).filter((x): x is string => typeof x === "string") : [])];
 }
 
 type Token = { text: string; kind: "string" | "quoted" | "name" | "space" | "other" };

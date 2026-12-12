@@ -252,10 +252,9 @@
         "gasp_account_cohorts",
         "gasp.subscription",
         "gasp.revenue_event",
-        "gasp.period_spine",
         "gasp.customer"
       ],
-      "warnings": 4,
+      "warnings": 3,
       "result": "gap/c01_cohort_nrr/warehouse.outcome.txt"
     },
     {
@@ -269,10 +268,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_mrr_growth_rate",
-        "gasp.subscription",
-        "gasp.period_spine"
+        "gasp.subscription"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c02_lag_mrr_growth_rate/warehouse.outcome.txt"
     },
     {
@@ -287,10 +285,9 @@
       "names": [
         "gasp_staged_gasp_logo_churn_rate",
         "gasp.revenue_event",
-        "gasp.customer",
-        "gasp.period_spine"
+        "gasp.customer"
       ],
-      "warnings": 3,
+      "warnings": 2,
       "result": "gap/c03_at_period_start_logo_churn_rate/warehouse.outcome.txt"
     },
     {
@@ -304,10 +301,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_ticket_distribution_by_type",
-        "gasp.ticket",
-        "gasp.period_spine"
+        "gasp.ticket"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c04_total_ticket_distribution_by_type/warehouse.outcome.txt"
     },
     {
@@ -321,10 +317,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_win_rate",
-        "gasp.opportunity",
-        "gasp.period_spine"
+        "gasp.opportunity"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c05_period_bound_in_filter_win_rate/warehouse.outcome.txt"
     },
     {
@@ -338,10 +333,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_ticket_backlog",
-        "gasp.ticket",
-        "gasp.period_spine"
+        "gasp.ticket"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c06_to_date_ticket_backlog/warehouse.outcome.txt"
     },
     {
@@ -355,10 +349,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_uptime",
-        "gasp.service_metrics",
-        "gasp.period_spine"
+        "gasp.service_metrics"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c07_period_days_uptime/warehouse.outcome.txt"
     },
     {
@@ -372,10 +365,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_aging_buckets",
-        "gasp.invoice",
-        "gasp.period_spine"
+        "gasp.invoice"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c08_bucket_aging_buckets/warehouse.outcome.txt"
     },
     {
@@ -389,10 +381,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_dau_mau",
-        "gasp.product_event",
-        "gasp.period_spine"
+        "gasp.product_event"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c09_window_dau_mau/warehouse.outcome.txt"
     },
     {
@@ -406,10 +397,9 @@
       "stage": 2,
       "names": [
         "gasp_staged_gasp_breadth_of_adoption",
-        "gasp.product_event",
-        "gasp.period_spine"
+        "gasp.product_event"
       ],
-      "warnings": 2,
+      "warnings": 1,
       "result": "gap/c10_distinct_pair_breadth_of_adoption/warehouse.outcome.txt"
     },
     {
@@ -424,10 +414,9 @@
       "names": [
         "gasp_staged_gasp_user_retention_day_n",
         "gasp.product_event",
-        "gasp.user",
-        "gasp.period_spine"
+        "gasp.user"
       ],
-      "warnings": 3,
+      "warnings": 2,
       "result": "gap/c11_all_time_user_retention_day_n/warehouse.outcome.txt"
     },
     {
@@ -442,10 +431,9 @@
       "names": [
         "gasp_staged_gasp_logo_churn_rate",
         "gasp.revenue_event",
-        "gasp.customer",
-        "gasp.period_spine"
+        "gasp.customer"
       ],
-      "warnings": 3,
+      "warnings": 2,
       "result": "gap/c15_at_period_start_logo_churn_rate_four_weeks/warehouse.outcome.txt"
     }
   ]

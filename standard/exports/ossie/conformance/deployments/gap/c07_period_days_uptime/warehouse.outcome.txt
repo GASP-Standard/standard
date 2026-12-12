@@ -1,3 +1,2 @@
 accept
-warn stage 2 [gasp_staged_gasp_uptime, gasp.period_spine] derived dataset gasp_staged_gasp_uptime reads gasp.period_spine by name, which is no dataset of the model, so no binding reaches it
 warn stage 2 [gasp_staged_gasp_uptime, gasp.service_metrics] derived dataset gasp_staged_gasp_uptime reads gasp.service_metrics by name, the model's own source for service_metrics; the binding of service_metrics does not reach the query, which still reads gasp.service_metrics

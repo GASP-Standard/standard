@@ -5,6 +5,21 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-12] The validator pin moves to apache/ossie `415b400`: the ontology writes `concepts` and `name`; the deployment fixtures take #869's one warning rule
+
+**Context.** Upstream merged its breaking changes ahead of the 0.3.0 spec freeze of 2026-12-13. apache/ossie #850 (merged 2026-12-12) renames the ontology document's `ontology` list to `concepts` and each concept's `concept` key to `name`, so `gasp.ontology.yaml` failed the current upstream validator. #817 renamed an expression's `dialects` to `nonportable_dialects` and #868 made an `OSSIE_SQL_2026` entry there opaque. On #869 Matthew Mullins added the stage 2 warning the owner asked for on 2026-12-02, with one difference from `apply.py`: a derived query that reads a table outside the model gets no warning. He asked on 2026-12-09 whether GASP wanted a second rule for that case.
+
+**Decision.**
+1. **The vendored validator and `ost` runner move to `415b400`** (2026-12-12), 101 commits past `7fb92a7`.
+2. **The ontology export writes the new keys** and no older form beside them. `OssieConcept.name` and `OssieOntology.concepts` are the types. A role's player and a mapping's target keep `concept`, as upstream does.
+3. **The readers take `nonportable_dialects`.** `portableEntries` leaves an `OSSIE_SQL_2026` entry there out and `checkExport` names it (`opaquePortableEntry`), where it used to compare the entry with `sql`.
+4. **`migrateDocument` reads the older forms**: an ontology with `ontology` and `concept`. It also reads an expression with `dialects`, whose `OSSIE_SQL_2026` entry moves into `sql` when the expression has none. That is the migration #868 states. Every tool loads a document through `parseDocument`, so a company model written before the renames gives the same report.
+5. **One warning rule in `apply.py`**, the owner's answer to Matthew ("yes" on 2026-12-12). It warns when a derived query reads the model's own source for a base dataset that the deployment binds to another relation. `gasp.period_spine` is a calendar table outside the model and the same under every deployment, so it gets none. The gap fixtures carry one to three warnings where they carried two to four.
+
+**Consequences.** Breaking for a reader of `gasp.ontology.yaml`, recorded in `CHANGELOG.md`. The semantic model and the mapping are unchanged and all 15 conformance cases return the same output on the new runner. The Acme metrics fixture and the spike ontology are rewritten in the current forms. Open: #704 (string-only table sources) will change the 25 fixture deployments that write `{name, level}` parts once it merges. `apply.py` already reads both.
+
+---
+
 ## [2026-12-04] A research article is linked from the pages it is about; a sidebar group's name is a paragraph
 
 **Context.** Two leftovers of the search audit. The research articles were linked from `/research/` and from each other: a ruling, a metric page or a glossary page on the same subject never led a reader to the article that argues it. Every docs page also opened its outline on the sidebar's group names, three `<h2>` ahead of the page's `<h1>`, on 658 built pages.

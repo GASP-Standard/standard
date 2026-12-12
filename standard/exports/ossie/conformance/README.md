@@ -32,7 +32,7 @@ A case passes when an implementation loads `data/period_spine.sql` and the `data
 uv run --project <apache/ossie checkout>/ost ost -d . cases/<case>/case.ost
 ```
 
-The text under each command is the expected output, the expanded SQL followed by the result table. A run passes when the runner writes the same text (it leaves the script it regenerated under `target/ost/` here, or under the directory `--output-dir` names). It was written by the runner at `apache/ossie` `7fb92a7`. The table is the conformance result: each one was held to `expected.sql` and to the reading values before it was published. The expansion above it is that expander's text, so another expander may write other SQL for the same table.
+The text under each command is the expected output, the expanded SQL followed by the result table. A run passes when the runner writes the same text (it leaves the script it regenerated under `target/ost/` here, or under the directory `--output-dir` names). It was written by the runner at `apache/ossie` `415b400`. The table is the conformance result: each one was held to `expected.sql` and to the reading values before it was published. The expansion above it is that expander's text, so another expander may write other SQL for the same table.
 
 On a snapshot case with a direct expression the script also asks for each listed reading that keeps the expression and reads other snapshot dates, under a comment naming its grade. A reading that changes the SQL of the model (the expression, or the source of a staged dataset) is in `readings.sql` only. A double is written with 6 digits after the point. The tables are copied into each script because `ost` has no command that runs a SQL file, so the scripts are most of the size of this directory.
 

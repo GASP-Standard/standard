@@ -19,8 +19,10 @@
  * - `gap/<case>/`: the staged cases, whose query sources read tables by name.
  *   The deployment binds every base dataset and is valid, and the query still
  *   reads the model's own tables and `gasp.period_spine`, which is no dataset.
- *   `apply.py` accepts it with one warning a table. This is the composability
- *   question the list opened on 2026-11-30.
+ *   `apply.py` accepts it with one warning for each table whose dataset the
+ *   deployment binds elsewhere, the stage 2 warning #869 gained on 2026-12-09;
+ *   `gasp.period_spine` gets none. This is the composability question the list
+ *   opened on 2026-11-30.
  *
  * `apply.py` (copied from gasp-wiki-mcp/ossie-deploy/) is the reference
  * reading of the proposal that decides each outcome. Its output is written by the
@@ -238,11 +240,14 @@ export function deploymentSpecs(cases: ConformanceCase[]): DeploymentSpec[] {
   for (const c of staged) {
     const source = c.model.datasets.find((d) => d.name === c.stagedDataset)!.source;
     const tables = [...new Set([...source.matchAll(/\bgasp\.([a-z_][a-z0-9_]*)/g)].map((m) => `gasp.${m[1]}`))];
+    // The warning is for a table whose dataset the deployment binds elsewhere; a table outside the model gets none.
+    const bound = new Set(c.model.datasets.filter((d) => baseDatasets(c).includes(d.name)).map((d) => d.source.trim().toLowerCase()));
+    const retargeted = tables.filter((t) => bound.has(t));
     specs.push({
       path: `gap/${c.id}/warehouse.deployment.yaml`, caseId: c.id, group: "gap",
       checks: `every base dataset bound to ${WAREHOUSE_SCHEMA}; the query of ${c.stagedDataset} reads ${tables.join(", ")} by name`,
       row: "No row: a derived dataset that reads tables by name", text: yamlDoc(warehouseDoc(c, 3)), catalog: false,
-      expect: { outcome: "accept", stage: 2, names: [c.stagedDataset!, ...tables], warnings: tables.length },
+      expect: { outcome: "accept", stage: 2, names: [c.stagedDataset!, ...retargeted], warnings: retargeted.length },
     });
   }
   return specs;
@@ -421,7 +426,7 @@ Not covered, since no GASP model has the shape: measures and the \`measures\` ma
 
 ## The staged cases
 
-The other conformance cases each have a derived dataset whose query computes the metric. That query names tables (\`FROM gasp.customer\`), and those names are the model's own sources for its base datasets. Several also read \`gasp.period_spine\`, which is no dataset at all, so nothing can bind it. Each deployment here binds every base dataset to the \`${WAREHOUSE_SCHEMA}\` copy, the way a team moving warehouse would write it. Under the proposal it is valid: a derived dataset is never bound and its query is left as it is. So the metric still reads the \`gasp\` tables. Where they exist it returns their rows, whatever the deployment binds, and where they do not the query fails when it runs. The proposal has no diagnostic for this. \`apply.py\` accepts each deployment and warns once for each table the query names.
+The other conformance cases each have a derived dataset whose query computes the metric. That query names tables (\`FROM gasp.customer\`), and those names are the model's own sources for its base datasets. Several also read \`gasp.period_spine\`, which is no dataset at all, so nothing can bind it. Each deployment here binds every base dataset to the \`${WAREHOUSE_SCHEMA}\` copy, the way a team moving warehouse would write it. Under the proposal it is valid: a derived dataset is never bound and its query is left as it is. So the metric still reads the \`gasp\` tables. Where they exist it returns their rows, whatever the deployment binds, and where they do not the query fails when it runs. Since 2026-12-09 the proposal's stage 2 warns here: once for each table the query reads that is the model's source for a base dataset the deployment binds to another relation. \`apply.py\` accepts each deployment with those warnings. \`gasp.period_spine\` gets none, since it is the same table under every deployment.
 
 | Deployment | Checks | Outcome |
 | --- | --- | --- |

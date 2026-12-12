@@ -1,3 +1,2 @@
 accept
-warn stage 2 [gasp_staged_gasp_ticket_backlog, gasp.period_spine] derived dataset gasp_staged_gasp_ticket_backlog reads gasp.period_spine by name, which is no dataset of the model, so no binding reaches it
 warn stage 2 [gasp_staged_gasp_ticket_backlog, gasp.ticket] derived dataset gasp_staged_gasp_ticket_backlog reads gasp.ticket by name, the model's own source for ticket; the binding of ticket does not reach the query, which still reads gasp.ticket

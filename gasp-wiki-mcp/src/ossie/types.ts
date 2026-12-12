@@ -1,7 +1,7 @@
 /**
  * Apache Ossie (incubating) document shapes, as far as the GASP exporters use
  * them. Mirrors core-spec/ossie-schema.json, ontology/ontology.json and
- * ontology/mapping.json at apache/ossie 7fb92a7 (2026-11-25). Every shape is
+ * ontology/mapping.json at apache/ossie 415b400 (2026-12-12). Every shape is
  * `additionalProperties: false` upstream, so add nothing that is not here.
  */
 
@@ -150,8 +150,32 @@ export function migrateDocument(doc: unknown): number {
       o.primary_key = [...new Set(key)];
       n++;
     }
-    if (Array.isArray(o.dialects)) {
-      for (const d of o.dialects as unknown[]) {
+    // An expression written before apache/ossie #817: `dialects` becomes `nonportable_dialects`, and an
+    // OSSIE_SQL_2026 entry, the portable form of that time, moves into `sql` (the migration #868 states).
+    const legacy = o.dialects;
+    if (Array.isArray(legacy) && legacy.every((d) => typeof d === "object" && d !== null && "expression" in d)) {
+      const entries = legacy as Array<{ dialect?: unknown; expression?: unknown }>;
+      const hasSql = typeof o.sql === "string" && o.sql.trim() !== "";
+      const old = entries.find((d) => sameName(d.dialect, OSSIE_DIALECT));
+      if (old && !hasSql && typeof old.expression === "string") o.sql = old.expression;
+      const rest = entries.filter((d) => d !== old || (hasSql && d.expression !== o.sql));
+      const current = Array.isArray(o.nonportable_dialects) ? (o.nonportable_dialects as unknown[]) : [];
+      delete o.dialects;
+      if (rest.length || current.length) o.nonportable_dialects = [...current, ...rest];
+      n++;
+    }
+    // The ontology document before apache/ossie #850: `ontology` is the list of concepts, each named by `concept`.
+    if (Array.isArray(o.ontology) && !("concepts" in o) && (o.ontology as unknown[]).every((c) => typeof c === "object" && c !== null && "type" in c)) {
+      o.concepts = (o.ontology as Array<Record<string, unknown>>).map((c) => {
+        if (!("concept" in c) || "name" in c) return c;
+        const { concept, ...others } = c;
+        return { name: concept, ...others };
+      });
+      delete o.ontology;
+      n++;
+    }
+    if (Array.isArray(o.nonportable_dialects)) {
+      for (const d of o.nonportable_dialects as unknown[]) {
         if (typeof d !== "object" || d === null) continue;
         const name = (d as { dialect?: unknown }).dialect;
         const known = KNOWN_DIALECTS.find((k) => sameName(name, k));
@@ -199,38 +223,40 @@ export function writeGaspExtension(exts: OssieExtension[] | undefined, value: Re
 export type OssieDataType = "String" | "Integer" | "Decimal" | "Float" | "Boolean" | "Date" | "Time" | "DateTime" | "DateTimeTz" | "Opaque";
 
 /**
- * An expression: `sql` is the portable OSSIE_SQL_2026 form and authoritative upstream;
- * `dialects` carries vendor forms, or the portable one in documents written before
- * `sql` existed. At least one is present. GASP writes `sql` alone (`portable`) and
- * reads either (`expressionText`, `portableEntries`).
+ * An expression: `sql` is the portable OSSIE_SQL_2026 form and the only portable
+ * one. `nonportable_dialects` (renamed from `dialects` by apache/ossie #817)
+ * carries vendor forms, each opaque to the specification, an entry labelled
+ * OSSIE_SQL_2026 included (#868). At least one of the two is present. GASP
+ * writes `sql` alone (`portable`) and reads either (`expressionText`,
+ * `portableEntries`); `migrateDocument` reads the older `dialects` key.
  */
 export interface OssieExpression {
   sql?: string;
-  dialects?: Array<{ dialect: string; expression: string }>;
+  nonportable_dialects?: Array<{ dialect: string; expression: string }>;
 }
 
 /** The expression GASP writes: the portable form alone. */
 export const portable = (sql: string): OssieExpression => ({ sql });
 
-/** The portable text of a field's or metric's expression: `sql` first, else the OSSIE_SQL_2026 dialect entry, else the first entry. */
+/** The text GASP reads for a field's or metric's expression: `sql` first, else the first non-portable entry. */
 export function expressionText(f: { expression: OssieExpression | string }): string | undefined {
   const e = f.expression;
   if (typeof e === "string") return e;
-  return portableSql(e) ?? (e?.dialects?.find((d) => sameName(d.dialect, OSSIE_DIALECT)) ?? e?.dialects?.[0])?.expression;
+  return portableSql(e) ?? e?.nonportable_dialects?.[0]?.expression;
 }
+
+/** True when a non-portable entry is labelled OSSIE_SQL_2026: opaque since apache/ossie #868, so it never stands in for `sql`. */
+export const opaquePortableEntry = (e: OssieExpression | undefined): boolean => (e?.nonportable_dialects ?? []).some((d) => sameName(d?.dialect, OSSIE_DIALECT));
 
 /** The `sql` field when it is a non-empty string; an empty or non-string value is treated as absent. */
 const portableSql = (e: OssieExpression | undefined): string | undefined => (typeof e?.sql === "string" && e.sql.trim() ? e.sql : undefined);
 
-/** Every entry of an expression as dialect and text: `sql` as OSSIE_SQL_2026 first, then the dialect entries it does not supersede. An OSSIE_SQL_2026 entry written in another case comes back under that spelling. */
+/** Every entry of an expression as dialect and text: `sql` as OSSIE_SQL_2026 first, then the non-portable entries. One labelled OSSIE_SQL_2026 is left out: it is opaque and `opaquePortableEntry` names it. */
 export function portableEntries(e: OssieExpression | undefined): Array<{ dialect: string; expression: string }> {
   const out: Array<{ dialect: string; expression: string }> = [];
   const sql = portableSql(e);
   if (sql) out.push({ dialect: OSSIE_DIALECT, expression: sql });
-  for (const d of e?.dialects ?? []) {
-    const portableEntry = sameName(d.dialect, OSSIE_DIALECT);
-    if (!(sql && portableEntry)) out.push(portableEntry ? { ...d, dialect: OSSIE_DIALECT } : d);
-  }
+  for (const d of e?.nonportable_dialects ?? []) if (!sameName(d.dialect, OSSIE_DIALECT)) out.push(d);
   return out;
 }
 
@@ -331,8 +357,9 @@ export interface OssieOntologyRelationship {
   annotations?: OssieAnnotations;
 }
 
+/** A concept of the ontology. Its own name is `name` since apache/ossie #850; `concept` stays the key that refers to one (a role's player, a mapping's target). */
 export interface OssieConcept {
-  concept: string;
+  name: string;
   type: ConceptType;
   description?: string;
   extends?: string[];
@@ -354,7 +381,8 @@ export interface OssieOntology {
   /** Namespace prefix → the IRI it abbreviates, for `iri` values written as `prefix:local` */
   prefixes?: Record<string, string>;
   annotations?: OssieAnnotations;
-  ontology: OssieConcept[];
+  /** The concepts, under the key apache/ossie #850 renamed from `ontology`; `migrateDocument` reads the older form. */
+  concepts: OssieConcept[];
 }
 
 // ── mapping (ontology/mapping.json) ──────────────────────────────────────────

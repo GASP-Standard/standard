@@ -25,9 +25,10 @@ export const OST_FILE = "case.ost";
 
 /**
  * Digits after the point `ost` writes a double with, so a result does not turn
- * on the last bit of a division. Six is the most the runner at `7fb92a7` writes
- * every value with: from seven it prints a zero as `0E-7` (Python's text for a
- * zero decimal with that exponent).
+ * on the last bit of a division. Six was the most the runner at `7fb92a7` wrote
+ * every value with: from seven it printed a zero as `0E-7` (Python's text for a
+ * zero decimal with that exponent). apache/ossie #851 fixed that and six stays,
+ * so the expected output of every case is unchanged.
  */
 export const OST_DOUBLE_DIGITS = 6;
 

@@ -19,18 +19,13 @@ import type {
   OssieReferentMapping,
   OssieSemanticModel,
 } from "./types.js";
-import { extensionData, GASP_VENDOR, OSSIE_DIALECT, portableEntries, sameName } from "./types.js";
+import { extensionData, GASP_VENDOR, opaquePortableEntry, OSSIE_DIALECT, portableEntries, sameName } from "./types.js";
 import { isSourceRef, refsIn, scopedMetrics, stripLiterals } from "./scope.js";
 import type { ValidateFunction } from "ajv";
 import { formatSchemaError, newAjv } from "../tools.js";
 
 const BUILT_INS = new Set(["Any", "Boolean", "Date", "DateTime", "Decimal", "Float", "Integer", "String"]);
 
-/** True when an expression carries both `sql` and an OSSIE_SQL_2026 dialect entry with different text (the validator warns on the same). */
-function supersededDiffers(e: { sql?: string; dialects?: Array<{ dialect: string; expression: string }> } | undefined): boolean {
-  if (typeof e?.sql !== "string" || !e.sql.trim()) return false;
-  return (e.dialects ?? []).some((d) => sameName(d.dialect, OSSIE_DIALECT) && d.expression !== e.sql);
-}
 
 function dupes(names: string[]): string[] {
   const seen = new Set<string>();
@@ -40,7 +35,7 @@ function dupes(names: string[]): string[] {
 }
 
 function concepts(ont: OssieOntology): Map<string, OssieConcept> {
-  return new Map(ont.ontology.map((c) => [c.concept, c]));
+  return new Map(ont.concepts.map((c) => [c.name, c]));
 }
 
 /** The schemes upstream reads as a full IRI when no `//` follows (validation/validate.py, `URI_SCHEMES`). */
@@ -62,19 +57,19 @@ function checkOntology(ont: OssieOntology, p: string[]): void {
   for (const [prefix, iri] of Object.entries(prefixes)) {
     if (typeof iri !== "string" || !/^[A-Za-z][A-Za-z0-9+.-]*:/.test(iri) || /\s/.test(iri)) p.push(`Ontology: prefix "${prefix}" does not abbreviate an absolute IRI`);
   }
-  for (const d of dupes(ont.ontology.map((c) => c.concept))) p.push(`Ontology: concept name "${d}" is declared more than once`);
+  for (const d of dupes(ont.concepts.map((c) => c.name))) p.push(`Ontology: concept name "${d}" is declared more than once`);
   const known = (n: string) => BUILT_INS.has(n) || byName.has(n);
 
-  for (const c of ont.ontology) {
+  for (const c of ont.concepts) {
     const undeclared = undeclaredPrefix(c.iri, prefixes);
-    if (undeclared !== undefined) p.push(`Ontology: concept "${c.concept}" iri uses undeclared prefix "${undeclared}"`);
+    if (undeclared !== undefined) p.push(`Ontology: concept "${c.name}" iri uses undeclared prefix "${undeclared}"`);
     for (const e of c.extends ?? []) {
       if (!known(e)) {
-        p.push(`Ontology: concept "${c.concept}" extends unknown concept "${e}"`);
+        p.push(`Ontology: concept "${c.name}" extends unknown concept "${e}"`);
         continue;
       }
       if (c.type === "EntityType" && byName.get(e)?.type !== "EntityType" && e !== "Any") {
-        p.push(`Ontology: entity type "${c.concept}" extends "${e}", which is not an entity type`);
+        p.push(`Ontology: entity type "${c.name}" extends "${e}", which is not an entity type`);
       }
     }
     if (c.type === "ValueType") {
@@ -87,21 +82,21 @@ function checkOntology(ont: OssieOntology, p: string[]): void {
         const ext = k.extends ?? [];
         return ext.length > 0 && ext.every((x) => walk(x, seen));
       };
-      if (!walk(c.concept, new Set())) {
-        p.push(`Ontology: value type "${c.concept}" does not extend a value type chain ending in a built-in type`);
+      if (!walk(c.name, new Set())) {
+        p.push(`Ontology: value type "${c.name}" does not extend a value type chain ending in a built-in type`);
       }
     }
     const relNames = new Set((c.relationships ?? []).map((r) => r.name));
     for (const id of c.identify_by ?? []) {
-      if (!relNames.has(id)) p.push(`Ontology: concept "${c.concept}" identify_by names unknown relationship "${id}"`);
+      if (!relNames.has(id)) p.push(`Ontology: concept "${c.name}" identify_by names unknown relationship "${id}"`);
     }
     for (const r of c.relationships ?? []) {
-      const where = `${c.concept}.${r.name}`;
+      const where = `${c.name}.${r.name}`;
       const relUndeclared = undeclaredPrefix(r.iri, prefixes);
       if (relUndeclared !== undefined) p.push(`Ontology: relationship "${where}" iri uses undeclared prefix "${relUndeclared}"`);
       const roles = r.roles ?? [];
-      const seen = new Set<string>([c.concept]);
-      const tokens = [`{${c.concept}}`];
+      const seen = new Set<string>([c.name]);
+      const tokens = [`{${c.name}}`];
       roles.forEach((role, i) => {
         if (!known(role.concept)) p.push(`Ontology: relationship "${where}" role ${i + 2} plays unknown concept "${role.concept}"`);
         if (seen.has(role.concept) && !role.name) {
@@ -158,7 +153,7 @@ function checkModel(model: OssieSemanticModel, p: string[], v?: ExtensionValidat
       if (!portableEntries(f.expression).some((d) => d.dialect === OSSIE_DIALECT)) {
         p.push(`Model: field "${ds.name}.${f.name}" has no ${OSSIE_DIALECT} expression`);
       }
-      if (supersededDiffers(f.expression)) p.push(`Model: field "${ds.name}.${f.name}" has an ${OSSIE_DIALECT} dialect entry that differs from its sql; the sql is authoritative and the entry is dead text`);
+      if (opaquePortableEntry(f.expression)) p.push(`Model: field "${ds.name}.${f.name}" has an ${OSSIE_DIALECT} entry in nonportable_dialects, which is opaque there; the top-level sql is the only portable form`);
       checkExt(f.nonportable_extensions, `field "${ds.name}.${f.name}"`, p, v && { doc: "Model", undefinedOn: "field" });
     }
     checkExt(ds.nonportable_extensions, `dataset "${ds.name}"`, p, v && { doc: "Model", validate: v.Dataset });
@@ -232,7 +227,7 @@ function checkMetric(m: OssieMetric, home: OssieDataset | undefined, datasets: M
   const who = home ? `metric "${home.name}.${m.name}"` : `metric "${m.name}"`;
   const dialects = portableEntries(m.expression);
   if (!dialects.some((d) => d.dialect === OSSIE_DIALECT)) p.push(`Model: ${who} has no ${OSSIE_DIALECT} expression`);
-  if (supersededDiffers(m.expression)) p.push(`Model: ${who} has an ${OSSIE_DIALECT} dialect entry that differs from its sql; the sql is authoritative and the entry is dead text`);
+  if (opaquePortableEntry(m.expression)) p.push(`Model: ${who} has an ${OSSIE_DIALECT} entry in nonportable_dialects, which is opaque there; the top-level sql is the only portable form`);
   for (const d of dialects) {
     if (d.expression.includes("{{")) p.push(`Model: ${who} (${d.dialect}) contains a "{{" placeholder`);
     if (d.dialect !== OSSIE_DIALECT) continue;
