@@ -264,7 +264,7 @@ export async function buildConformance(opts: { ost?: "keep" | "run" } = {}): Pro
     dataIndex[ds] = { rows: slices[ds].rows.length, slice: slices[ds].note };
   }
   for (const c of cases) {
-    files[`cases/${c.id}/model.ossie.yaml`] = ossieYaml(c.model);
+    files[`cases/${c.id}/model.ossie.yaml`] = ossieYaml(c.model, "npm run conformance");
     files[`cases/${c.id}/reference.postgres.sql`] = referenceSql(c);
     files[`cases/${c.id}/expected.sql`] = expectedSql(c, expected[c.id]);
     if (c.readings.length) files[`cases/${c.id}/readings.sql`] = readingsSql(c, readings[c.id]);

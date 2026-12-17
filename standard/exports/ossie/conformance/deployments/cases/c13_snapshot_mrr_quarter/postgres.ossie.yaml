@@ -3,7 +3,7 @@ version: 0.3.0.dev0
 name: gasp_conformance_c13_snapshot_mrr_quarter
 description: 'GASP conformance case c13_snapshot_mrr_quarter: a sum over a snapshot dataset for a quarter, read on the last snapshot date of the quarter. The metric gasp_mrr is a direct OSSIE_SQL_2026 expression over subscription, a snapshot dataset with one row per entity per snapshot date. GASP evaluates it on the last snapshot date of the period. Formula: sum(field.mrr where field.subscription_status = ''active'') at period_end'
 ai_context:
-  instructions: Evaluate gasp_mrr for the period 2026-04-01 to 2026-06-30 over the tables in ../../data/ and compare with expected.sql.
+  instructions: Evaluate gasp_mrr for the period 2026-04-01 to 2026-06-30. case.ost beside this file creates the tables, runs the query and holds the expected rows.
 datasets:
 - name: subscription
   source: SELECT "auto_renewed" AS auto_renewed, "contract_end" AS contract_end, "contract_start" AS contract_start, "customer_id" AS customer_id, "forecast_renewal_amount" AS forecast_renewal_amount, "plan_id" AS plan_id, "mrr" AS mrr, "mrr_end" AS mrr_end, "mrr_start" AS mrr_start, "renewal_amount" AS renewal_amount, "renewal_complete_date" AS renewal_complete_date, "renewal_notified_on_time" AS renewal_notified_on_time, "renewal_trigger_date" AS renewal_trigger_date, "renewed" AS renewed, "renewable" AS renewable, "segment" AS segment, "snapshot_date" AS snapshot_date, "subscription_id" AS subscription_id, "subscription_status" AS subscription_status FROM "gasp"."subscription"

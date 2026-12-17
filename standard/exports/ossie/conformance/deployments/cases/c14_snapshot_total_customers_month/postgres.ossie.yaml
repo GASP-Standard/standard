@@ -3,7 +3,7 @@ version: 0.3.0.dev0
 name: gasp_conformance_c14_snapshot_total_customers_month
 description: 'GASP conformance case c14_snapshot_total_customers_month: a distinct count over a snapshot dataset for a month, read on the last snapshot date of the month. The metric gasp_total_customers is a direct OSSIE_SQL_2026 expression over customer, a snapshot dataset with one row per entity per snapshot date. GASP evaluates it on the last snapshot date of the period. Formula: count_distinct(field.customer_id where field.customer_status = ''active'') at period_end'
 ai_context:
-  instructions: Evaluate gasp_total_customers for the period 2026-06-01 to 2026-06-30 over the tables in ../../data/ and compare with expected.sql.
+  instructions: Evaluate gasp_total_customers for the period 2026-06-01 to 2026-06-30. case.ost beside this file creates the tables, runs the query and holds the expected rows.
 datasets:
 - name: customer
   source: SELECT "acquisition_date" AS acquisition_date, "activation_date" AS activation_date, "composite_score" AS composite_score, "criteria_met" AS criteria_met, "csm_id" AS csm_id, "customer_id" AS customer_id, "customer_status" AS customer_status, "last_active_date" AS last_active_date, "onboarding_completion_date" AS onboarding_completion_date, "qbr_completed" AS qbr_completed, "qbr_due" AS qbr_due, "segment" AS segment, "snapshot_date" AS snapshot_date, "upgrade_eligible" AS upgrade_eligible FROM "gasp"."customer"

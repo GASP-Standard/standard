@@ -9,6 +9,9 @@ import type { Metric, Definition, RelationshipNode } from "./types.js";
 
 export const SITE = "https://gaspwiki.com";
 
+/** The public repository of the standard and the MCP package (the mirror). */
+export const REPOSITORY = "https://github.com/GASP-Standard/standard";
+
 /**
  * A page address ends in a slash, placed before any query or fragment: the site
  * answers the slashless form with a redirect. A file (a last segment with an

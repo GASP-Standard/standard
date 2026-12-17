@@ -26,7 +26,9 @@
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { join, posix } from "node:path";
-import { slashed } from "./urls.js";
+import { REPOSITORY, slashed } from "./urls.js";
+
+export { REPOSITORY };
 
 export interface Edition {
   /** Year and month of the cut, "2026.12". */
@@ -45,7 +47,6 @@ export interface Edition {
 
 export const EDITION_NAME = /^\d{4}\.(0[1-9]|1[0-2])$/;
 export const SITE = "https://gaspwiki.com";
-export const REPOSITORY = "https://github.com/GASP-Standard/standard";
 
 /** The Markdown files of the standard in the order the document prints them. */
 export const EDITION_FILES = [

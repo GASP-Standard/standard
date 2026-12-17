@@ -53,8 +53,21 @@ describe("Ossie conformance set", async () => {
     }
   });
 
+  // A case model travels without the rest of the set (the examples in apache/ossie #773 carry
+  // model.ossie.yaml and case.ost alone), so it points at nothing else and names where it came from.
+  it("each case model's instructions name the case script beside it and its header names the public repository", () => {
+    const ids: string[] = JSON.parse(files["manifest.json"]).cases.map((c: { id: string }) => c.id);
+    for (const id of ids) {
+      const text = files[`cases/${id}/model.ossie.yaml`];
+      expect(parse(text).ai_context.instructions, id).toContain("case.ost beside this file");
+      expect(files[`cases/${id}/case.ost`], id).toBeTruthy();
+      expect(text, id).not.toMatch(/\.\.\/|expected\.sql/);
+      expect(text.split("\n")[0], id).toBe("# Generated from the GASP Standard (https://gaspwiki.com) by `npm run conformance` in gasp-wiki-mcp (https://github.com/GASP-Standard/standard). Do not edit; edit /standard/ and re-run.");
+    }
+  });
+
   const m: ConformanceManifest = JSON.parse(files["manifest.json"]);
-  const byId = (part: string) => m.cases.find((c) => c.id.includes(part))!;
+  const byId =(part: string) => m.cases.find((c) => c.id.includes(part))!;
   const reading = (part: string, name: string) => byId(part).readings?.find((r) => r.name === name);
 
   it("the snapshot cases give the closing value and name the wrong ones", () => {

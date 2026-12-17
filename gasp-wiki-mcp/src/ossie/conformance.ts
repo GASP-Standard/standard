@@ -206,7 +206,7 @@ export function buildConformanceCases(data: StandardData, exp: OssieExport, spec
       version: OSSIE_VERSION,
       name: `gasp_conformance_${id}`,
       description: `GASP conformance case ${id}: ${construct}. The metric ${metric.name} is staged because its formula needs "${reason}", which OSSIE_SQL_2026 cannot state; ${c.cohortTable ? `the staged dataset ${staged.name} carries the compiled SQL, one row per cohort member per period, and the metric's expression sums it` : "its staged dataset carries the compiled SQL"}. Formula: ${formula}`,
-      ai_context: { instructions: `Evaluate ${metric.name} for the period ${period.start} to ${period.end} (one row of gasp.period_spine) over the tables in ../../data/ and compare with expected.sql.` },
+      ai_context: { instructions: `Evaluate ${metric.name} for the period ${period.start} to ${period.end} (one row of gasp.period_spine). case.ost beside this file creates the tables, runs the query and holds the expected rows.` },
       datasets: placed.datasets,
       ...(placed.metrics.length ? { metrics: placed.metrics } : {}),
     };

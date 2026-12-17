@@ -10,6 +10,7 @@ import { exportModel } from "./model.js";
 import { exportMapping } from "./mapping.js";
 import { checkExport } from "./check.js";
 import type { StandardData } from "../types.js";
+import { REPOSITORY } from "../urls.js";
 import type { OssieExport } from "./types.js";
 
 export function exportOssie(data: StandardData): OssieExport {
@@ -21,7 +22,9 @@ export function exportOssie(data: StandardData): OssieExport {
   return { ontology, model, mapping, coverage };
 }
 
-const HEADER = "# Generated from the GASP Standard (https://gaspwiki.com) by `npm run derive` in gasp-wiki-mcp. Do not edit; edit /standard/ and re-run.\n";
+/** The generated-file header, naming the command that writes the file and the public repository that holds it. */
+const header = (command: string): string =>
+  `# Generated from the GASP Standard (https://gaspwiki.com) by \`${command}\` in gasp-wiki-mcp (${REPOSITORY}). Do not edit; edit /standard/ and re-run.\n`;
 
 /**
  * YAML text for one document, with the generated-file header. The upstream
@@ -32,10 +35,10 @@ const HEADER = "# Generated from the GASP Standard (https://gaspwiki.com) by `np
  * is a lone `=`, the 1.1 value tag PyYAML's safe loader cannot construct. The
  * text reads the same under 1.1 and 1.2.
  */
-export function ossieYaml(doc: unknown): string {
+export function ossieYaml(doc: unknown, command = "npm run derive"): string {
   const yaml = new Document(doc, { aliasDuplicateObjects: false, compat: "yaml-1.1" });
   visit(yaml, { Scalar(_key, node) { if (node.value === "=") node.type = "QUOTE_DOUBLE"; } });
-  return HEADER + yaml.toString({ lineWidth: 0 });
+  return header(command) + yaml.toString({ lineWidth: 0 });
 }
 
 export { exportOntology, exportModel, exportMapping, checkExport };

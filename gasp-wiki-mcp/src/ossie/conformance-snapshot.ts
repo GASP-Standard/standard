@@ -155,7 +155,7 @@ export function buildSnapshotCases(data: StandardData, exp: OssieExport, offset:
       version: OSSIE_VERSION,
       name: `gasp_conformance_${id}`,
       description: `GASP conformance case ${id}: ${construct}. The metric ${metric.name} is a direct OSSIE_SQL_2026 expression over ${names.join(" and ")}, a snapshot dataset with one row per entity per snapshot date. GASP evaluates it on the last snapshot date of the period. Formula: ${formula}`,
-      ai_context: { instructions: `Evaluate ${metric.name} for the period ${period.start} to ${period.end} over the tables in ../../data/ and compare with expected.sql.` },
+      ai_context: { instructions: `Evaluate ${metric.name} for the period ${period.start} to ${period.end}. case.ost beside this file creates the tables, runs the query and holds the expected rows.` },
       datasets: placed.datasets,
       ...(placed.metrics.length ? { metrics: placed.metrics } : {}),
     };
