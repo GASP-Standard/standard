@@ -25,6 +25,10 @@
  * adds movements has a value in a period where one movement had no event;
  * avg, min, max and percentiles over no rows stay NULL, as does a ratio over a
  * zero denominator (NULLIF).
+ * `each(expr)` under a cohort sums expr over the cohort's members, each aggregate
+ * in it correlated on one member's key:
+ *   (SELECT COALESCE(SUM(<expr for _m.<key>>), 0) FROM (SELECT DISTINCT <key> ... the cohort) _m)
+ * A cohort table column holds one member already, so there each(expr) is expr.
  * `ctx.dialect` picks another spelling for the warehouse-specific constructs
  * (date shifts and differences, the double cast, percentiles): src/dialect.ts.
  *
@@ -404,6 +408,15 @@ class Compiler {
       case "total":
         if (!scope.breakdown) throw new CompileError(`total() outside a breakdown (in ${scope.path.join(" -> ")})`);
         return this.expr(n.arg, { ...scope, total: true });
+      case "each": {
+        if (scope.member) return this.expr(n.arg, scope); // a cohort table column: one member already
+        if (!scope.cohort) throw new CompileError(`each() outside over cohort (in ${scope.path.join(" -> ")})`);
+        if (scope.breakdown) throw new CompileError(`each() under a breakdown (in ${scope.path.join(" -> ")}): the members are not grouped yet`);
+        const key = scope.cohort.key;
+        const keyDs = this.keyDataset(key);
+        const inner = this.expr(n.arg, { ...scope, member: `_m.${key}` });
+        return `(SELECT COALESCE(SUM(${inner}), 0) FROM (SELECT DISTINCT ${this.ph(key, keyDs)} AS ${key} FROM {{_table:${keyDs}}} WHERE ${this.cohortWhere(scope, false)}) _m)`;
+      }
       case "agg": case "percentile": return this.aggregate(n, scope);
     }
   }
@@ -434,7 +447,7 @@ class Compiler {
       case "binary": case "logic": case "compare": this.fieldsIn(n.left, out); this.fieldsIn(n.right, out); break;
       case "in": this.fieldsIn(n.arg, out); n.values.forEach((v) => this.fieldsIn(v, out)); break;
       case "scalar": n.args.forEach((a) => this.fieldsIn(a, out)); break;
-      case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": this.fieldsIn(n.arg, out); break;
+      case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": this.fieldsIn(n.arg, out); break;
       case "agg": case "percentile":
         this.fieldsIn(n.arg, out);
         if (n.kind === "agg") n.more?.forEach((m) => this.fieldsIn(m, out));
@@ -541,22 +554,8 @@ class Compiler {
     } else if (scope.cohort && (this.ctx.fields[scope.cohort.key]?.datasets ?? []).includes(ds)) {
       const key = scope.cohort.key;
       const keyDs = this.keyDataset(key);
-      this.datasets.add(keyDs);
-      const kmeta = this.ctx.datasets[keyDs];
-      const ks: Scope = { ...scope, dataset: keyDs };
-      // The cohort's own condition is read on the key's dataset at the cohort point (the deals in commit then).
-      const cond = scope.cohort.where;
-      const condFields = cond ? analyzeFormula({ expr: cond }).fieldRefs : [];
-      const off = condFields.filter((id) => !(this.ctx.fields[id]?.datasets ?? []).includes(keyDs));
-      if (off.length) throw new CompileError(`Cohort condition reads ${off.map((id) => `field.${id}`).join(", ")}, which the '${keyDs}' dataset does not carry`);
-      // The members are the keys the dataset counts as active on that day. A condition on the field of
-      // that rule states the membership itself (the users dormant then), so the rule is left out.
-      const rule = kmeta.activeWhen ? parseFormula(kmeta.activeWhen).expr : undefined;
-      const restated = !!rule && analyzeFormula({ expr: rule }).fieldRefs.some((id) => condFields.includes(id));
-      const active = rule && !restated ? ` AND ${this.expr(rule, ks)}` : "";
       if (byMember) this.memberDataset = keyDs;
-      const narrowed = (cond ? ` AND ${this.expr(cond, ks)}` : "") + (byMember ? ` AND ${this.ph(bd!.field!, keyDs)} = _d.${bd!.column}` : "");
-      where.push(`${this.ph(key, ds)} IN (SELECT ${this.ph(key, keyDs)} FROM {{_table:${keyDs}}} WHERE ${this.onDay(this.ph(kmeta.date, keyDs), this.bound(scope.cohort.point, { ...scope, shift: [] }), this.type(kmeta.date) === "timestamp")}${active}${narrowed})`);
+      where.push(`${this.ph(key, ds)} IN (SELECT ${this.ph(key, keyDs)} FROM {{_table:${keyDs}}} WHERE ${this.cohortWhere(scope, byMember)})`);
     }
     if (tuple) {
       // Distinct tuples: COUNT(DISTINCT a) ignores nulls, so a tuple with a null part is not counted either.
@@ -564,6 +563,32 @@ class Compiler {
       return `(SELECT COUNT(*) FROM (SELECT DISTINCT ${tuple.join(", ")} FROM {{_table:${ds}}} WHERE ${where.join(" AND ")}) _pairs)`;
     }
     return `(SELECT ${agg} FROM {{_table:${ds}}}${where.length ? ` WHERE ${where.join(" AND ")}` : ""})`;
+  }
+
+  /**
+   * The rows of the key's dataset that are the cohort's members: the day of the
+   * cohort point, the dataset's active rule and the cohort's own condition, and
+   * with `byMember` the breakdown value the member holds then.
+   */
+  private cohortWhere(scope: Scope, byMember: boolean): string {
+    const cohort = scope.cohort!;
+    const keyDs = this.keyDataset(cohort.key);
+    this.datasets.add(keyDs);
+    const kmeta = this.ctx.datasets[keyDs];
+    const ks: Scope = { ...scope, dataset: keyDs, member: undefined };
+    // The cohort's own condition is read on the key's dataset at the cohort point (the deals in commit then).
+    const cond = cohort.where;
+    const condFields = cond ? analyzeFormula({ expr: cond }).fieldRefs : [];
+    const off = condFields.filter((id) => !(this.ctx.fields[id]?.datasets ?? []).includes(keyDs));
+    if (off.length) throw new CompileError(`Cohort condition reads ${off.map((id) => `field.${id}`).join(", ")}, which the '${keyDs}' dataset does not carry`);
+    // The members are the keys the dataset counts as active on that day. A condition on the field of
+    // that rule states the membership itself (the users dormant then), so the rule is left out.
+    const rule = kmeta.activeWhen ? parseFormula(kmeta.activeWhen).expr : undefined;
+    const restated = !!rule && analyzeFormula({ expr: rule }).fieldRefs.some((id) => condFields.includes(id));
+    const active = rule && !restated ? ` AND ${this.expr(rule, ks)}` : "";
+    const bd = scope.breakdown;
+    const narrowed = (cond ? ` AND ${this.expr(cond, ks)}` : "") + (byMember ? ` AND ${this.ph(bd!.field!, keyDs)} = _d.${bd!.column}` : "");
+    return `${this.onDay(this.ph(kmeta.date, keyDs), this.bound(cohort.point, { ...scope, shift: [] }), this.type(kmeta.date) === "timestamp")}${active}${narrowed}`;
   }
 
   /** True when a breakdown by `field` under `cohort` groups the cohort's members: the key's dataset carries the field. */

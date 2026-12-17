@@ -130,7 +130,7 @@
       "formula": "(metric.mrr at period_start - metric.contraction_mrr - metric.churned_mrr) / metric.mrr at period_start over cohort(field.customer_id, period_start)",
       "unit": "percent",
       "variants": {
-        "per_customer": "sum(min(field.mrr_end, field.mrr_start)) / sum(field.mrr_start) over cohort(field.customer_id, period_start)",
+        "per_customer": "each(min(metric.mrr at period_end, metric.mrr at period_start)) / metric.mrr at period_start over cohort(field.customer_id, period_start)",
         "adjusted": "(metric.mrr at period_start - sum(field.mrr_change where ((field.change_nature = 'temporary' and field.event_type in ('new', 'expansion', 'reactivation')) or (field.change_nature = 'scheduled_reversal' and field.event_type in ('contraction', 'churn')))) at period_start + sum(field.mrr_change where field.event_type in ('contraction', 'churn') and field.change_nature = 'permanent')) / (metric.mrr at period_start - sum(field.mrr_change where ((field.change_nature = 'temporary' and field.event_type in ('new', 'expansion', 'reactivation')) or (field.change_nature = 'scheduled_reversal' and field.event_type in ('contraction', 'churn')))) at period_start) over cohort(field.customer_id, period_start)"
       },
       "breakdowns": {

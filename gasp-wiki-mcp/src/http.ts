@@ -44,6 +44,10 @@
  * `WORKSPACE_AUDIENCE` (the `aud` a token must carry, unchecked when unset),
  * `WORKSPACE_RESOURCE` (default https://mcp.koinedata.com/mcp) and
  * `WORKSPACE_DATABASE_CA` (the database's CA certificate in PEM).
+ *
+ * `OPENAI_APPS_CHALLENGE` holds the token OpenAI's plugin portal issues to
+ * prove the endpoint's domain. When set, `/.well-known/openai-apps-challenge`
+ * answers it as plain text and nothing else; unset, the path is a 404.
  */
 import { createServer as createHttp, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import { realpathSync } from "node:fs";
@@ -68,9 +72,14 @@ export interface HttpOptions {
   heavyConcurrency?: number;
   /** GASP Workspace; unset, nothing asks for a token and the workspace tools are not served. */
   workspace?: WorkspaceOptions;
+  /** The domain verification token from OpenAI's plugin portal, served at `OPENAI_CHALLENGE_PATH`; unset, that path is a 404. */
+  openaiChallenge?: string;
   /** Where tool call records go; default one JSON line each on stderr. */
   onToolCall?: (record: ToolCallRecord) => void;
 }
+
+/** Where OpenAI's plugin portal reads the domain verification token. */
+export const OPENAI_CHALLENGE_PATH = "/.well-known/openai-apps-challenge";
 
 /** GASP Workspace from the environment, or undefined when `WORKSPACE_DATABASE_URL` or `WORKSPACE_ISSUER` is unset. */
 export function workspaceFromEnv(env: NodeJS.ProcessEnv): WorkspaceOptions | undefined {
@@ -215,6 +224,11 @@ export function startHttpServer(options: HttpOptions = {}): Server {
       res.end(JSON.stringify(protectedResourceMetadata(ws)));
       return;
     }
+    if (req.method === "GET" && url.pathname === OPENAI_CHALLENGE_PATH && options.openaiChallenge) {
+      res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" });
+      res.end(options.openaiChallenge);
+      return;
+    }
     if (req.method === "GET" && (url.pathname === "/" || url.pathname === "/health")) {
       res.writeHead(200, { "Content-Type": "application/json", ...CORS });
       res.end(JSON.stringify({ name: "gasp-standard", version: PKG_VERSION, tools: toolCount(!!ws), endpoint: path, documentation: "https://gaspwiki.com/v1/tools/" }));
@@ -252,6 +266,7 @@ if (invokedDirectly) {
     maxBodyBytes: num(process.env.MCP_MAX_BODY_BYTES, 1_048_576),
     heavyConcurrency: num(process.env.MCP_HEAVY_CONCURRENCY, 2),
     workspace,
+    openaiChallenge: process.env.OPENAI_APPS_CHALLENGE?.trim() || undefined,
   });
   server.on("listening", () => console.error(`[gasp-standard-mcp-http] ${PKG_VERSION}: ${toolCount(!!workspace)} tools on port ${port}${path}${workspace ? `, GASP Workspace on (issuer ${workspace.issuer})` : ""}`));
   const stop = () => server.close(() => process.exit(0));

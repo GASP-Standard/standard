@@ -4,6 +4,20 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-13
+
+### Added
+
+- **The hosted server answers OpenAI's domain verification.** With `OPENAI_APPS_CHALLENGE` set, `gasp-standard-mcp-http` serves the token as plain text at `/.well-known/openai-apps-challenge`, the address OpenAI's plugin portal reads to prove who runs an endpoint. Unset, the path is a 404 as before.
+- **The plugin package for ChatGPT**, in `openai-plugin/` beside the source: the listing, the server entry and the review cases the portal takes as a ZIP (`npm run openai-plugin`). It is outside the npm tarball.
+- **`each(expr)` in the formula grammar.** Under `over cohort` it reads `expr` for one member of the cohort at a time and sums the results, for a per-member value that does not add up row by row.
+
+### Changed
+
+- **Breaking: per-customer Gross Revenue Retention compares each customer's MRR on the first and the last day of the period** (`DECISIONS.md` 2026-12-16). The `per_customer` variant of `grr` was `sum(min(field.mrr_end, field.mrr_start)) / sum(field.mrr_start)` and is `each(min(metric.mrr at period_end, metric.mrr at period_start)) / metric.mrr at period_start`, both over the customers active on the first day. It read `mrr_start` and `mrr_end` off each subscription row, which on a daily snapshot hold the day before and the day itself, so it never saw a loss across the period and read 100%. It now gives the standard's cohort method: the sum of each customer's lesser of beginning and current MRR over beginning MRR. On the synthetic data it reads 95.7%, 98.9% and 95.9% for April, May and June 2026, where it read 100% in each.
+- **Breaking: the Ossie cohort table `gasp_account_cohorts` loses the column `mrr_start`**, and `retained_mrr` holds each customer's lesser of opening and closing MRR. Per-customer GRR divides by `opening_mrr`. No conformance expected value moves.
+- **`mrr_start` and `mrr_end` are read by no formula.** The MRR continuity check still reads `mrr_start`. Both fields stay in the ontology and the adapter format for now. Their descriptions said "MRR at period start" and "MRR at period end", the reading that led the variant astray, and now say what a snapshot holds: `mrr_start` the subscription's MRR on its previous snapshot and `mrr_end` its MRR on the snapshot's date, equal to `mrr`.
+
 ## [1.29.0] - 2026-12-12
 
 ### Added

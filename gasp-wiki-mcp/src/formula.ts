@@ -24,6 +24,7 @@
  *              | "window" "(" expr "," number unit ")"   the n units ending at the period end (or the `at` point)
  *              | "all_time" "(" expr ")"                 no period filter; the where clause bounds the rows itself
  *              | "total" "(" expr ")"                    inside a breakdown: the whole population, not grouped
+ *              | "each" "(" expr ")"                     under over cohort: expr for each member, summed
  *   agg       := sum | count | count_distinct | avg | min | max | median
  *   point     := period_start | period_end
  *   unit      := day | week | month | quarter | year
@@ -64,6 +65,12 @@
  * Accuracy follows the deals in commit when the period opened). A condition on
  * the field of the active rule states the membership itself and replaces the
  * rule (Resurrection Rate follows the users dormant when the period opened).
+ * `each(expr)` under `over cohort` reads `expr` for one member of the cohort at a
+ * time, every aggregate in it restricted to that member's rows, and sums the
+ * results over the members. It is how a per-member value that does not add up
+ * row by row enters a formula: per-customer Gross Revenue Retention sums each
+ * customer's lesser of opening and closing MRR,
+ * `each(min(metric.mrr at period_end, metric.mrr at period_start))`.
  * `lag` and `cohort` mark metrics that need a staged dataset to run as a single
  * Ossie aggregate.
  */
@@ -94,6 +101,7 @@ export type Node =
   | { kind: "window"; arg: Node; n: number; unit: LagUnit }
   | { kind: "all_time"; arg: Node }
   | { kind: "total"; arg: Node }
+  | { kind: "each"; arg: Node }
   | { kind: "at"; arg: Node; point: Point }
   | { kind: "compare"; op: "=" | "!=" | "<" | "<=" | ">" | ">="; left: Node; right: Node }
   | { kind: "in"; arg: Node; values: Node[]; negated: boolean }
@@ -280,7 +288,7 @@ export function parseFormula(src: string): Formula {
       expectOp(")");
       return { kind: fn, arg, n: Number(n.v), unit: unit.v as LagUnit };
     }
-    if (fn === "all_time" || fn === "total") {
+    if (fn === "all_time" || fn === "total" || fn === "each") {
       const arg = expr();
       expectOp(")");
       return { kind: fn, arg };
@@ -431,7 +439,7 @@ export function analyzeFormula(f: Formula): FormulaAnalysis {
         point = outer;
         return;
       }
-      case "to_date": case "window": case "all_time": case "total": walk(n.arg, neg, role, div); return;
+      case "to_date": case "window": case "all_time": case "total": case "each": walk(n.arg, neg, role, div); return;
       case "compare": walk(n.left, false, role, div); walk(n.right, false, role, div); return;
       case "in": walk(n.arg, false, role, div); n.values.forEach((v) => walk(v, false, role, div)); return;
       case "isnull": case "not": walk(n.arg, false, role, div); return;
@@ -477,7 +485,7 @@ export function hasAggregate(n: Node): boolean {
     case "binary": case "logic": case "compare": return hasAggregate(n.left) || hasAggregate(n.right);
     case "in": return hasAggregate(n.arg) || n.values.some(hasAggregate);
     case "scalar": return n.args.some(hasAggregate);
-    case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": return hasAggregate(n.arg);
+    case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": return hasAggregate(n.arg);
     default: return false;
   }
 }
@@ -489,7 +497,7 @@ export function hasMetric(n: Node): boolean {
     case "binary": case "logic": case "compare": return hasMetric(n.left) || hasMetric(n.right);
     case "in": return hasMetric(n.arg) || n.values.some(hasMetric);
     case "scalar": return n.args.some(hasMetric);
-    case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": return hasMetric(n.arg);
+    case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": return hasMetric(n.arg);
     default: return false;
   }
 }
@@ -497,8 +505,11 @@ export function hasMetric(n: Node): boolean {
 export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
   const errors: string[] = [];
   const isBool = (n: Node) => ["compare", "in", "isnull", "logic", "not"].includes(n.kind);
+  let inEach = false;
+  let sawEach = false;
 
   const walk = (n: Node, inAgg: boolean): void => {
+    if (n.kind === "each") sawEach = true;
     switch (n.kind) {
       case "metric":
         if (!ctx.metrics.has(n.id)) errors.push(`Unknown metric 'metric.${n.id}'`);
@@ -540,6 +551,14 @@ export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
         if (inAgg) errors.push("total() cannot appear inside an aggregate");
         else if (!hasAggregate(n.arg) && !hasMetric(n.arg)) errors.push("total() must wrap an aggregate or a metric");
         walk(n.arg, inAgg); return;
+      case "each":
+        if (inAgg) errors.push("each() cannot appear inside an aggregate");
+        else if (!hasAggregate(n.arg) && !hasMetric(n.arg)) errors.push("each() must wrap an aggregate or a metric");
+        if (inEach) errors.push("each() cannot appear inside each()");
+        inEach = true;
+        walk(n.arg, inAgg);
+        inEach = false;
+        return;
       case "neg": case "lag": case "at": case "to_date": case "isnull": walk(n.arg, inAgg); return;
       case "in": walk(n.arg, inAgg); n.values.forEach((v) => walk(v, inAgg)); return;
       case "scalar": n.args.forEach((a) => walk(a, inAgg)); return;
@@ -549,6 +568,7 @@ export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
 
   if (isBool(f.expr)) errors.push("Formula must produce a number, not a condition");
   walk(f.expr, false);
+  if (sawEach && !f.cohort) errors.push("each() needs a cohort: write the formula over cohort(...)");
   if (f.cohort?.where) {
     if (!isBool(f.cohort.where)) errors.push("cohort() where-clause must be a condition");
     if (hasAggregate(f.cohort.where)) errors.push("cohort() where-clause cannot hold an aggregate");
@@ -567,7 +587,7 @@ export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
         case "binary": case "logic": scan(n.left); scan(n.right); return;
         case "agg": case "percentile": scan(n.arg); if (n.kind === "agg") n.more?.forEach(scan); if (n.where) scan(n.where); return;
         case "scalar": n.args.forEach(scan); return;
-        case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": scan(n.arg); return;
+        case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": scan(n.arg); return;
         default: return;
       }
     };
@@ -581,7 +601,7 @@ export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
         case "binary": case "logic": case "compare": fieldsOf(n.left, out); fieldsOf(n.right, out); return out;
         case "in": fieldsOf(n.arg, out); n.values.forEach((v) => fieldsOf(v, out)); return out;
         case "scalar": n.args.forEach((a) => fieldsOf(a, out)); return out;
-        case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": return fieldsOf(n.arg, out);
+        case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": return fieldsOf(n.arg, out);
         case "agg": case "percentile": fieldsOf(n.arg, out); if (n.kind === "agg") n.more?.forEach((m) => fieldsOf(m, out)); if (n.where) fieldsOf(n.where, out); return out;
         default: return out;
       }
@@ -598,7 +618,7 @@ export function validateFormula(f: Formula, ctx: ValidationContext): string[] {
       switch (n.kind) {
         case "binary": case "logic": case "compare": scanAgg(n.left); scanAgg(n.right); return;
         case "scalar": n.args.forEach(scanAgg); return;
-        case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": scanAgg(n.arg); return;
+        case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": scanAgg(n.arg); return;
         default: return;
       }
     };

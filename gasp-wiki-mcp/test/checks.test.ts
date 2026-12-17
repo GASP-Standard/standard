@@ -126,6 +126,17 @@ describe("readiness checks", () => {
     expect(r["mrr_continuity"]).toBe(0);
   });
 
+  it("catches an MRR field mapped to the wrong column: continuity fails where the columns differ", async () => {
+    // A warehouse holds several columns that look like MRR and agree on most days, so a figure on one
+    // closing date passes with the wrong one (apache/ossie #869 thread, 2026-12-16). The check reads every snapshot.
+    const ref = (field: string) => adapter.mappings.find((m: { gaspField: string; warehouseRef: string }) => m.gaspField === field && m.warehouseRef.startsWith(`${adapter.datasets.subscription}.`)).warehouseRef;
+    const reads = (field: string, other: string) => ({ ...adapter, mappings: adapter.mappings.map((m: { gaspField: string; warehouseRef: string }) => (m.warehouseRef === ref(field) ? { ...m, warehouseRef: ref(other) } : m)) });
+    expect((await run())["mrr_continuity"]).toBe(0);
+    expect((await run(reads("mrr", "mrr_start")))["mrr_continuity"]).toBe(36);
+    expect((await run(reads("mrr_start", "mrr")))["mrr_continuity"]).toBe(16);
+    expect((await run(reads("mrr_start", "mrr_end")))["mrr_continuity"]).toBe(16);
+  });
+
   it("checks the credit ledger: the synthetic rows pass, a wrong after-balance fails once", async () => {
     const clean = await run();
     // freshness:credit_event runs once a metric reading the ledger is covered (compileChecks drops a freshness check that protects nothing).

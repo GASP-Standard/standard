@@ -3728,18 +3728,14 @@
       "type": "decimal",
       "warehouseRef": "",
       "source": "Billing",
-      "usedBy": [
-        "Gross Revenue Retention (GRR)"
-      ]
+      "usedBy": []
     },
     {
       "gaspField": "mrr_start",
       "type": "decimal",
       "warehouseRef": "",
       "source": "Billing",
-      "usedBy": [
-        "Gross Revenue Retention (GRR)"
-      ]
+      "usedBy": []
     },
     {
       "gaspField": "net_income",

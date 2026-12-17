@@ -401,6 +401,27 @@ describe("distinct pairs, total() and breakdowns", () => {
       .toThrow("total() outside a breakdown");
   });
 
+  it("parses each() and validates its placement: under a cohort, outside an aggregate, not nested", () => {
+    const f = "each(min(metric.mrr at period_end, metric.mrr at period_start)) / metric.mrr at period_start over cohort(field.account_id, period_start)";
+    expect(parseFormula(f).expr).toMatchObject({ kind: "binary", left: { kind: "each", arg: { kind: "scalar", fn: "min" } } });
+    expect(errorsOf(f)).toEqual([]);
+    expect(errorsOf("each(sum(field.mrr))")).toContain("each() needs a cohort: write the formula over cohort(...)");
+    expect(errorsOf("sum(each(field.mrr)) over cohort(field.account_id, period_start)")).toContain("each() cannot appear inside an aggregate");
+    expect(errorsOf("each(2) over cohort(field.account_id, period_start)")).toContain("each() must wrap an aggregate or a metric");
+    expect(errorsOf("each(each(sum(field.mrr))) over cohort(field.account_id, period_start)")).toContain("each() cannot appear inside each()");
+    const a = analyzeFormula(parseFormula(f));
+    expect(a.metricRefs).toEqual(["mrr"]);
+    expect(a.staged).toBe(true);
+  });
+
+  it("compiles each() as a sum over the cohort's members, every aggregate in it read for one member", () => {
+    const sql = compile("each(min(count(field.ticket_id), 1)) over cohort(field.customer_id, period_start)").sql;
+    expect(sql).toContain("(SELECT COALESCE(SUM(LEAST((SELECT COUNT({{ticket_id@ticket}}) FROM {{_table:ticket}} WHERE");
+    expect(sql).toContain("AND {{customer_id@ticket}} = _m.customer_id), 1)), 0) FROM (SELECT DISTINCT {{customer_id@customer}} AS customer_id FROM {{_table:customer}} WHERE {{snapshot_date@customer}} = {{_period_start}}) _m)");
+    expect(() => compile("each(count(field.ticket_id))")).toThrow("each() outside over cohort");
+    expect(() => compile("each(count(field.ticket_id)) over cohort(field.customer_id, period_start)", "field.ticket_type")).toThrow("each() under a breakdown");
+  });
+
   it("rejects a grouped aggregate whose dataset lacks the field, naming the aggregate and dataset", () => {
     expect(() => compile("count(field.ticket_id) / sum(field.cost)", "field.ticket_type"))
       .toThrow("sum() over field.cost reads dataset 'cost_event', which has no ticket_type field and no key to reach it: 'cost_event' is missing ticket_id (the key of ticket). Wrap the aggregate in total() or add the field to 'cost_event'");

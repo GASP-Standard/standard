@@ -643,3 +643,69 @@ describe("NRR-M counts every expansion and reactivation, with a tag or without (
     expect(await runFormula("nrr", O, ...Q2, untagged)).toBeCloseTo((await runFormula("nrr", O, ...Q2))!, 12);
   });
 });
+
+describe("Per-customer GRR compares each customer's opening and closing MRR (2026-12-16)", () => {
+  // The standard: the sum of min(Beginning MRR, Current MRR) per customer over Beginning MRR,
+  // over the customers active on the first day. The variant read mrr_start and mrr_end off the
+  // subscription rows, which on a daily snapshot hold the day before and the day itself, so it
+  // never saw a month's loss and read 100% in every period.
+  const WAS = "sum(min(field.mrr_end, field.mrr_start)) / sum(field.mrr_start) over cohort(field.customer_id, period_start)";
+  const NOW = data.formulas!.grr.variants!.per_customer;
+  const PERIODS = [["2026-04-01", "2026-04-30"], ["2026-05-01", "2026-05-31"], ["2026-06-01", "2026-06-30"], ["2026-04-01", "2026-06-30"]] as const;
+  let changed: PGlite;
+
+  beforeAll(async () => {
+    changed = await fixtureDb();
+    // c01 expands by 5,000 on the last day of June and dips to 100 from 10 to 15 June: neither is a loss at the close.
+    const sub = (day: string) => `${c("subscription", "customer_id")} = 'c01' AND ${c("subscription", "snapshot_date")} = DATE '${day}'`;
+    await changed.exec(`UPDATE ${t("subscription")} SET ${c("subscription", "mrr")} = ${c("subscription", "mrr")} + 5000 WHERE ${sub("2026-06-30")}`);
+    await changed.exec(`UPDATE ${t("subscription")} SET ${c("subscription", "mrr")} = 100 WHERE ${c("subscription", "customer_id")} = 'c01' AND ${c("subscription", "snapshot_date")} BETWEEN DATE '2026-06-10' AND DATE '2026-06-15'`);
+  }, 120_000);
+  afterAll(async () => { await changed?.close(); });
+
+  /** The rule in plain SQL: each first-day customer's lesser of opening and closing MRR, summed, over their opening MRR. */
+  const expected = (on: PGlite, start: string, end: string) => {
+    const mrrOn = (day: string) => `SELECT ${c("subscription", "customer_id")} AS id, SUM(${c("subscription", "mrr")}) AS v FROM ${t("subscription")}
+      WHERE ${c("subscription", "snapshot_date")} = DATE '${day}' AND ${c("subscription", "subscription_status")} = 'active' GROUP BY 1`;
+    return scalar(on, `SELECT CAST(SUM(LEAST(COALESCE(e.v, 0), COALESCE(o.v, 0))) AS DOUBLE PRECISION) / NULLIF(SUM(COALESCE(o.v, 0)), 0)
+      FROM (SELECT ${c("customer", "customer_id")} AS id FROM ${t("customer")} WHERE ${c("customer", "snapshot_date")} = DATE '${start}' AND ${c("customer", "customer_status")} = 'active') m
+      LEFT JOIN (${mrrOn(start)}) o ON o.id = m.id LEFT JOIN (${mrrOn(end)}) e ON e.id = m.id`);
+  };
+
+  it("reads each customer's MRR on the first and the last day of the period", () => {
+    expect(NOW).toBe("each(min(metric.mrr at period_end, metric.mrr at period_start)) / metric.mrr at period_start over cohort(field.customer_id, period_start)");
+    const req = compileMetric("grr", { fields: Object.fromEntries(data.ontology!.fields!.map((f) => [f.id, f])), datasets: data.ontology!.datasets!, formulas: data.formulas! }, "per_customer");
+    expect(req.fields).not.toContain("mrr_start");
+    expect(req.fields).not.toContain("mrr_end");
+  });
+
+  for (const [start, end] of PERIODS) {
+    it(`gives the rule's value from ${start} to ${end}`, async () => {
+      const want = (await expected(db, start, end))!;
+      expect(await runFormula("grr", NOW, start, end)).toBeCloseTo(want, 12);
+    });
+  }
+
+  it("sees the loss the reading by row missed: below 100% where customers churned or contracted, where that reading gave 100%", async () => {
+    for (const [start, end] of PERIODS) {
+      expect(await runFormula("grr", WAS, start, end), `${start} to ${end}`).toBe(1);
+      expect(await runFormula("grr", NOW, start, end), `${start} to ${end}`).toBeLessThan(1);
+    }
+  });
+
+  it("leaves expansion out and a dip the customer recovers from before the close", async () => {
+    const [start, end] = PERIODS[2];
+    const c01 = (on: PGlite, day: string) => scalar(on, `SELECT SUM(${c("subscription", "mrr")}) FROM ${t("subscription")} WHERE ${c("subscription", "customer_id")} = 'c01' AND ${c("subscription", "snapshot_date")} = DATE '${day}'`);
+    expect((await c01(changed, end))! - (await c01(db, end))!).toBe(5000);
+    expect(await c01(changed, "2026-06-12")).toBe(100);
+    expect(await runFormula("grr", NOW, start, end, changed)).toBeCloseTo((await runFormula("grr", NOW, start, end))!, 12);
+    expect(await runFormula("grr", NOW, start, end, changed)).toBeCloseTo((await expected(changed, start, end))!, 12);
+  });
+
+  it("the cohort table serves it from the opening column and the retained column", () => {
+    const col = (name: string) => ACCOUNT_COHORTS.columns.find((x) => x.name === name)?.formula;
+    expect(col("retained_mrr")).toBe("each(min(metric.mrr at period_end, metric.mrr at period_start))");
+    expect(col("opening_mrr")).toBe("metric.mrr at period_start");
+    expect(col("mrr_start")).toBeUndefined();
+  });
+});

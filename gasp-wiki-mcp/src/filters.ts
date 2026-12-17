@@ -53,7 +53,7 @@ export function enumFilters(src: string, ctx: FilterContext): EnumFilter[] {
       case "scalar": n.args.forEach(visit); return;
       case "agg": visit(n.arg); n.more?.forEach(visit); if (n.where) visit(n.where); return;
       case "percentile": visit(n.arg); if (n.where) visit(n.where); return;
-      case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": visit(n.arg); return;
+      case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": visit(n.arg); return;
       default: return;
     }
   };

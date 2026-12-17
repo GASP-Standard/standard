@@ -218,7 +218,7 @@ describe("Snowflake target: the Acme adapter", () => {
     }
     expect([...read].sort()).toEqual([...facts].sort());
     expect(metrics.find((m) => m.name === "gasp_nrr")!.expr).toBe(`(CAST((((SUM(${COHORTS}.opening_mrr) + SUM(${COHORTS}.expansion_mrr)) - SUM(${COHORTS}.contraction_mrr)) - SUM(${COHORTS}.churned_mrr)) AS DOUBLE) / NULLIF(SUM(${COHORTS}.opening_mrr), 0))`);
-    expect(metrics.find((m) => m.name === "gasp_grr_per_customer")!.expr).toBe(`(CAST(SUM(${COHORTS}.retained_mrr) AS DOUBLE) / NULLIF(SUM(${COHORTS}.mrr_start), 0))`);
+    expect(metrics.find((m) => m.name === "gasp_grr_per_customer")!.expr).toBe(`(CAST(SUM(${COHORTS}.retained_mrr) AS DOUBLE) / NULLIF(SUM(${COHORTS}.opening_mrr), 0))`);
   });
 
   it("carries Acme's recode and cents division as field expressions", () => {
@@ -311,7 +311,7 @@ describe("Cube target: the fixture adapter on PGlite", () => {
     expect(dims[3]).toMatchObject({ name: "segment", sql: "{CUBE}.segment", type: "string" });
     expect([...read].sort()).toEqual(dims.slice(4).map((d) => d.name).sort());
     for (const d of dims.slice(4)) expect(d, d.name).toMatchObject({ sql: `{CUBE}.${d.name}`, type: "number" });
-    expect(measures.find((m) => m.name === "gasp_grr_per_customer")!.sql).toBe("(CAST(SUM({CUBE}.retained_mrr) AS DOUBLE PRECISION) / NULLIF(SUM({CUBE}.mrr_start), 0))");
+    expect(measures.find((m) => m.name === "gasp_grr_per_customer")!.sql).toBe("(CAST(SUM({CUBE}.retained_mrr) AS DOUBLE PRECISION) / NULLIF(SUM({CUBE}.opening_mrr), 0))");
     const perPeriod = model.model.datasets.filter(isStaged).length - 1;
     expect(r.notes.join(" ")).toContain(`The ${perPeriod} staged cubes hold one row per reporting period`);
     expect(r.notes.join(" ")).toContain(`${COHORTS} holds one row per ${ACCOUNT_COHORTS.cohort.key} per reporting period`);

@@ -52,12 +52,12 @@ datasets:
   - name: mrr_end
     expression:
       sql: mrr_end
-    description: MRR at period end (cohort form)
+    description: The subscription's MRR on the snapshot's date, equal to mrr; read by no formula or check and due to be retired
     datatype: Decimal
   - name: mrr_start
     expression:
       sql: mrr_start
-    description: MRR at period start (cohort form)
+    description: The subscription's MRR on its previous snapshot (the day before, on a daily snapshot); the MRR continuity check holds the two equal
     datatype: Decimal
   - name: renewal_amount
     expression:

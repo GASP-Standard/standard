@@ -297,7 +297,7 @@ describe("Ossie model: metrics", () => {
     expect(expr("gasp_expansion_mrr")).toBe("COALESCE(SUM(revenue_event.mrr_change) FILTER (WHERE revenue_event.event_type = 'expansion'), 0)");
     for (const k of ["nrr", "nrr:O", "nrr:M"]) expect(coverage[k]).toMatchObject({ kind: "staged", reason: "cohort" });
     expect(expr("gasp_nrr_o")).toBe("(CAST((((SUM(gasp_account_cohorts.opening_mrr) + SUM(gasp_account_cohorts.expansion_mrr_o)) - SUM(gasp_account_cohorts.contraction_mrr)) - SUM(gasp_account_cohorts.churned_mrr)) AS DECIMAL) / NULLIF(SUM(gasp_account_cohorts.opening_mrr), 0))");
-    expect(expr("gasp_grr_per_customer")).toBe("(CAST(SUM(gasp_account_cohorts.retained_mrr) AS DECIMAL) / NULLIF(SUM(gasp_account_cohorts.mrr_start), 0))");
+    expect(expr("gasp_grr_per_customer")).toBe("(CAST(SUM(gasp_account_cohorts.retained_mrr) AS DECIMAL) / NULLIF(SUM(gasp_account_cohorts.opening_mrr), 0))");
     // A breakdown of a cohort metric by a field the customer carries reads the same sums, grouped by the table's column.
     expect(expr("gasp_nrr_by_segment")).toBe(expr("gasp_nrr"));
     expect(byName.has("gasp_staged_gasp_nrr_by_segment")).toBe(false);

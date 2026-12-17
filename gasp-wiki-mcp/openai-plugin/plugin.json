@@ -1,0 +1,90 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "gasp-standard",
+  "version": "1.30.0",
+  "description": "The GASP Standard is an open standard for SaaS metrics. This plugin connects its hosted server, which answers with the standard's definition, formula, benchmarks, data requirements and SQL for each metric.",
+  "author": { "name": "Gareth O'Shea", "email": "hello@gaspwiki.com", "url": "https://gaspwiki.com/about/" },
+  "homepage": "https://gaspwiki.com/",
+  "repository": "https://github.com/GASP-Standard/standard",
+  "license": "Apache-2.0",
+  "keywords": ["saas", "metrics", "arr", "mrr", "churn", "net revenue retention", "kpi", "finance", "analytics", "sql"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "GASP Standard",
+        "shortDescription": "SaaS metric definitions",
+        "longDescription": "The GASP Standard (Generally Accepted SaaS Principles) is an open standard for SaaS metrics, published at gaspwiki.com under CC BY 4.0. Ask how a metric is defined and the answer comes from the standard's text: the definition, the formula, the benchmark ranges, the data it needs and a link to its page. Ask whether a contract counts as recurring revenue and the answer names the rule that decides it. Ask what moves a metric and the answer walks the standard's relationship graph. The tools also compile a metric to SQL for a warehouse you describe and check a mapping of your tables against the standard. For finance, revenue operations and data teams who want one written definition behind each number. Every tool is read-only and needs no sign-in. The server holds the standard and no company's data: it reads nothing from your systems and answers only from what you type.",
+        "developerName": "Gareth O'Shea",
+        "category": "Productivity",
+        "capabilities": [],
+        "websiteURL": "https://gaspwiki.com/",
+        "supportURL": "https://gaspwiki.com/support/",
+        "privacyPolicyURL": "https://gaspwiki.com/privacy/",
+        "termsOfServiceURL": "https://gaspwiki.com/terms/",
+        "defaultPrompt": [
+          "How does the GASP Standard define net revenue retention?",
+          "Does a 6 month contract with no renewal count as ARR?",
+          "Our NRR fell this quarter. What could be driving it?"
+        ],
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
+      },
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Look up one metric by name",
+              "prompt": "How does the GASP Standard define net revenue retention?",
+              "tools_triggered": "lookup_metric",
+              "expected_behavior": "Calls lookup_metric with the name Net Revenue Retention. The answer gives the standard's definition, the formula (MRR of a cohort today over the same cohort's MRR 12 months ago) and a link to https://gaspwiki.com/v1/metrics/core/net-revenue-retention-nrr/."
+            },
+            {
+              "description": "Decide whether a contract is recurring revenue",
+              "prompt": "A customer bought product access for 6 months with no renewal, for $30,000 in total. Does it count as ARR under the GASP Standard?",
+              "tools_triggered": "classify_revenue",
+              "expected_behavior": "Calls classify_revenue with kind subscription, termMonths 6, renews false and contractValue 30000. The answer is No: the contract runs under 12 months with no renewal, so it is fixed-term revenue of $30,000 with MRR and ARR of $0."
+            },
+            {
+              "description": "Read a metric's canonical formula",
+              "prompt": "What is the GASP Standard formula for CAC payback period?",
+              "tools_triggered": "get_formula",
+              "expected_behavior": "Calls get_formula with the metric CAC Payback. The answer gives the canonical formula, CAC divided by ARPA times gross margin, with the unit months and the Operating and Market forms."
+            },
+            {
+              "description": "Find what could move a metric",
+              "prompt": "Our net revenue retention fell this quarter. According to the GASP Standard, what could be driving it?",
+              "tools_triggered": "infer_drivers",
+              "expected_behavior": "Calls infer_drivers with the metric NRR and the direction down. The answer ranks candidate drivers from the relationship graph, with Churned MRR and Contraction MRR rising at the top. It says the ranking is structural and estimates no amounts."
+            },
+            {
+              "description": "List the data a metric needs",
+              "prompt": "What data do I need to compute gross revenue retention the way the GASP Standard defines it?",
+              "tools_triggered": "get_data_requirements",
+              "expected_behavior": "Calls get_data_requirements with the metric GRR. The answer names the source (billing), the grain (the customer cohort at period start), the frequency (monthly) and the fields and datasets the compiled query reads."
+            }
+          ],
+          "negative": [
+            {
+              "description": "A question about one company's reported figures. The server holds the standard and no company's data, so the model should answer without these tools or say the plugin cannot look the figure up.",
+              "prompt": "What was Salesforce's ARR last quarter?"
+            },
+            {
+              "description": "A request to read the user's own systems. Every tool is read-only over the standard and connects to no billing system or warehouse, so the model should say so and offer the definition or the SQL template in its place.",
+              "prompt": "Connect to my Stripe account and tell me my MRR for last month."
+            },
+            {
+              "description": "A question outside SaaS metrics. No tool applies and none should be called.",
+              "prompt": "What's the weather in Dublin tomorrow?"
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "This plugin does not sell products or process payments."
+      },
+      "publication": {
+        "countries": [],
+        "release_notes": "First release. Connects the hosted GASP Standard server: 24 read-only tools that answer from the standard, with no sign-in."
+      }
+    }
+  }
+}

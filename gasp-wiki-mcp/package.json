@@ -1,6 +1,6 @@
 {
   "name": "gasp-standard-mcp",
-  "version": "1.29.0",
+  "version": "1.30.0",
   "description": "The definitive standard for SaaS metrics. One authoritative definition, formula, benchmark and warehouse SQL query for each of 320 metrics, with the graph of how they relate. MCP server for the GASP Standard.",
   "type": "module",
   "license": "Apache-2.0",
@@ -51,6 +51,7 @@
     "conformance": "tsx scripts/ossie-conformance.ts",
     "conformance:check": "tsx scripts/ossie-conformance.ts --check",
     "edition": "tsx scripts/edition.ts",
+    "openai-plugin": "node scripts/openai-plugin.mjs",
     "export-data": "node build/export-data.js",
     "prepublishOnly": "npm run build && npm run export-data"
   },

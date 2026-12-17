@@ -19,7 +19,9 @@
  * equals a column (metrics.ts matches the parsed fragments); a formula that
  * reads anything else keeps its own staged dataset. A column must be additive
  * across customers, sums and their negations only, so that the sum of the
- * column over a period's rows is the aggregate over that period's cohort.
+ * column over a period's rows is the aggregate over that period's cohort. A
+ * column that is an `each(...)` holds a per-member value the formula sums over
+ * the members itself, so it adds up across rows whatever is inside it.
  *
  * The compiled SQL of each column comes from compile.ts (compileCohortTable),
  * so a column and the metric it serves read the same rows by the same rules.
@@ -59,13 +61,16 @@ export const ACCOUNT_COHORTS: CohortTableSpec = {
     },
     { name: "contraction_mrr", formula: "metric.contraction_mrr", description: "Contraction MRR from the customer in the period, as a positive amount" },
     { name: "churned_mrr", formula: "metric.churned_mrr", description: "Churned MRR from the customer in the period, as a positive amount" },
-    { name: "mrr_start", formula: "sum(field.mrr_start)", description: "The customer's MRR at period start as its subscription rows carry it on the last day of the period (mrr_start)" },
     {
       name: "temporary_opening",
       formula: "sum(field.mrr_change where ((field.change_nature = 'temporary' and field.event_type in ('new', 'expansion', 'reactivation')) or (field.change_nature = 'scheduled_reversal' and field.event_type in ('contraction', 'churn')))) at period_start",
       description: "The customer's temporary revenue still running on the first day of the period: the increases tagged temporary less their scheduled reversals. Adjusted Net and Gross Revenue Retention take it off opening MRR",
     },
-    { name: "retained_mrr", formula: "sum(min(field.mrr_end, field.mrr_start))", description: "The lesser of opening and closing MRR on each of the customer's subscription rows, summed: what was kept, expansion left out" },
+    {
+      name: "retained_mrr",
+      formula: "each(min(metric.mrr at period_end, metric.mrr at period_start))",
+      description: "The lesser of the customer's MRR on the first and the last day of the period: what was kept, expansion left out (per-customer Gross Revenue Retention)",
+    },
     {
       name: "permanent_change",
       formula: "sum(field.mrr_change where field.event_type in ('expansion', 'contraction', 'churn') and field.change_nature = 'permanent')",
@@ -92,7 +97,7 @@ const shapes = (t: CohortTableSpec) => {
 /** The column of `t` that holds exactly this fragment, if one does. */
 export function cohortColumn(t: CohortTableSpec, n: Node): string | undefined {
   // Only these can open a column's fragment; the rest of a formula is arithmetic over them.
-  if (n.kind !== "metric" && n.kind !== "agg" && n.kind !== "at" && n.kind !== "neg") return undefined;
+  if (n.kind !== "metric" && n.kind !== "agg" && n.kind !== "at" && n.kind !== "neg" && n.kind !== "each") return undefined;
   const shape = JSON.stringify(n);
   return shapes(t).find((c) => c.shape === shape)?.name;
 }
@@ -105,8 +110,8 @@ export function sameCohort(t: CohortTableSpec, cohort: { key: string; point: Poi
 /**
  * What is wrong with a table's declaration, if anything: a column that does not
  * parse, declares a cohort, repeats another or is not additive across the key
- * (anything but sums, their negations, sums and differences of those and
- * references to metrics made of them).
+ * (anything but sums, their negations, sums and differences of those,
+ * references to metrics made of them and each()).
  */
 export function cohortTableProblems(t: CohortTableSpec, formulas: Record<string, MetricFormula>): string[] {
   const problems: string[] = [];
@@ -114,6 +119,7 @@ export function cohortTableProblems(t: CohortTableSpec, formulas: Record<string,
     switch (n.kind) {
       case "agg": return n.fn === "sum" && !n.more?.length;
       case "neg": case "at": return additive(n.arg, path);
+      case "each": return true; // one value per member, so the column sums across members by construction
       case "binary": return (n.op === "+" || n.op === "-") && additive(n.left, path) && additive(n.right, path);
       case "metric": {
         if (path.includes(n.id)) return false;

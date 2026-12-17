@@ -141,7 +141,7 @@ function children(n: Node): Node[] {
     case "binary": case "logic": case "compare": return [n.left, n.right];
     case "in": return [n.arg, ...n.values];
     case "scalar": return n.args;
-    case "neg": case "lag": case "window": case "all_time": case "total": case "at": case "to_date": case "not": case "isnull": return [n.arg];
+    case "neg": case "lag": case "window": case "all_time": case "total": case "each": case "at": case "to_date": case "not": case "isnull": return [n.arg];
     case "agg": case "percentile": return [n.arg, ...(n.kind === "agg" ? n.more ?? [] : []), ...(n.where ? [n.where] : [])];
     default: return [];
   }
@@ -286,6 +286,8 @@ class Emitter {
       case "window": this.reasons.add("window"); return this.expr(n.arg, scope, inWhere);
       case "all_time": this.reasons.add("all_time"); return this.expr(n.arg, scope, inWhere);
       case "total": this.reasons.add("total"); return this.expr(n.arg, scope, inWhere);
+      // Under a cohort, so staged; a cohort table serves it only through a column holding the whole each().
+      case "each": if (this.table) this.unserved = true; return this.expr(n.arg, scope, inWhere);
       case "agg": case "percentile": return this.aggregate(n, scope);
     }
   }

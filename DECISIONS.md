@@ -5,6 +5,36 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-16] Per-customer GRR reads MRR at the period's start and end, through a new `each()`
+
+**Context.** Testing a wrong mapping of the MRR columns (the deployment thread on dev@, 2026-12-16) showed that no readiness check reads `mrr_end` and that its one reader, the `per_customer` variant of Gross Revenue Retention, read 100% on the synthetic data in every period while GRR read 95.7% to 98.9%. The standard defines the variant as the cohort method: "Sum of min(Beginning MRR, Current MRR) per customer / Beginning MRR", over the customers active at the start of the period. The formula read `mrr_start` and `mrr_end` off the subscription rows. On a daily snapshot those hold the MRR of the day before and of the day itself, so the formula compared each day with the one before it and never a period's close with its opening. The grammar had no way to take a lesser value per customer: `min(a, b)` inside an aggregate works per row and an aggregate's value is the whole cohort's.
+
+**Decision.**
+1. **`each(expr)` joins the grammar.** Under `over cohort` it reads `expr` for one member at a time, every aggregate in it restricted to that member's rows, and sums the results over the members. It is valid only under a cohort, outside any aggregate, not inside another `each()`, and is not yet compiled under a breakdown. The compiler writes it as a sum over the cohort's members with each aggregate correlated on the member's key.
+2. **The variant is `each(min(metric.mrr at period_end, metric.mrr at period_start)) / metric.mrr at period_start over cohort(field.customer_id, period_start)`**: the rule the standard's text already states, so no definition changes. A customer who churned has no active subscription at the close and counts as 0.
+3. **The cohort table serves it.** `retained_mrr` holds the `each()` fragment, one value per customer, and the variant is `SUM(retained_mrr) / SUM(opening_mrr)`. The `mrr_start` column is removed.
+4. **`mrr_start` and `mrr_end` stay in the ontology for now.** `mrr_start` is still read by the MRR continuity check. Retiring `mrr_end` changes the adapter format and the conformance data, including the example in apache/ossie #773, so it is a separate step.
+
+**Consequences.** The variant's number changes, so it is marked Breaking in `CHANGELOG.md` and reaches a citing document at the next edition. Because both arguments of `min` are sums wrapped in `COALESCE`, the variant no longer depends on how an engine treats NULL in `LEAST`, which apache/ossie #933 changed for 0.3.0.
+
+---
+
+## [2026-12-13] The hosted server is packaged for ChatGPT's directory, described in plain words
+
+**Context.** The hosted server is listed in the Claude connectors directory and in the MCP registries. ChatGPT had no listing. OpenAI lists a remote MCP server as a plugin: a ZIP with `plugin.json` and `mcp.json`, submitted at `platform.openai.com/plugins` by a verified developer, with a domain verification token served from the endpoint's host, public pages for support, privacy and terms, five positive and three negative review cases and a recorded walkthrough. Its guidelines (1.3, 6.1) bar a description that compares, promotes or makes a claim a reviewer cannot verify. The site had a privacy page and neither of the other two.
+
+**Decision.**
+1. **The package lives in `gasp-wiki-mcp/openai-plugin/`**, outside the npm tarball, in the portable Agent Plugins layout. Its version is the package's and a test holds it, with the endpoint held to `server.json`.
+2. **This listing is written plainly.** Every other description of the server opens on "The definitive standard for SaaS metrics" (owner, 2026-12-02) and stays that way. Here the description says what the standard is and what the tools answer, because the review rejects the other wording. A test fails on "definitive", "authoritative", "official" or "best" in the listing.
+3. **The publisher is Gareth O'Shea**, verified as an individual, as the site names the maintainer. Koine Data is named nowhere in the package.
+4. **The domain token is served by the endpoint itself.** `http.ts` answers `/.well-known/openai-apps-challenge` with the value of `OPENAI_APPS_CHALLENGE`. The portal accepts the MCP hostname or "an eligible parent domain" and defines no parent, so a file on gaspwiki.com could have failed there. The exact hostname cannot.
+5. **`/terms/` and `/support/` open on gaspwiki.com**, indexed and dated as the privacy page is. The terms restate the three licences, set fair use of the hosted server and disclaim warranty. They name no governing law: that choice is the owner's. The privacy page names the endpoint where it named the Claude connector.
+6. **The listing is open to every country** (`publication.countries` empty) under the category "Productivity", which the owner can change in the portal.
+
+**Consequences.** Release 1.30.0 carries the route. The identity verification, the recording, the upload and the attestations are the owner's (`openai-plugin/README.md`). A published plugin is found by name or by link. OpenAI chooses which ones its directory pages show. A change to the listing's text needs a new ZIP. The portal rescans the tools on its own.
+
+---
+
 ## [2026-12-12] The validator pin moves to apache/ossie `415b400`: the ontology writes `concepts` and `name`; the deployment fixtures take #869's one warning rule
 
 **Context.** Upstream merged its breaking changes ahead of the 0.3.0 spec freeze of 2026-12-13. apache/ossie #850 (merged 2026-12-12) renames the ontology document's `ontology` list to `concepts` and each concept's `concept` key to `name`, so `gasp.ontology.yaml` failed the current upstream validator. #817 renamed an expression's `dialects` to `nonportable_dialects` and #868 made an `OSSIE_SQL_2026` entry there opaque. On #869 Matthew Mullins added the stage 2 warning the owner asked for on 2026-12-02, with one difference from `apply.py`: a derived query that reads a table outside the model gets no warning. He asked on 2026-12-09 whether GASP wanted a second rule for that case.

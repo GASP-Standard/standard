@@ -11,7 +11,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { RateLimiter, startHttpServer } from "../src/http.js";
+import { OPENAI_CHALLENGE_PATH, RateLimiter, startHttpServer } from "../src/http.js";
 import { BUSY_TEXT, HEAVY_TOOLS, TOOL_COUNT, TOOL_TITLES, createServer, type ToolCallRecord } from "../src/server.js";
 
 const listening = (s: Server): Promise<void> => new Promise((resolve) => (s.listening ? resolve() : s.once("listening", () => resolve())));
@@ -107,6 +107,28 @@ describe("the Streamable HTTP server", () => {
     } finally {
       await new Promise<void>((resolve) => guarded.close(() => resolve()));
     }
+  });
+});
+
+describe("the domain verification token for OpenAI's plugin portal", () => {
+  it("is served as plain text, alone, when the token is set", async () => {
+    const server = startHttpServer({ port: 0, host: "127.0.0.1", openaiChallenge: "token-abc123" });
+    await listening(server);
+    try {
+      const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${OPENAI_CHALLENGE_PATH}`);
+      expect(res.status).toBe(200);
+      expect(res.headers.get("content-type")).toMatch(/^text\/plain/);
+      expect(await res.text()).toBe("token-abc123");
+    } finally { server.close(); }
+  });
+
+  it("is a 404 when no token is set", async () => {
+    const server = startHttpServer({ port: 0, host: "127.0.0.1" });
+    await listening(server);
+    try {
+      const res = await fetch(`http://127.0.0.1:${(server.address() as AddressInfo).port}${OPENAI_CHALLENGE_PATH}`);
+      expect(res.status).toBe(404);
+    } finally { server.close(); }
   });
 });
 

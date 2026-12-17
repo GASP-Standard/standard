@@ -1,5 +1,6 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import { derivationPairs, CREDIT_SOURCE_FIELDS } from "../src/cel.js";
+import { readinessChecks } from "../src/checks.js";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { loadStandard, metricFormulaId, isMetricStub } from "../src/loader.js";
@@ -131,7 +132,12 @@ describe("formulas.json", () => {
     const derivation = new Set<string>([...derivationPairs({ source: "invoice" }).map(([f]) => f), ...CREDIT_SOURCE_FIELDS]);
     const structural = (f: NonNullable<OntologyData["fields"]>[number]) =>
       f.dimension || f.id === "currency" || derivation.has(f.id) || (f.datasets ?? []).some((d) => ds[d]?.key === f.id || ds[d]?.date === f.id || !!ds[d]?.cel);
-    const unused = data.ontology!.fields!.filter((f) => !used.has(f.id) && !structural(f)).map((f) => f.id);
+    // A readiness check is a reader too: MRR continuity holds mrr_start to the previous snapshot's mrr.
+    for (const c of readinessChecks(data)) for (const p of c.placeholders) used.add(p.split("@")[0]);
+    // mrr_end lost its one reader when per-customer GRR moved to MRR at the period's start and end
+    // (2026-12-16). Retiring it changes the adapter format and the conformance data, so it waits (TODO.md).
+    const retiring = new Set(["mrr_end"]);
+    const unused = data.ontology!.fields!.filter((f) => !used.has(f.id) && !structural(f) && !retiring.has(f.id)).map((f) => f.id);
     expect(unused).toEqual([]);
   });
 
