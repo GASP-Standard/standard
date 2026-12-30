@@ -5,6 +5,31 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-30] The standard's names are in British spelling and its identifiers stay
+
+**Context.** The prose has been British since 2026-12-02 while seven metric names and two glossary terms were American: License Utilization, Realization Rate, Billable, Total, Capacity and Infrastructure Utilization, Recognized vs Billed, License and Customer (Account, Organization).
+
+**Decision.** On the owner's word the names, their pages and the text around them are British.
+1. **Identifiers do not move.** Formula ids (`license_utilization`), fields (`recognized_revenue`), the `license` dataset and the adapter's `organization` key are held in companies' mappings and policies. `FORMER_SLUGS` in `gasp-wiki-mcp/src/urls.ts` keeps each id where it was, finds the entry in an edition cut before the rename and answers a lookup by the old slug.
+2. **The American name stays findable.** Each entry carries an `**Also called:**` line, which the parser now reads for a metric as it did for a term.
+3. **Ossie `iri`s keep the name first published.** Old page addresses answer 301.
+
+**Consequences.** No formula and no number changes. Searches in American English are the larger group, so the line in point 2 is what keeps these pages matching them. `test/spelling.test.ts` fails on an American spelling in the standard's prose.
+
+---
+
+## [2026-12-30] The rest of the page review is built: 182 pages become 122
+
+**Context.** `docs/seo/page-review-2026-12-30.md` advised waiting for the January core update. The owner chose to go ahead, which gives up telling the effect of this change from Google's.
+
+**Decision.**
+1. **29 rulings and four comparisons are printed on a page about the same subject** and 13 rulings on the metric page whose rule they restate. `RULINGS_PRINTED_ELSEWHERE` in `urls.ts` and `on` in `src/lib/comparisons.ts` are the lists. Each question keeps its answer, its rule and an anchor, so the tools still answer it.
+2. **The page keeps its own question as its title.** The review proposed widening it ("What does CAC include?"). A ruling answers in one word, which a "what" question cannot take.
+3. **65 pages gain a worked example** (`src/lib/worked-examples.ts`): an invented company, the sum and what it shows. A test recomputes every sum.
+4. **No new quotations.** The review also proposed quoting practice where it differs. Each needs checking at its source and none was added.
+
+---
+
 ## [2026-12-30] A question about whether two metrics are the same has one page, the comparison
 
 **Context.** 14 pairs had two pages: a ruling ("Is ACV the same as ARR?") and a comparison ("ACV vs ARR"). Both printed the same entries of the standard and gave the same answer in other words. A review of every ruling and comparison page after the search drop of December found them the clearest case of repetition.

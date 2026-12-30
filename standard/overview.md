@@ -118,7 +118,7 @@ The aim is a foundation any SaaS business can adopt. Daily is the atomic unit, w
 | **RevOps / Order to Cash** | [revops.md](metrics/revops.md) | Billing, collections, revenue recognition |
 | **People (HR)** | [people.md](metrics/people.md) | Turnover, eNPS, hiring, engagement |
 | **Partnerships** | [partnerships.md](metrics/partnerships.md) | Channel revenue, partner performance |
-| **Professional Services** | [professional-services.md](metrics/professional-services.md) | Utilization, project delivery, margins |
+| **Professional Services** | [professional-services.md](metrics/professional-services.md) | Utilisation, project delivery, margins |
 
 ---
 

@@ -448,7 +448,7 @@ concepts:
           - "{Trial} on {Date} has {TrialStatus}"
   - name: Customer
     type: EntityType
-    description: 'Customer (snapshot dataset `customer`). A distinct billing entity with one or more subscriptions. The "who" of your business relationship. Also known as: Account, Organization.'
+    description: 'Customer (snapshot dataset `customer`). A distinct billing entity with one or more subscriptions. The "who" of your business relationship. Also known as: Account, Organisation, Organization.'
     iri: gasp:customer-account-organization
     annotations:
       gasp_level: billing
@@ -571,7 +571,7 @@ concepts:
         annotations:
           gasp_edge_class: structural
       - name: engages_via
-        description: In B2B SaaS, one customer organization has many product users. Usage and engagement metrics are measured at the user level.
+        description: In B2B SaaS, one customer organisation has many product users. Usage and engagement metrics are measured at the user level.
         roles:
           - concept: User
         verbalizes:
@@ -700,7 +700,7 @@ concepts:
       - product_id
     relationships:
       - name: product_id
-        description: Product identifier; the purchasable unit a license grants access to
+        description: Product identifier; the purchasable unit a licence grants access to
         roles:
           - concept: ProductId
         multiplicity: OneToOne
@@ -724,7 +724,7 @@ concepts:
           - "{Product} on {Date} has {ProductLine}"
   - name: License
     type: EntityType
-    description: 'License (snapshot dataset `license`). A specific capability, quantity, or configuration granted by a subscription. The "how much" of the relationship. Also known as: Entitlement, Access, Quota.'
+    description: 'Licence (snapshot dataset `license`). A specific capability, quantity, or configuration granted by a subscription. The "how much" of the relationship. Also known as: Entitlement, Access, Quota, License.'
     iri: gasp:license-entitlement-access-quota
     annotations:
       gasp_level: billing
@@ -732,21 +732,21 @@ concepts:
       - license_id
     relationships:
       - name: product_id
-        description: Product identifier; the purchasable unit a license grants access to
+        description: Product identifier; the purchasable unit a licence grants access to
         roles:
           - concept: Product
         multiplicity: ManyToOne
         verbalizes:
           - "{License} belongs to {Product}"
       - name: license_id
-        description: "License identifier: one entitlement a subscription grants"
+        description: "Licence identifier: one entitlement a subscription grants"
         roles:
           - concept: LicenseId
         multiplicity: OneToOne
         verbalizes:
           - "{License} is identified by {LicenseId}"
       - name: license_status
-        description: Whether the license currently grants access
+        description: Whether the licence currently grants access
         roles:
           - concept: Date
           - concept: LicenseStatus
@@ -754,7 +754,7 @@ concepts:
         verbalizes:
           - "{License} on {Date} has {LicenseStatus}"
       - name: seats_purchased
-        description: Seats the license entitles the customer to
+        description: Seats the licence entitles the customer to
         roles:
           - concept: Date
           - concept: SeatsPurchased
@@ -777,7 +777,7 @@ concepts:
         verbalizes:
           - "{License} belongs to {Subscription}"
       - name: grants
-        description: A license grants access to one or more products (modules). A subscription can include multiple products, each governed by its own license entitlement.
+        description: A licence grants access to one or more products (modules). A subscription can include multiple products, each governed by its own licence entitlement.
         roles:
           - concept: Product
         verbalizes:
@@ -939,7 +939,7 @@ concepts:
         verbalizes:
           - "{Subscription} on {Date} has {SubscriptionStatus}"
       - name: grants
-        description: "A subscription grants one or more licenses (seats, entitlements, feature access). Hierarchy Principle 3: licenses are derived from subscriptions."
+        description: "A subscription grants one or more licences (seats, entitlements, feature access). Hierarchy Principle 3: licences are derived from subscriptions."
         roles:
           - concept: License
         verbalizes:
@@ -947,7 +947,7 @@ concepts:
         annotations:
           gasp_edge_class: structural
       - name: generates_revenue
-        description: Subscriptions generate recognized revenue over their term as obligations are fulfilled.
+        description: Subscriptions generate recognised revenue over their term as obligations are fulfilled.
         roles:
           - concept: Revenue
         verbalizes:
@@ -1475,7 +1475,7 @@ concepts:
           gasp_edge_class: assignment
   - name: Partner
     type: EntityType
-    description: "Partner (snapshot dataset `partner`). An external organization that sources, influences, or resells deals. Partner metrics are measured at this level. Also known as: Channel Partner, Reseller."
+    description: "Partner (snapshot dataset `partner`). An external organisation that sources, influences, or resells deals. Partner metrics are measured at this level. Also known as: Channel Partner, Reseller."
     iri: gasp:partner
     annotations:
       gasp_level: channel
@@ -1686,7 +1686,7 @@ concepts:
         verbalizes:
           - "{Project} on {Date} has target date {Date:target_date}"
       - name: serves
-        description: Professional services projects are delivered to customers. Project margins and utilization are measured through this relationship.
+        description: Professional services projects are delivered to customers. Project margins and utilisation are measured through this relationship.
         roles:
           - concept: Customer
         verbalizes:
@@ -3756,7 +3756,7 @@ concepts:
           - "{SalesActivity} has {SalesActivityType}"
   - name: Revenue
     type: EntityType
-    description: Revenue (GAAP). Recognized revenue under accrual accounting. The financial outcome of delivering on subscription obligations.
+    description: Revenue (GAAP). Recognised revenue under accrual accounting. The financial outcome of delivering on subscription obligations.
     iri: gasp:revenue-gaap
   - name: Bookings
     type: EntityType
@@ -4139,7 +4139,7 @@ concepts:
       - BillingPeriod == 'monthly' OR BillingPeriod == 'annual' OR BillingPeriod == 'multi_year'
   - name: ProductId
     type: ValueType
-    description: Product identifier; the purchasable unit a license grants access to
+    description: Product identifier; the purchasable unit a licence grants access to
     extends:
       - String
   - name: ProductName
@@ -4154,19 +4154,19 @@ concepts:
       - String
   - name: LicenseId
     type: ValueType
-    description: "License identifier: one entitlement a subscription grants"
+    description: "Licence identifier: one entitlement a subscription grants"
     extends:
       - String
   - name: LicenseStatus
     type: ValueType
-    description: Whether the license currently grants access
+    description: Whether the licence currently grants access
     extends:
       - String
     requires:
       - LicenseStatus == 'active' OR LicenseStatus == 'suspended' OR LicenseStatus == 'expired'
   - name: SeatsPurchased
     type: ValueType
-    description: Seats the license entitles the customer to
+    description: Seats the licence entitles the customer to
     extends:
       - Integer
   - name: SeatsAssigned

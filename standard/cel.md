@@ -44,7 +44,7 @@ The ledger holds the contracts that count in MRR by the [year-or-renewal test](m
 |-------|------|-------------|
 | `event_id` | `string` | Unique identifier |
 | `event_date` | `date` | Date the event occurred |
-| `customer_id` | `string` | [Customer](definitions.md#customer-account-organization) identifier |
+| `customer_id` | `string` | [Customer](definitions.md#customer-account-organisation) identifier |
 | `subscription_id` | `string` | [Subscription](definitions.md#subscription-contract-agreement) identifier |
 | `event_type` | `enum` | `new`, `expansion`, `contraction`, `churn`, `reactivation`, `renewal` |
 | `mrr_change` | `decimal` | Change in MRR (positive for new/expansion/reactivation, negative for contraction/churn) |
@@ -87,7 +87,7 @@ A contractual milestone. Primary input for bookings, renewal rate and contract-l
 |-------|------|-------------|
 | `event_id` | `string` | Unique identifier |
 | `event_date` | `date` | Date of contractual action |
-| `customer_id` | `string` | [Customer](definitions.md#customer-account-organization) identifier |
+| `customer_id` | `string` | [Customer](definitions.md#customer-account-organisation) identifier |
 | `subscription_id` | `string` | [Subscription](definitions.md#subscription-contract-agreement) identifier |
 | `contract_event_type` | `enum` | `new_contract`, `renewal`, `amendment`, `cancellation` |
 | `contract_start` | `date` | Contract start date |
@@ -109,7 +109,7 @@ A mid-term change to an existing subscription. Distinct from `Contract_Event` be
 |-------|------|-------------|
 | `event_id` | `string` | Unique identifier |
 | `event_date` | `date` | Date of amendment |
-| `customer_id` | `string` | [Customer](definitions.md#customer-account-organization) identifier |
+| `customer_id` | `string` | [Customer](definitions.md#customer-account-organisation) identifier |
 | `subscription_id` | `string` | [Subscription](definitions.md#subscription-contract-agreement) identifier |
 | `amendment_type` | `enum` | `upgrade`, `downgrade`, `add_on`, `cross_sell`, `seat_change`, `pricing_change` |
 | `mrr_change` | `decimal` | Change in MRR resulting from amendment |
@@ -132,7 +132,7 @@ A change in customer lifecycle status. Primary input for health scores, onboardi
 |-------|------|-------------|
 | `event_id` | `string` | Unique identifier |
 | `event_date` | `date` | Date of state change |
-| `customer_id` | `string` | [Customer](definitions.md#customer-account-organization) identifier |
+| `customer_id` | `string` | [Customer](definitions.md#customer-account-organisation) identifier |
 | `prior_state` | `string` | Previous lifecycle state |
 | `new_state` | `string` | New lifecycle state |
 | `state_category` | `enum` | `activation`, `onboarding_complete`, `healthy`, `at_risk`, `churned`, `reactivated` |
@@ -148,7 +148,7 @@ A movement on a prepaid credit balance, or consumption billed with no balance be
 |-------|------|-------------|
 | `event_id` | `string` | Unique identifier |
 | `event_date` | `date` | Date the event occurred: the day or the billing period end the source records, never a single product usage event |
-| `customer_id` | `string` | [Customer](definitions.md#customer-account-organization) identifier |
+| `customer_id` | `string` | [Customer](definitions.md#customer-account-organisation) identifier |
 | `subscription_id` | `string` | [Subscription](definitions.md#subscription-contract-agreement), commitment or prepaid account the balance belongs to |
 | `credit_event_type` | `enum` | `purchase` (a prepaid commitment, a block of credits or a top-up paid for, a rollover grant included), `consumption` (usage drawn down or billed), `expiry` (unused balance forfeited at its expiry date), `adjustment` (promotional grants, refunds, reversals, corrections) |
 | `credit_amount` | `decimal` | Signed amount in currency at the contract's rates: positive for `purchase` and a granting `adjustment`, negative for `consumption`, `expiry` and a reducing `adjustment`. The sign convention mirrors `mrr_change` |
@@ -883,7 +883,7 @@ The GASP Standard defines a three-level entity hierarchy in [Definitions](defini
 |--------|-----------------|
 | **Customer** | `customer_id` on all event classes. A customer churns when their last active subscription generates a churn `Revenue_Event`. |
 | **Subscription** | `subscription_id` on `Revenue_Event`, `Contract_Event`, `Amendment_Event` and `Credit_Event`. MRR lives here, and so does a prepaid credit balance: a `Credit_Event` names the subscription or commitment its balance belongs to. |
-| **License** | Not directly in the CEL. Licenses are derived from subscriptions. Seat counts appear on `Amendment_Event` as `prior_quantity` / `new_quantity`. |
+| **Licence** | Not directly in the CEL. Licences are derived from subscriptions. Seat counts appear on `Amendment_Event` as `prior_quantity` / `new_quantity`. |
 
 The CEL sits beside the entity model and records *events that happen to* entities.
 

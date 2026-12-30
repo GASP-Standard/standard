@@ -213,7 +213,7 @@ export const RETENTION: Ruling[] = [
         page: REVENUE_CHURN,
         sentences: [REVENUE_CHURN_FORMULA, 'Revenue Churn and Logo Churn are not additive. One measures dollars, the other measures logos.'],
       },
-      { file: 'definitions.md', page: HIERARCHY, sentences: ['Specify logo churn (customer), MRR churn (subscription) or seat churn (license).'] },
+      { file: 'definitions.md', page: HIERARCHY, sentences: ['Specify logo churn (customer), MRR churn (subscription) or seat churn (licence).'] },
     ],
     related: ['does-a-downgrade-count-as-churn', 'is-revenue-churn-net-of-expansion'],
     pages: [LOGO_CHURN, REVENUE_CHURN],

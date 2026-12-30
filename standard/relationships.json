@@ -565,7 +565,7 @@
       "label": "Customer",
       "nodeType": "entity",
       "level": 0,
-      "definition": "customer-account-organization"
+      "definition": "customer-account-organisation"
     },
     {
       "id": "entity_subscription",
@@ -576,10 +576,10 @@
     },
     {
       "id": "entity_license",
-      "label": "License",
+      "label": "Licence",
       "nodeType": "entity",
       "level": 0,
-      "definition": "license-entitlement-access-quota"
+      "definition": "licence-entitlement-access-quota"
     },
     {
       "id": "entity_lead",

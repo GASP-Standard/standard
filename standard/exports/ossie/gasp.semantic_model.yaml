@@ -1068,7 +1068,7 @@ datasets:
       - name: product_id
         expression:
           sql: product_id
-        description: Product identifier; the purchasable unit a license grants access to
+        description: Product identifier; the purchasable unit a licence grants access to
         datatype: String
       - name: product_name
         expression:
@@ -1093,7 +1093,7 @@ datasets:
           kind: snapshot
   - name: license
     source: gasp.license
-    description: License.
+    description: Licence.
     ai_context:
       instructions: "Snapshot, one row per license_id per snapshot_date: select one snapshot_date (the period end), since summing rows across dates double counts."
     primary_key:
@@ -1103,24 +1103,24 @@ datasets:
       - name: product_id
         expression:
           sql: product_id
-        description: Product identifier; the purchasable unit a license grants access to
+        description: Product identifier; the purchasable unit a licence grants access to
         datatype: String
       - name: license_id
         expression:
           sql: license_id
-        description: "License identifier: one entitlement a subscription grants"
+        description: "Licence identifier: one entitlement a subscription grants"
         datatype: String
       - name: license_status
         expression:
           sql: license_status
-        description: Whether the license currently grants access
+        description: Whether the licence currently grants access
         datatype: String
         ai_context:
           instructions: One of active, suspended, expired
       - name: seats_purchased
         expression:
           sql: seats_purchased
-        description: Seats the license entitles the customer to
+        description: Seats the licence entitles the customer to
         datatype: Integer
       - name: seats_assigned
         expression:
@@ -1143,10 +1143,12 @@ datasets:
       - name: gasp_license_utilization
         expression:
           sql: (CAST(COALESCE(SUM(seats_assigned) FILTER (WHERE license_status = 'active'), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(seats_purchased) FILTER (WHERE license_status = 'active'), 0), 0))
-        description: License Utilization. The share of purchased seats that are assigned to a user, across active licenses at period end.
+        description: Licence Utilisation. The share of purchased seats that are assigned to a user, across active licences at period end.
         datatype: Decimal
         ai_context:
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/customer-success/license-utilization/."
+          synonyms:
+            - License Utilization
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/customer-success/licence-utilisation/."
         nonportable_extensions:
           - vendor_name: GASP
             data:
@@ -1157,10 +1159,12 @@ datasets:
       - name: gasp_license_utilization_by_product
         expression:
           sql: (CAST(COALESCE(SUM(seats_assigned) FILTER (WHERE license_status = 'active'), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(seats_purchased) FILTER (WHERE license_status = 'active'), 0), 0))
-        description: License Utilization, by_product breakdown. The share of purchased seats that are assigned to a user, across active licenses at period end.
+        description: Licence Utilisation, by_product breakdown. The share of purchased seats that are assigned to a user, across active licences at period end.
         datatype: Decimal
         ai_context:
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/customer-success/license-utilization/. Broken down by product.product_name: report one value per product_name, joining each dataset the expression reads to product on product_id (the model's relationship) and grouping on product.product_name."
+          synonyms:
+            - License Utilization
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/customer-success/licence-utilisation/. Broken down by product.product_name: report one value per product_name, joining each dataset the expression reads to product on product_id (the model's relationship) and grouping on product.product_name."
         nonportable_extensions:
           - vendor_name: GASP
             data:
@@ -3849,10 +3853,12 @@ datasets:
       - name: gasp_infrastructure_utilization
         expression:
           sql: AVG(utilization)
-        description: Infrastructure Utilization. Percentage of provisioned capacity being used.
+        description: Infrastructure Utilisation. Percentage of provisioned capacity being used.
         datatype: Decimal
         ai_context:
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/engineering/infrastructure-utilization/."
+          synonyms:
+            - Infrastructure Utilization
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/engineering/infrastructure-utilisation/."
         nonportable_extensions:
           - vendor_name: GASP
             data:
@@ -4205,10 +4211,12 @@ datasets:
       - name: gasp_realization_rate
         expression:
           sql: (CAST(COALESCE(SUM(billed_revenue), 0) AS DECIMAL) / NULLIF(COALESCE(SUM((billed_hours * standard_rate)), 0), 0))
-        description: Realization Rate. Actual revenue realised vs potential revenue at standard rates.
+        description: Realisation Rate. Actual revenue realised vs potential revenue at standard rates.
         datatype: Decimal
         ai_context:
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/realization-rate/."
+          synonyms:
+            - Realization Rate
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/realisation-rate/."
         nonportable_extensions:
           - vendor_name: GASP
             data:
@@ -4657,10 +4665,12 @@ datasets:
       - name: gasp_recognized_vs_billed
         expression:
           sql: (CAST(COALESCE(SUM(recognized_revenue), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(billed_amount), 0), 0))
-        description: Recognized vs Billed. Ratio of recognised revenue to billed revenue.
+        description: Recognised vs Billed. Ratio of recognised revenue to billed revenue.
         datatype: Decimal
         ai_context:
-          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/recognized-vs-billed/."
+          synonyms:
+            - Recognized vs Billed
+          instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/revops/recognised-vs-billed/."
         nonportable_extensions:
           - vendor_name: GASP
             data:
@@ -15127,10 +15137,12 @@ metrics:
   - name: gasp_billable_utilization
     expression:
       sql: (CAST(COALESCE(SUM(time_entry.hours) FILTER (WHERE time_entry.time_entry_type = 'billable'), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(consultant.available_hours), 0), 0))
-    description: Billable Utilization. Percentage of available time spent on billable work.
+    description: Billable Utilisation. Percentage of available time spent on billable work.
     datatype: Decimal
     ai_context:
-      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/billable-utilization/."
+      synonyms:
+        - Billable Utilization
+      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/billable-utilisation/."
     nonportable_extensions:
       - vendor_name: GASP
         data:
@@ -15141,10 +15153,12 @@ metrics:
   - name: gasp_total_utilization
     expression:
       sql: (CAST(COALESCE(SUM(time_entry.hours) FILTER (WHERE time_entry.time_entry_type IN ('billable', 'training', 'pre_sales', 'internal')), 0) AS DECIMAL) / NULLIF(COALESCE(SUM(consultant.available_hours), 0), 0))
-    description: Total Utilization. Percentage of time spent on all productive work (billable + non-billable).
+    description: Total Utilisation. Percentage of time spent on all productive work (billable + non-billable).
     datatype: Decimal
     ai_context:
-      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/total-utilization/."
+      synonyms:
+        - Total Utilization
+      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/total-utilisation/."
     nonportable_extensions:
       - vendor_name: GASP
         data:
@@ -15169,10 +15183,12 @@ metrics:
   - name: gasp_capacity_utilization
     expression:
       sql: (CAST(COALESCE(SUM(project.hours_budgeted), 0) AS DECIMAL) / NULLIF((COALESCE(SUM(consultant.available_hours), 0)), 0))
-    description: Capacity Utilization. Billable hours sold vs available. Hours booked are the budgeted hours on sold projects.
+    description: Capacity Utilisation. Billable hours sold vs available. Hours booked are the budgeted hours on sold projects.
     datatype: Decimal
     ai_context:
-      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/capacity-utilization/."
+      synonyms:
+        - Capacity Utilization
+      instructions: "Canonical definition: https://gaspwiki.com/v1/metrics/professional-services/capacity-utilisation/."
     nonportable_extensions:
       - vendor_name: GASP
         data:

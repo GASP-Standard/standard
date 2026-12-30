@@ -77,6 +77,26 @@ export function resolveDocLink(link: string): string | null {
 }
 
 /**
+ * Pages renamed to British spelling on 2026-12-30, by slug, to the slug each had
+ * before. The former slug still gives the metric its formula id
+ * (`license_utilization`), which companies' mappings and policies hold, finds
+ * its entry in an edition cut before the rename and answers a lookup.
+ */
+export const FORMER_SLUGS: Readonly<Record<string, string>> = {
+  "licence-utilisation": "license-utilization",
+  "realisation-rate": "realization-rate",
+  "billable-utilisation": "billable-utilization",
+  "total-utilisation": "total-utilization",
+  "capacity-utilisation": "capacity-utilization",
+  "infrastructure-utilisation": "infrastructure-utilization",
+  "recognised-vs-billed": "recognized-vs-billed",
+  "licence-entitlement-access-quota": "license-entitlement-access-quota",
+  "customer-account-organisation": "customer-account-organization",
+};
+/** The slug a page had before it was renamed, or the slug itself. */
+export const formerSlug = (slug: string): string => (Object.hasOwn(FORMER_SLUGS, slug) ? FORMER_SLUGS[slug] : slug);
+
+/**
  * The rulings that ask whether two metrics are the same, each printed on the
  * comparison of that pair (2026-12-30): one question, one page. The ruling
  * stays in `RULINGS` with its question, answer and rule, and every link to it
@@ -99,8 +119,60 @@ export const RULINGS_ON_COMPARISONS: Readonly<Record<string, string>> = {
   "is-win-rate-the-same-as-close-rate": "win-rate-vs-close-rate",
 };
 
-/** The page that answers a ruling, from the site's root: its own, or the comparison that prints it (the list is `RULINGS` in rulings/index.ts). */
+/**
+ * The rulings another page prints among the questions it settles (2026-12-30):
+ * a ruling or a comparison on the same subject, or the metric page whose rule
+ * the ruling restates. Each keeps its question, answer and rule in `RULINGS`
+ * and is linked at its own heading on that page.
+ */
+export const RULINGS_PRINTED_ELSEWHERE: Readonly<Record<string, string>> = {
+  "can-grr-be-over-100": "/v1/rulings/can-nrr-be-over-100/",
+  "does-a-cancelled-meeting-count-as-booked": "/v1/metrics/sales/activity-metrics-diagnostic/",
+  "does-a-partial-payment-count-as-collected": "/v1/metrics/finance/collection-rate/",
+  "does-a-partner-need-a-closed-deal-to-count-as-active": "/v1/rulings/does-partner-churn-count-partners-recruited-in-the-period/",
+  "does-a-slipped-deal-count-against-commit-accuracy": "/v1/rulings/does-commit-accuracy-include-deals-added-mid-period/",
+  "does-acv-include-one-time-fees": "/v1/rulings/does-tcv-include-one-time-fees-and-services/",
+  "does-cac-include-customer-success-costs": "/v1/rulings/does-cac-include-salaries/",
+  "does-cac-include-expansion-costs": "/v1/rulings/does-cac-include-salaries/",
+  "does-cac-include-onboarding-costs": "/v1/rulings/does-cac-include-salaries/",
+  "does-cei-use-billings-as-credit-sales": "/v1/rulings/is-cei-the-same-as-collection-rate/",
+  "does-email-bounce-rate-include-soft-bounces": "/v1/rulings/is-email-open-rate-calculated-on-emails-sent/",
+  "does-employee-turnover-include-involuntary-leavers": "/v1/rulings/is-employee-turnover-calculated-on-average-headcount/",
+  "does-error-rate-include-4xx-errors": "/v1/metrics/engineering/error-rate/",
+  "does-first-response-time-count-an-automated-reply": "/v1/rulings/is-first-response-time-an-average/",
+  "does-gross-margin-include-customer-support-costs": "/v1/rulings/does-gross-margin-include-hosting-costs/",
+  "does-lead-velocity-rate-count-all-leads": "/v1/metrics/marketing/lead-velocity-rate-lvr/",
+  "does-nrr-include-churned-customers": "/v1/rulings/does-nrr-include-new-customers/",
+  "does-nrr-include-cross-sell": "/v1/rulings/does-nrr-include-new-customers/",
+  "does-partner-influenced-revenue-include-partner-sourced-deals": "/v1/compare/partner-sourced-vs-partner-influenced/",
+  "does-regrettable-turnover-include-layoffs": "/v1/rulings/is-employee-turnover-calculated-on-average-headcount/",
+  "does-renewal-notification-rate-include-lapsed-contracts": "/v1/rulings/does-auto-renewal-rate-include-contracts-that-lapsed/",
+  "does-revenue-per-rep-count-all-sales-staff": "/v1/metrics/sales/revenue-per-rep/",
+  "does-the-burn-multiple-use-net-burn": "/v1/metrics/finance/burn-multiple/",
+  "does-win-rate-include-open-deals": "/v1/compare/win-rate-vs-close-rate/",
+  "is-ar-aging-measured-from-the-due-date": "/v1/metrics/revops/aging-buckets/",
+  "is-channel-revenue-percentage-based-on-partner-influenced-revenue": "/v1/compare/partner-sourced-vs-partner-influenced/",
+  "is-deferred-revenue-created-when-cash-is-received": "/v1/rulings/is-deferred-revenue-a-liability/",
+  "is-discount-rate-an-average-of-deal-discounts": "/v1/metrics/revops/discount-rate/",
+  "is-email-click-rate-calculated-on-opens": "/v1/rulings/is-email-open-rate-calculated-on-emails-sent/",
+  "is-forecast-accuracy-measured-against-actual-revenue": "/v1/metrics/revops/forecast-accuracy/",
+  "is-gross-margin-calculated-on-arr": "/v1/rulings/does-gross-margin-include-hosting-costs/",
+  "is-invoice-cycle-time-measured-in-business-days": "/v1/metrics/revops/invoice-cycle-time/",
+  "is-latency-reported-as-an-average": "/v1/metrics/engineering/latency-response-time/",
+  "is-marketing-cac-calculated-on-marketing-sourced-customers": "/v1/rulings/does-cac-by-channel-include-salaries/",
+  "is-mau-measured-over-a-calendar-month": "/v1/compare/dau-vs-mau/",
+  "is-mttr-measured-from-detection": "/v1/compare/mean-time-to-resolve-vs-mean-time-to-recovery/",
+  "is-partner-sales-cycle-measured-from-deal-registration": "/v1/rulings/is-sales-cycle-measured-from-lead-creation/",
+  "is-pipeline-coverage-based-on-weighted-pipeline": "/v1/rulings/is-pipeline-value-weighted/",
+  "is-quote-cycle-time-an-average": "/v1/metrics/revops/quote-cycle-time/",
+  "is-runway-calculated-on-net-burn": "/v1/compare/burn-rate-vs-runway/",
+  "is-the-magic-number-calculated-on-arr": "/v1/metrics/finance/magic-number/",
+  "is-the-rule-of-40-calculated-on-revenue-growth": "/v1/rulings/does-the-rule-of-40-use-ebitda-margin/",
+};
+
+/** The page that answers a ruling, from the site's root: its own, the comparison that prints it or its heading on another page (the list is `RULINGS` in rulings/index.ts). */
 export function rulingPath(slug: string): string {
+  if (Object.hasOwn(RULINGS_PRINTED_ELSEWHERE, slug)) return `${RULINGS_PRINTED_ELSEWHERE[slug]}#${slug}`;
   const comparison = Object.hasOwn(RULINGS_ON_COMPARISONS, slug) ? RULINGS_ON_COMPARISONS[slug] : undefined;
   return comparison ? `/v1/compare/${comparison}/` : `/v1/rulings/${slug}/`;
 }

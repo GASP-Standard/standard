@@ -151,6 +151,7 @@ export function parseMetricsFile(
       }
 
       const rawMarkdown = sectionLines.join("\n").trim();
+      aliases.push(...alsoCalled(rawMarkdown).filter((a) => !aliases.includes(a)));
       const metric = parseSectionFields(
         name,
         slug,
@@ -204,6 +205,12 @@ function parseSectionFields(
     dualLens,
     dualLensNote,
   };
+}
+
+/** The other names an entry gives itself on its **Also called:** line */
+function alsoCalled(raw: string): string[] {
+  const names = raw.match(/\*\*Also called:\*\*\s*(.+)/)?.[1];
+  return names ? names.split(",").map((s) => s.trim()).filter(Boolean) : [];
 }
 
 /** Extract a **FieldName:** value from markdown */
@@ -532,8 +539,7 @@ export function parseDefinitions(content: string): Definition[] {
       const definition = lead ?? plainStatement(body);
 
       // Other names the term answers to
-      const alsoMatch = raw.match(/\*\*Also called:\*\*\s*(.+)/);
-      const aliases = alsoMatch ? alsoMatch[1].split(",").map((s) => s.trim()).filter(Boolean) : [];
+      const aliases = alsoCalled(raw);
 
       // Extract "Used in" departments
       const usedInMatch = raw.match(/\*\*Used in:\*\*\s*(.+)/);

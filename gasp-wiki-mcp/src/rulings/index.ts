@@ -1,7 +1,8 @@
 /**
  * Rulings: one disputed question each, answered by the standard. The site
  * prints one page a ruling at /v1/rulings/<slug>, or on the comparison of the
- * same pair (`RULINGS_ON_COMPARISONS` in ../urls.ts), and the tools link them:
+ * same pair (`RULINGS_ON_COMPARISONS` in ../urls.ts) or among the questions
+ * another page settles (`RULINGS_PRINTED_ELSEWHERE`), and the tools link them:
  * `lookup_metric` and `lookup_definition` list the rulings that name the page
  * and `classify_revenue` the rulings on the question it was asked.
  *
@@ -18,7 +19,7 @@
  * This module reads no file, so the site imports it from the build.
  */
 import { MIN_TERM_MONTHS, assessChange, assessContract, assessDeal, type Assessment, type ChangeAssessment, type ContractQuestion, type Place, type PlaceId } from "../recurring.js";
-import { RULINGS_ON_COMPARISONS, rulingPath } from "../urls.js";
+import { RULINGS_ON_COMPARISONS, RULINGS_PRINTED_ELSEWHERE, rulingPath } from "../urls.js";
 import type { AnswerWord, EngineInput, PageRef, Ruling } from "./types.js";
 import { RECURRING } from "./recurring-revenue.js";
 import { RETENTION } from "./retention.js";
@@ -31,7 +32,7 @@ import { DELIVERY } from "./delivery.js";
 
 export { REFERENCE_LABELS, TOPICS } from "./types.js";
 export type { AnswerWord, EngineInput, PageRef, Reference, ReferenceLabel, Ruling, StandardFile, Topic } from "./types.js";
-export { RULINGS_ON_COMPARISONS, rulingPath };
+export { RULINGS_ON_COMPARISONS, RULINGS_PRINTED_ELSEWHERE, rulingPath };
 
 /** Every ruling, in the order the index prints them within a topic */
 export const RULINGS: Ruling[] = [...RECURRING, ...RETENTION, ...EFFICIENCY, ...BOOKINGS, ...REVOPS, ...OPERATIONS, ...GTM, ...DELIVERY];

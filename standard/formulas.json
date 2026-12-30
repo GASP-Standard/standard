@@ -715,7 +715,7 @@
       "breakdowns": {
         "by_product": "field.product_name"
       },
-      "notes": "Active licenses on the license snapshot at period end. Seats purchased is the entitlement the subscription grants; seats assigned is the number held by a named user. by_product returns one row per product the licenses cover, with the product id and product name: the name lives on the product dataset and licenses reach it through product_id."
+      "notes": "Active licences on the licence snapshot at period end. Seats purchased is the entitlement the subscription grants; seats assigned is the number held by a named user. by_product returns one row per product the licenses cover, with the product id and product name: the name lives on the product dataset and licenses reach it through product_id."
     },
     "upsell_rate": {
       "formula": "count_distinct(field.customer_id where field.amendment_type = 'upgrade') / count_distinct(field.customer_id where field.upgrade_eligible = true) at period_start over cohort(field.customer_id, period_start where field.upgrade_eligible = true)",

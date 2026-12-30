@@ -12,7 +12,7 @@ import {
   SignalType,
 } from "./types.js";
 import { parseMetricsFile, parseDefinitions } from "./parser.js";
-import { metricUrl, definitionUrl } from "./urls.js";
+import { metricUrl, definitionUrl, formerSlug } from "./urls.js";
 import { compileMetric, exampleSql } from "./compile.js";
 import { words, phraseMatcher, closest } from "./fuzzy.js";
 
@@ -365,7 +365,7 @@ export function isMetricStub(metric: Pick<Metric, "rawMarkdown">): boolean {
 /**
  * Id that keys a metric in standard/formulas.json and in `metric.<id>` formula
  * references: the graph node id when the metric has one, else its slug with
- * underscores.
+ * underscores. A renamed page keeps the id its former slug gave (`FORMER_SLUGS`).
  */
 export function metricFormulaId(data: StandardData, metric: Pick<Metric, "slug" | "department" | "rawMarkdown">): string {
   // Only the tested slug → node map counts here; the slug-prefix fallback in
@@ -373,7 +373,7 @@ export function metricFormulaId(data: StandardData, metric: Pick<Metric, "slug" 
   const node = data.metricNodeIds ? data.metricNodeIds[metric.slug] : metricNodeId(data, metric);
   if (node) return node;
   // Identifiers never start with a digit: "30-day-retention" becomes day_30_retention.
-  let bare = metric.slug.replace(/-/g, "_").replace(/^(\d+)_day_/, "day_$1_");
+  let bare = formerSlug(metric.slug).replace(/-/g, "_").replace(/^(\d+)_day_/, "day_$1_");
   if (/^\d/.test(bare)) bare = `n_${bare}`;
   // A metric is qualified by department when its bare id would be shared: two
   // departments defining metrics under one heading (no heading is shared today,
@@ -607,7 +607,7 @@ export function resolveMetric(data: StandardData, name: string): Resolved {
     (m) => formulaIdOf(data, m) === q || ownNodeId(data, m) === q,
     namedBy(data, q),
     (m) => m.aliases.some((a) => a.toLowerCase() === q),
-    (m) => m.slug === q,
+    (m) => m.slug === q || formerSlug(m.slug) === q,
     (m) => formulaIdOf(data, m) === idq,
   ];
   const full = data.metrics.filter((m) => !stubOf(data, m));
@@ -656,7 +656,7 @@ export function findDefinition(
   if (!q) return undefined;
   return (
     data.definitions.find((d) => d.term.toLowerCase() === q) ||
-    data.definitions.find((d) => d.slug === q) ||
+    data.definitions.find((d) => d.slug === q || formerSlug(d.slug) === q) ||
     data.definitions.find((d) => termParts(d.term).includes(q)) ||
     data.definitions.find((d) => alsoCalled(d).includes(q))
   );

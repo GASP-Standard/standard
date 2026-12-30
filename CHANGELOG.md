@@ -14,6 +14,8 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 ### Changed
 
 - The version check names its release (`User-Agent: gasp-standard-mcp/<version>`) and does not run in an automated build (`CI` set). gaspwiki.com counts these checks as daily totals, as the README and the [privacy policy](https://gaspwiki.com/privacy/) say.
+- Seven metrics and two glossary terms take British spelling (Licence Utilisation, Realisation Rate, Billable, Total, Capacity and Infrastructure Utilisation, Recognised vs Billed, Licence, Customer). Formula ids, fields, datasets and Ossie `iri`s are unchanged, and the American names still resolve. A metric's `Also called` names are read as aliases.
+- 42 more rulings link to their heading on a page about the same subject or on the metric page.
 - The 14 rulings that ask whether two metrics are the same ("Is ACV the same as ARR?") link to the comparison of that pair, which now prints the ruling. Their old addresses redirect.
 - The hosted server's log line names the client from the request's `User-Agent`. The endpoint is stateless, so the name given in the handshake was never known when a tool was called.
 

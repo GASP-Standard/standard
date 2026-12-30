@@ -14,7 +14,7 @@ const CORE_FEATURE_ADOPTION: PageRef = { metric: ['Product', 'core-feature-adopt
 const DAY_N: PageRef = { metric: ['Product', 'user-retention-day-n'] };
 const COHORT_RETENTION: PageRef = { metric: ['Product', 'cohort-retention'] };
 const EXPANSION_RATE: PageRef = { metric: ['Customer Success', 'expansion-revenue-rate'] };
-const LICENCE_UTILISATION: PageRef = { metric: ['Customer Success', 'license-utilization'] };
+const LICENCE_UTILISATION: PageRef = { metric: ['Customer Success', 'licence-utilisation'] };
 const FCR: PageRef = { metric: ['Support', 'first-contact-resolution-fcr'] };
 const REOPEN_RATE: PageRef = { metric: ['Support', 'reopen-rate'] };
 const SELF_SERVICE: PageRef = { metric: ['Support', 'self-service-rate-ticket-deflection'] };
@@ -37,13 +37,13 @@ const INVOLUNTARY: PageRef = { metric: ['People', 'involuntary-turnover-rate'] }
 const REGRETTABLE: PageRef = { metric: ['People', 'regrettable-turnover'] };
 const TIME_TO_FILL: PageRef = { metric: ['People', 'time-to-fill'] };
 const TIME_TO_HIRE: PageRef = { metric: ['People', 'time-to-hire'] };
-const BILLABLE_UTILISATION: PageRef = { metric: ['Professional Services', 'billable-utilization'] };
-const TOTAL_UTILISATION: PageRef = { metric: ['Professional Services', 'total-utilization'] };
+const BILLABLE_UTILISATION: PageRef = { metric: ['Professional Services', 'billable-utilisation'] };
+const TOTAL_UTILISATION: PageRef = { metric: ['Professional Services', 'total-utilisation'] };
 
 // The sentences of the turnover entries, quoted by several rulings.
 const TURNOVER_DEFINITION = 'Percentage of employees who left in a period.';
 const TURNOVER_FORMULA = 'Turnover Rate = Employees departed / Average headcount × 100';
-const BILLABLE_FORMULA = 'Billable Utilization = Billable hours / Available hours × 100';
+const BILLABLE_FORMULA = 'Billable Utilisation = Billable hours / Available hours × 100';
 
 export const DELIVERY: Ruling[] = [
   {
@@ -177,13 +177,13 @@ export const DELIVERY: Ruling[] = [
         file: 'metrics/customer-success.md',
         page: LICENCE_UTILISATION,
         sentences: [
-          'The share of purchased seats that are assigned to a user, across active licenses at period end.',
-          'License Utilization = Seats assigned / Seats purchased × 100',
+          'The share of purchased seats that are assigned to a user, across active licences at period end.',
+          'Licence Utilisation = Seats assigned / Seats purchased × 100',
         ],
       },
     ],
     related: ['is-feature-adoption-rate-measured-against-all-users', 'does-expansion-rate-include-new-customers'],
-    pages: [LICENCE_UTILISATION, { definition: 'license-entitlement-access-quota' }],
+    pages: [LICENCE_UTILISATION, { definition: 'licence-entitlement-access-quota' }],
   },
   {
     slug: 'does-time-to-first-value-start-at-kickoff',
@@ -430,7 +430,7 @@ export const DELIVERY: Ruling[] = [
       {
         file: 'metrics/professional-services.md',
         page: TOTAL_UTILISATION,
-        sentences: ['Total Utilization = (Billable + Non-billable productive hours) / Available hours × 100', 'Non-billable productive: Training, pre-sales, internal projects.'],
+        sentences: ['Total Utilisation = (Billable + Non-billable productive hours) / Available hours × 100', 'Non-billable productive: Training, pre-sales, internal projects.'],
       },
     ],
     related: ['does-headcount-include-contractors'],

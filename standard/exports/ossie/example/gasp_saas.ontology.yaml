@@ -179,7 +179,7 @@ concepts:
           - "{CostEvent} has {LifecycleAttribution}"
   - name: Customer
     type: EntityType
-    description: 'Customer (snapshot dataset `customer`). A distinct billing entity with one or more subscriptions. The "who" of your business relationship. Also known as: Account, Organization.'
+    description: 'Customer (snapshot dataset `customer`). A distinct billing entity with one or more subscriptions. The "who" of your business relationship. Also known as: Account, Organisation, Organization.'
     iri: gasp:customer-account-organization
     annotations:
       gasp_level: billing

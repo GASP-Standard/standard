@@ -501,12 +501,12 @@ describe("extractAliases", () => {
     expect(extractAliases("Revenue (GAAP)")).toEqual([]);
   });
 
-  it("gives no metric of the standard an alias its own heading does not set beside the name", () => {
+  it("gives no metric of the standard an alias its heading does not set beside the name, or its entry does not list", () => {
     const dir = fileURLToPath(new URL("../../standard/metrics/", import.meta.url));
     for (const dept of ["core", "finance", "marketing", "customer-success", "engineering"]) {
       for (const m of parseMetricsFile(readFileSync(dir + dept + ".md", "utf8"), dept)) {
         const first = m.aliases[0];
-        if (!first) continue;
+        if (!first || new RegExp(`\\*\\*Also called:\\*\\* .*${first}`).test(m.rawMarkdown)) continue;
         expect(m.name.startsWith(first + " (") || m.name.endsWith("(" + first + ")"), m.name + ": " + first).toBe(true);
       }
     }

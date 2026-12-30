@@ -7,6 +7,7 @@
       "label": "Customer",
       "aliases": [
         "Account",
+        "Organisation",
         "Organization"
       ],
       "definition": "A distinct billing entity with one or more subscriptions. The \"who\" of your business relationship.",
@@ -24,11 +25,12 @@
     },
     {
       "id": "license",
-      "label": "License",
+      "label": "Licence",
       "aliases": [
         "Entitlement",
         "Access",
-        "Quota"
+        "Quota",
+        "License"
       ],
       "definition": "A specific capability, quantity, or configuration granted by a subscription. The \"how much\" of the relationship.",
       "level": "billing"
@@ -98,7 +100,7 @@
         "Channel Partner",
         "Reseller"
       ],
-      "definition": "An external organization that sources, influences, or resells deals. Partner metrics are measured at this level.",
+      "definition": "An external organisation that sources, influences, or resells deals. Partner metrics are measured at this level.",
       "level": "channel"
     },
     {
@@ -304,7 +306,7 @@
     {
       "id": "product_analytics",
       "label": "Product Analytics",
-      "description": "User behavior, sessions, feature usage, activation tracking"
+      "description": "User behaviour, sessions, feature usage, activation tracking"
     },
     {
       "id": "marketing_automation",
@@ -2032,7 +2034,7 @@
       "sources": [
         "billing"
       ],
-      "description": "Product identifier; the purchasable unit a license grants access to",
+      "description": "Product identifier; the purchasable unit a licence grants access to",
       "metricCount": 1
     },
     {
@@ -2070,7 +2072,7 @@
       "sources": [
         "billing"
       ],
-      "description": "License identifier: one entitlement a subscription grants",
+      "description": "Licence identifier: one entitlement a subscription grants",
       "metricCount": 0
     },
     {
@@ -2087,7 +2089,7 @@
         "suspended",
         "expired"
       ],
-      "description": "Whether the license currently grants access",
+      "description": "Whether the licence currently grants access",
       "metricCount": 1
     },
     {
@@ -2099,7 +2101,7 @@
       "sources": [
         "billing"
       ],
-      "description": "Seats the license entitles the customer to",
+      "description": "Seats the licence entitles the customer to",
       "metricCount": 1
     },
     {
@@ -5027,7 +5029,7 @@
       "entities": [
         "license"
       ],
-      "label": "License",
+      "label": "Licence",
       "activeWhen": "field.license_status = 'active'"
     },
     "subscription": {
@@ -5499,11 +5501,11 @@
     "project_margin": "Project Margin",
     "realization_rate": "Project Margin",
     "write_off_rate": "Project Margin",
-    "billable_utilization": "Utilization",
-    "total_utilization": "Utilization",
+    "billable_utilization": "Utilisation",
+    "total_utilization": "Utilisation",
     "bench_rate": "Team",
-    "capacity": "Utilization",
-    "capacity_utilization": "Utilization",
+    "capacity": "Utilisation",
+    "capacity_utilization": "Utilisation",
     "on_time_delivery": "Delivery",
     "on_budget_delivery": "Delivery",
     "scope_change_rate": "Team",
@@ -6114,7 +6116,7 @@
       "aggregation": "aggregate",
       "period": "quarter"
     },
-    "Utilization": {
+    "Utilisation": {
       "grain": "Weekly aggregate",
       "frequency": "Weekly",
       "aggregation": "aggregate",
@@ -6344,7 +6346,7 @@
     {
       "id": "revenue",
       "label": "Revenue (GAAP)",
-      "definition": "Recognized revenue under accrual accounting. The financial outcome of delivering on subscription obligations.",
+      "definition": "Recognised revenue under accrual accounting. The financial outcome of delivering on subscription obligations.",
       "provenance": "definitions.md: Revenue Recognition section"
     },
     {
@@ -6388,7 +6390,7 @@
     "description": "Recommended sensitivity and access scope per metric. These are GUIDANCE, not enforcement. Actual policies should be expressed in Cedar, OPA, or warehouse RLS. See /v1/governance for the framework.",
     "sensitivityTiers": {
       "public": "Shareable externally with no restriction (rare for internal SaaS metrics)",
-      "internal": "Shareable across the organization. Default for most operational metrics",
+      "internal": "Shareable across the organisation. Default for most operational metrics",
       "confidential": "Cross-functional but sensitive. Typically restricted to managers and above",
       "restricted": "Highly sensitive. Executive and finance-leadership only by default"
     },
@@ -7515,7 +7517,7 @@
         "to": "license",
         "type": "GRANTS",
         "cardinality": "1:N",
-        "description": "A subscription grants one or more licenses (seats, entitlements, feature access). Hierarchy Principle 3: licenses are derived from subscriptions.",
+        "description": "A subscription grants one or more licences (seats, entitlements, feature access). Hierarchy Principle 3: licences are derived from subscriptions.",
         "provenance": "Zuora Rate Plan→Entitlement, Stripe SubscriptionItem→Price"
       },
       {
@@ -7523,7 +7525,7 @@
         "to": "user",
         "type": "ENGAGES_VIA",
         "cardinality": "1:N",
-        "description": "In B2B SaaS, one customer organization has many product users. Usage and engagement metrics are measured at the user level.",
+        "description": "In B2B SaaS, one customer organisation has many product users. Usage and engagement metrics are measured at the user level.",
         "provenance": "SaaS-native concept (B2B multi-user model)"
       },
       {
@@ -7571,7 +7573,7 @@
         "to": "customer",
         "type": "SERVES",
         "cardinality": "N:1",
-        "description": "Professional services projects are delivered to customers. Project margins and utilization are measured through this relationship.",
+        "description": "Professional services projects are delivered to customers. Project margins and utilisation are measured through this relationship.",
         "provenance": "PSA (Professional Services Automation) models"
       },
       {
@@ -7579,7 +7581,7 @@
         "to": "revenue",
         "type": "GENERATES",
         "cardinality": "N:1",
-        "description": "Subscriptions generate recognized revenue over their term as obligations are fulfilled.",
+        "description": "Subscriptions generate recognised revenue over their term as obligations are fulfilled.",
         "provenance": "REA stockflow (Economic Event→Economic Resource)"
       },
       {
@@ -7643,7 +7645,7 @@
         "to": "product",
         "type": "GRANTS",
         "cardinality": "N:M",
-        "description": "A license grants access to one or more products (modules). A subscription can include multiple products, each governed by its own license entitlement.",
+        "description": "A licence grants access to one or more products (modules). A subscription can include multiple products, each governed by its own licence entitlement.",
         "provenance": "Auth0 entitlements, Stripe Entitlements API, custom IAM"
       },
       {

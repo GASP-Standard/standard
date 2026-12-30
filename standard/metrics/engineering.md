@@ -245,13 +245,15 @@ MTTR = Average of (Recovery time - Failure time)
 
 ## Capacity Metrics
 
-### Infrastructure Utilization
+### Infrastructure Utilisation
 
 **Definition:** Percentage of provisioned capacity being used.
 
+**Also called:** Infrastructure Utilization
+
 **Formula:**
 ```
-Utilization = Actual usage / Provisioned capacity × 100
+Utilisation = Actual usage / Provisioned capacity × 100
 ```
 
 Measure for CPU, memory, storage, network.
@@ -286,7 +288,7 @@ Cost per Customer = Total infrastructure cost / Active customers
 Headroom = (Max capacity - Current usage) / Max capacity × 100
 ```
 
-Headroom is the complement of Infrastructure Utilization (1 minus utilization).
+Headroom is the complement of Infrastructure Utilisation (1 minus utilisation).
 
 **Target:** Maintain 20-30% headroom for traffic spikes.
 

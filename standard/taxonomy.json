@@ -131,7 +131,7 @@
     "customer-success::expansion-revenue-rate": {
       "primary": "outcome"
     },
-    "customer-success::license-utilization": {
+    "customer-success::licence-utilisation": {
       "primary": "leading"
     },
     "customer-success::upsell-rate": {
@@ -191,7 +191,7 @@
     "engineering::mean-time-to-recovery-mttr": {
       "primary": "operational"
     },
-    "engineering::infrastructure-utilization": {
+    "engineering::infrastructure-utilisation": {
       "primary": "operational"
     },
     "engineering::infrastructure-cost-per-customer": {
@@ -711,16 +711,16 @@
     "professional-services::project-margin": {
       "primary": "efficiency"
     },
-    "professional-services::realization-rate": {
+    "professional-services::realisation-rate": {
       "primary": "efficiency"
     },
     "professional-services::write-off-rate": {
       "primary": "operational"
     },
-    "professional-services::billable-utilization": {
+    "professional-services::billable-utilisation": {
       "primary": "efficiency"
     },
-    "professional-services::total-utilization": {
+    "professional-services::total-utilisation": {
       "primary": "operational"
     },
     "professional-services::bench-rate": {
@@ -729,7 +729,7 @@
     "professional-services::capacity": {
       "primary": "operational"
     },
-    "professional-services::capacity-utilization": {
+    "professional-services::capacity-utilisation": {
       "primary": "efficiency"
     },
     "professional-services::on-time-delivery": {
@@ -846,7 +846,7 @@
     "revops::payment-method-distribution": {
       "primary": "operational"
     },
-    "revops::recognized-vs-billed": {
+    "revops::recognised-vs-billed": {
       "primary": "operational"
     },
     "revops::deferred-revenue-balance": {

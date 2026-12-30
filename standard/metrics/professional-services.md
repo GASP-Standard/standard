@@ -116,13 +116,15 @@ Measured on projects completed in the period.
 
 ---
 
-### Realization Rate
+### Realisation Rate
 
 **Definition:** Actual revenue realised vs potential revenue at standard rates.
 
+**Also called:** Realization Rate
+
 **Formula:**
 ```
-Realization Rate = Actual revenue / (Hours worked × Standard rate) × 100
+Realisation Rate = Actual revenue / (Hours worked × Standard rate) × 100
 ```
 
 Hours worked are taken from billed hours.
@@ -148,21 +150,23 @@ Write-off Rate = Written-off hours / Total billable hours × 100
 
 ---
 
-## Utilization Metrics
+## Utilisation Metrics
 
-### Billable Utilization
+### Billable Utilisation
 
 **Definition:** Percentage of available time spent on billable work.
 
+**Also called:** Billable Utilization
+
 **Formula:**
 ```
-Billable Utilization = Billable hours / Available hours × 100
+Billable Utilisation = Billable hours / Available hours × 100
 ```
 
 **Available hours:** Total work hours minus PTO, holidays, company meetings.
 
 **Benchmarks:**
-- Below 60%: Underutilized
+- Below 60%: Underutilised
 - 60-70%: Average
 - 70-80%: Good
 - Above 80%: Maxed out (burnout risk)
@@ -171,13 +175,15 @@ Billable Utilization = Billable hours / Available hours × 100
 
 ---
 
-### Total Utilization
+### Total Utilisation
 
 **Definition:** Percentage of time spent on all productive work (billable + non-billable).
 
+**Also called:** Total Utilization
+
 **Formula:**
 ```
-Total Utilization = (Billable + Non-billable productive hours) / Available hours × 100
+Total Utilisation = (Billable + Non-billable productive hours) / Available hours × 100
 ```
 
 **Non-billable productive:** Training, pre-sales, internal projects.
@@ -210,13 +216,15 @@ Capacity = Consultants × Available hours per consultant
 
 ---
 
-### Capacity Utilization
+### Capacity Utilisation
 
 **Definition:** Billable hours sold vs available. Hours booked are the budgeted hours on sold projects.
 
+**Also called:** Capacity Utilization
+
 **Formula:**
 ```
-Capacity Utilization = Hours booked / Capacity × 100
+Capacity Utilisation = Hours booked / Capacity × 100
 ```
 
 ---
@@ -435,9 +443,9 @@ Time to Start = Median of (Kickoff date - Close date)
 |--------|------|---------------------|
 | Services Revenue | Revenue | Services contribution |
 | Services Gross Margin | Profitability | Delivery economics |
-| Realization Rate | Profitability | Pricing discipline |
-| Billable Utilization | Utilization | Resource productivity |
-| Bench Rate | Utilization | Capacity management |
+| Realisation Rate | Profitability | Pricing discipline |
+| Billable Utilisation | Utilisation | Resource productivity |
+| Bench Rate | Utilisation | Capacity management |
 | On-Time Delivery | Delivery | Project execution |
 | Project CSAT | Quality | Customer satisfaction |
 | Revenue per Consultant | Productivity | Team efficiency |

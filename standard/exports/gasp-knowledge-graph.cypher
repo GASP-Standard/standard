@@ -89,16 +89,16 @@ CREATE (:Metric {id: 'mttr', name: 'MTTR', department: 'Engineering', signalType
 CREATE (:Metric {id: 'enps', name: 'Employee NPS', department: 'People', signalType: 'leading', level: 5, definition: 'Likelihood of employees recommending the company as a place to work.', formula: '(count(field.nps_score where field.survey_type = \'employee\' and field.nps_score >= 9) - count(field.nps_score where field.survey_type = \'employee\' and field.nps_score <= 6)) / count(field.nps_score where field.survey_type = \'employee\') * 100', url: 'https://gaspwiki.com/v1/metrics/people/employee-net-promoter-score-enps/', grain: 'Per survey response, aggregate quarterly', frequency: 'Quarterly', period: 'quarter'});
 
 // ─── Entity Nodes (28) ──────────────────────────
-CREATE (:Entity {id: 'customer', name: 'Customer', aliases: 'Account, Organization', definition: 'A distinct billing entity with one or more subscriptions. The "who" of your business relationship.', level: 'billing'});
+CREATE (:Entity {id: 'customer', name: 'Customer', aliases: 'Account, Organisation, Organization', definition: 'A distinct billing entity with one or more subscriptions. The "who" of your business relationship.', level: 'billing'});
 CREATE (:Entity {id: 'subscription', name: 'Subscription', aliases: 'Contract, Agreement', definition: 'A billable agreement between a customer and your product, with defined terms, pricing, and status. The "what and when" of the relationship.', level: 'billing'});
-CREATE (:Entity {id: 'license', name: 'License', aliases: 'Entitlement, Access, Quota', definition: 'A specific capability, quantity, or configuration granted by a subscription. The "how much" of the relationship.', level: 'billing'});
+CREATE (:Entity {id: 'license', name: 'Licence', aliases: 'Entitlement, Access, Quota, License', definition: 'A specific capability, quantity, or configuration granted by a subscription. The "how much" of the relationship.', level: 'billing'});
 CREATE (:Entity {id: 'lead', name: 'Lead', aliases: 'Prospect', definition: 'A person or company that has shown interest but has not been qualified as a sales opportunity.', level: 'acquisition'});
 CREATE (:Entity {id: 'opportunity', name: 'Opportunity', aliases: 'Deal, Pipeline Item', definition: 'A qualified sales prospect with an estimated value, stage, and expected close date.', level: 'acquisition'});
 CREATE (:Entity {id: 'user', name: 'User', aliases: 'Product User, End User', definition: 'An individual who uses the product. In B2B, one Customer may have many Users. Usage metrics are measured at this level.', level: 'engagement'});
 CREATE (:Entity {id: 'ticket', name: 'Ticket', aliases: 'Support Case', definition: 'A discrete support interaction initiated by a customer or user, tracked to resolution.', level: 'support'});
 CREATE (:Entity {id: 'employee', name: 'Employee', aliases: 'Team Member, Headcount', definition: 'An internal team member. People metrics and efficiency ratios (revenue per employee) are measured at this level.', level: 'internal'});
 CREATE (:Entity {id: 'invoice', name: 'Invoice', aliases: 'Transaction, Billing Document', definition: 'A billing document representing money owed or collected. Cash flow and collections metrics are measured at this level.', level: 'financial'});
-CREATE (:Entity {id: 'partner', name: 'Partner', aliases: 'Channel Partner, Reseller', definition: 'An external organization that sources, influences, or resells deals. Partner metrics are measured at this level.', level: 'channel'});
+CREATE (:Entity {id: 'partner', name: 'Partner', aliases: 'Channel Partner, Reseller', definition: 'An external organisation that sources, influences, or resells deals. Partner metrics are measured at this level.', level: 'channel'});
 CREATE (:Entity {id: 'project', name: 'Project', aliases: 'Engagement, SOW', definition: 'A professional services engagement with defined scope, timeline, and deliverables.', level: 'services'});
 CREATE (:Entity {id: 'plan', name: 'Plan', aliases: 'Tier, Pricing Plan, Package', definition: 'A pricing tier offered to customers (e.g. Starter, Pro, Enterprise). Each plan defines a price point and a set of included products and quotas.', level: 'billing'});
 CREATE (:Entity {id: 'product', name: 'Product', aliases: 'Module, SKU, Feature Bundle', definition: 'A distinct purchasable unit within the company\'s offering (e.g. Analytics Module, Automation Module). A subscription may include multiple products.', level: 'billing'});
@@ -119,7 +119,7 @@ CREATE (:Entity {id: 'kb_article', name: 'Knowledge Article', aliases: 'Help Art
 CREATE (:Entity {id: 'deal_registration', name: 'Deal Registration', aliases: 'Partner Registration', definition: 'A partner\'s claim on an opportunity it sourced, moving from qualification to close. Partner pipeline and conflict metrics are measured at this level.', level: 'channel'});
 
 // ─── Concept Nodes (7) ───────────────────────
-CREATE (:Concept {id: 'revenue', name: 'Revenue (GAAP)', definition: 'Recognized revenue under accrual accounting. The financial outcome of delivering on subscription obligations.'});
+CREATE (:Concept {id: 'revenue', name: 'Revenue (GAAP)', definition: 'Recognised revenue under accrual accounting. The financial outcome of delivering on subscription obligations.'});
 CREATE (:Concept {id: 'bookings', name: 'Bookings', definition: 'The total value of new contracts signed in a period. A forward-looking commitment that converts to revenue over the contract term.'});
 CREATE (:Concept {id: 'cogs', name: 'COGS', definition: 'Cost of Goods Sold: the direct cost of delivering the product, infrastructure only (hosting, compute, payment processing, delivery software). Support, success engineering, implementation and onboarding are subtracted in Gross Margin\'s Operating form, not in COGS. Subtracted from revenue in Gross Margin.'});
 CREATE (:Concept {id: 'cohort', name: 'Cohort', definition: 'A time-bound grouping of customers by acquisition period. Used for retention and expansion analysis to isolate vintage effects.'});
@@ -132,7 +132,7 @@ CREATE (:SourceCategory {id: 'billing', name: 'Billing', description: 'Subscript
 CREATE (:SourceCategory {id: 'crm', name: 'CRM', description: 'Customer relationship management: accounts, contacts, opportunities, pipeline'});
 CREATE (:SourceCategory {id: 'finance', name: 'Finance / ERP', description: 'Accounting, general ledger, cash management, expense tracking'});
 CREATE (:SourceCategory {id: 'cs_platform', name: 'CS Platform', description: 'Customer success tooling: health scores, QBRs, playbooks'});
-CREATE (:SourceCategory {id: 'product_analytics', name: 'Product Analytics', description: 'User behavior, sessions, feature usage, activation tracking'});
+CREATE (:SourceCategory {id: 'product_analytics', name: 'Product Analytics', description: 'User behaviour, sessions, feature usage, activation tracking'});
 CREATE (:SourceCategory {id: 'marketing_automation', name: 'Marketing Automation', description: 'Lead management, email campaigns, scoring, nurture flows'});
 CREATE (:SourceCategory {id: 'web_analytics', name: 'Web Analytics', description: 'Website traffic, visitor tracking, conversion funnels'});
 CREATE (:SourceCategory {id: 'ad_platforms', name: 'Ad Platforms', description: 'Paid media channels: spend, impressions, conversions'});
@@ -162,7 +162,7 @@ CREATE (:Dataset {id: 'customer', name: 'Customer', kind: 'snapshot', dateField:
 CREATE (:Dataset {id: 'contact', name: 'Contact', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'contact_id'});
 CREATE (:Dataset {id: 'plan', name: 'Plan', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'plan_id'});
 CREATE (:Dataset {id: 'product', name: 'Product', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'product_id'});
-CREATE (:Dataset {id: 'license', name: 'License', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'license_id'});
+CREATE (:Dataset {id: 'license', name: 'Licence', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'license_id'});
 CREATE (:Dataset {id: 'subscription', name: 'Subscription', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'subscription_id'});
 CREATE (:Dataset {id: 'opportunity', name: 'Opportunity', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'opportunity_id'});
 CREATE (:Dataset {id: 'lead', name: 'Lead', kind: 'snapshot', dateField: 'snapshot_date', keyField: 'lead_id'});

@@ -338,7 +338,7 @@ describe("windows (item 3)", () => {
 // Metrics on the datasets added after the first eleven: services, partners,
 // renewals, incidents. Expected values are plain filters over the story rows.
 describe("hand-computed metric values, extended datasets", () => {
-  it("License Utilization, June (active licenses on the 2026-06-30 snapshot)", async () => {
+  it("Licence Utilisation, June (active licenses on the 2026-06-30 snapshot)", async () => {
     const active = snapshot("license", END).filter((r) => r.license_status === "active");
     const activeCustomers = snapshot("customer", END).filter((r) => r.customer_status === "active").length;
     // one Core license per active customer, Analytics for Pro and Enterprise, Automation for Enterprise
@@ -368,14 +368,14 @@ describe("hand-computed metric values, extended datasets", () => {
     expect(await run("project_margin", ...JUNE)).toBeCloseTo(expected, 10);
   });
 
-  it("Realization Rate, June (billed revenue over billed hours at standard rate)", async () => {
+  it("Realisation Rate, June (billed revenue over billed hours at standard rate)", async () => {
     const entries = T.time_entry.filter((r) => between(r.entry_date, ...JUNE));
     const expected = sum(entries, "billed_revenue") / entries.reduce((s, r) => s + Number(r.billed_hours) * Number(r.standard_rate), 0);
     expect(expected).toBeCloseTo(120765 / 126950, 10);
     expect(await run("realization_rate", ...JUNE)).toBeCloseTo(expected, 10);
   });
 
-  it("Billable Utilization, June (billable hours over consultant capacity)", async () => {
+  it("Billable Utilisation, June (billable hours over consultant capacity)", async () => {
     const billable = sum(T.time_entry.filter((r) => between(r.entry_date, ...JUNE) && r.time_entry_type === "billable"), "hours");
     const capacity = sum(T.consultant.filter((r) => between(r.period_start, ...JUNE)), "available_hours");
     expect([billable, capacity]).toEqual([704, 6 * 22 * 8]);

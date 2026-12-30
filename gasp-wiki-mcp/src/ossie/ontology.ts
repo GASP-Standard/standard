@@ -26,7 +26,7 @@
 import type { StandardData, OntologyField, OntologyDataset, EntityRelationship } from "../types.js";
 import type { OssieConcept, OssieOntology, OssieOntologyRelationship, OssieRole } from "./types.js";
 import { OSSIE_VERSION } from "./types.js";
-import { SITE } from "../urls.js";
+import { SITE, formerSlug } from "../urls.js";
 import { builtInFor, conceptName, enumRequires, isBuiltInRole, pascal, valueTypeName } from "./names.js";
 
 const BUILT_INS = new Set(["Any", "Boolean", "Date", "DateTime", "Decimal", "Float", "Integer", "String"]);
@@ -319,7 +319,7 @@ export function exportOntology(data: StandardData): OssieOntology {
   // The glossary page of a graph node, when it has one of its own.
   const glossary = (nodeId: string): string | undefined => {
     const slug = data.nodes.find((n) => n.id === nodeId)?.definition;
-    return slug ? `gasp:${slug}` : undefined;
+    return slug ? `gasp:${formerSlug(slug)}` : undefined; // a renamed page keeps the name first published; its old address redirects
   };
 
   for (const [id, d] of plan.datasets) {

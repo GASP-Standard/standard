@@ -8,7 +8,7 @@ import { loadStandard } from "../src/loader.js";
 import { exportOntology, unmappedEdges, edgesWithoutJoin, planOntology, expandIri, ONTOLOGY_PREFIXES } from "../src/ossie/ontology.js";
 import { exportExample } from "../src/ossie/example.js";
 import { exportOssie } from "../src/ossie/index.js";
-import { celClassUrl, datasetUrl, definitionUrl, nodeUrl } from "../src/urls.js";
+import { celClassUrl, datasetUrl, definitionUrl, formerSlug, nodeUrl } from "../src/urls.js";
 import { exportMapping } from "../src/ossie/mapping.js";
 import { exportModel } from "../src/ossie/model.js";
 import type { OssieConcept, OssieLinkMapping, OssieObjectMapping, OssieOntologyRelationship, OssieReferentMapping } from "../src/ossie/types.js";
@@ -124,14 +124,16 @@ describe("Ossie ontology export", () => {
     expect(ontology.prefixes).toEqual({ ...ONTOLOGY_PREFIXES });
     const node = (id: string) => data.nodes.find((n) => n.id === id);
     const expected = new Map<string, string>();
+    // A page renamed since keeps the name it was first published under.
+    const published = (n: { definition?: string } & Parameters<typeof nodeUrl>[0]) => nodeUrl(n)!.replace(n.definition!, formerSlug(n.definition!));
     // An entity or GASP concept with a glossary page of its own: the page the graph node links to.
     for (const e of data.ontology!.entities) {
       const n = node(`entity_${e.id}`);
-      if (n?.definition) expected.set(plan.datasetConcept[plan.entityDataset[e.id]], nodeUrl(n));
+      if (n?.definition) expected.set(plan.datasetConcept[plan.entityDataset[e.id]], published(n));
     }
     for (const c of data.ontology!.concepts ?? []) {
       const n = node(`concept_${c.id}`);
-      if (n?.definition) expected.set(plan.gaspConcept[c.id], nodeUrl(n));
+      if (n?.definition) expected.set(plan.gaspConcept[c.id], published(n));
     }
     // A CEL event dataset: the heading of its class on the CEL page.
     for (const [id, d] of datasets) if (d.cel && !expected.has(plan.datasetConcept[id])) expected.set(plan.datasetConcept[id], celClassUrl(d.cel));

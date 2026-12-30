@@ -224,16 +224,18 @@ Expansion Revenue Rate is reported per customer segment. Each customer counts in
 
 ---
 
-### License Utilization
+### Licence Utilisation
 
-**Definition:** The share of purchased seats that are assigned to a user, across active licenses at period end.
+**Definition:** The share of purchased seats that are assigned to a user, across active licences at period end.
+
+**Also called:** License Utilization
 
 **Formula:**
 ```
-License Utilization = Seats assigned / Seats purchased × 100
+Licence Utilisation = Seats assigned / Seats purchased × 100
 ```
 
-**Population:** Active licenses (the license dataset: one row per entitlement a subscription grants, with the product it covers, seats purchased and seats assigned). Reported for the whole base and per product (by product id and product name).
+**Population:** Active licences (the licence dataset: one row per entitlement a subscription grants, with the product it covers, seats purchased and seats assigned). Reported for the whole base and per product (by product id and product name).
 
 **Target:** 70 to 90 percent. Below 70 percent the account is paying for seats it does not use and is a downgrade risk at renewal. Above 90 percent the account is close to needing more seats, which is an expansion signal.
 
@@ -408,6 +410,6 @@ ARR per CSM = Total managed ARR / Number of CSMs
 | Customer Health Score | Health | Churn risk prediction |
 | At-Risk Rate | Health | Portfolio risk level |
 | Expansion Rate | Growth | Upsell/cross-sell effectiveness |
-| License Utilization | Growth | Seat usage, contraction and expansion signal |
+| Licence Utilisation | Growth | Seat usage, contraction and expansion signal |
 | Renewal Rate | Retention | Contract renewal success |
 | Accounts per CSM | Productivity | Team capacity |

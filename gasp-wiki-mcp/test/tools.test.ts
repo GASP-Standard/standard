@@ -519,7 +519,7 @@ describe("suggestions and search", () => {
 
   it("matches whole words, not inside them", () => {
     expect(search(data, "NDR", 20).map((r) => r.name)).not.toContain("Cash Runway");
-    expect(search(data, "burn", 20).map((r) => r.name)).not.toContain("Billable Utilization");
+    expect(search(data, "burn", 20).map((r) => r.name)).not.toContain("Billable Utilisation");
   });
 
   it("returns one result per metric or definition", () => {

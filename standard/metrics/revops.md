@@ -368,13 +368,15 @@ Payment Method Distribution is reported per method: one share for each method, w
 
 ## Revenue Recognition
 
-### Recognized vs Billed
+### Recognised vs Billed
 
 **Definition:** Ratio of recognised revenue to billed revenue.
 
+**Also called:** Recognized vs Billed
+
 **Formula:**
 ```
-Recognized/Billed = Recognised revenue / Billed revenue
+Recognised/Billed = Recognised revenue / Billed revenue
 ```
 
 **What it tells you:** Revenue recognition timing vs cash collection.

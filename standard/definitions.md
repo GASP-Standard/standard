@@ -10,11 +10,12 @@ For a metric, the canonical definition is the metric page each entry links to; f
 
 The SaaS data model is built on a three-level hierarchy. All metrics must be understood in context of which level they measure.
 
-### Customer (Account, Organization)
+### Customer (Account, Organisation)
 A distinct billing entity with one or more subscriptions. The "who" of your business relationship.
 - **Attributes:** Legal entity, billing contact, payment methods, contract terms
 - **Key metrics at this level:** Logo Churn Rate, LTV, ARPA, NPS
-- **Industry equivalents:** Account (Stripe, Zuora, Salesforce), Organization (many B2B tools)
+- **Industry equivalents:** Account (Stripe, Zuora, Salesforce), Organisation (many B2B tools)
+- **Also called:** Organization
 
 ### Subscription (Contract, Agreement)
 A billable agreement between a customer and your product, with defined terms, pricing and status. The "what and when" of the relationship.
@@ -22,20 +23,21 @@ A billable agreement between a customer and your product, with defined terms, pr
 - **Key metrics at this level:** MRR, ARR, Churned MRR, Revenue Churn Rate
 - **Industry equivalents:** Subscription (Stripe, Chargebee), Contract (Salesforce CPQ)
 
-### License (Entitlement, Access, Quota)
+### Licence (Entitlement, Access, Quota)
 A specific capability, quantity or configuration granted by a subscription. The "how much" of the relationship.
 - **Types:**
   - **Feature Gates.** Binary access (on/off): SSO, API access, advanced analytics
   - **Quantity Limits.** Numeric caps: seats, storage, API calls
   - **Configuration.** Behavioural parameters: data retention, SLA tier
-- **Key metrics at this level:** License Utilization, Feature Adoption Rate, Core Feature Adoption
-- **Industry equivalents:** Entitlements (Stripe), Licenses (Salesforce, Microsoft), Rate Plan Charges (Zuora)
+- **Key metrics at this level:** Licence Utilisation, Feature Adoption Rate, Core Feature Adoption
+- **Also called:** License
+- **Industry equivalents:** Entitlements (Stripe), Licences (Salesforce, Microsoft), Rate Plan Charges (Zuora)
 
 ### Hierarchy Principles
 1. **Customers own subscriptions, not the reverse.** A customer churns when *all* their subscriptions end.
 2. **MRR lives at the subscription level.** Expansion and contraction are measured by subscription changes.
-3. **Licenses are derived from subscriptions.** The subscription is the source of truth; licenses are computed.
-4. **Metrics must specify their level.** "Churn rate" is ambiguous. Specify logo churn (customer), MRR churn (subscription) or seat churn (license).
+3. **Licences are derived from subscriptions.** The subscription is the source of truth; licences are computed.
+4. **Metrics must specify their level.** "Churn rate" is ambiguous. Specify logo churn (customer), MRR churn (subscription) or seat churn (licence).
 
 ---
 
@@ -539,7 +541,7 @@ A priced package that subscriptions are sold on (Starter, Pro, Enterprise), with
 A separately purchasable part of the offering, such as a module or a SKU, with a name and a product line.
 - **Also called:** Module, SKU
 - **Distinct from:** Plan (the package a subscription is priced on), Feature (a unit of functionality)
-- **Used in:** The `by_product` breakdown of License Utilization
+- **Used in:** The `by_product` breakdown of Licence Utilisation
 
 ### Feature
 A unit of product functionality, with its planned and actual ship dates and the date customers first used it.
