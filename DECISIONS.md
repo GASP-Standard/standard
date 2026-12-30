@@ -5,6 +5,20 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-30] A question about whether two metrics are the same has one page, the comparison
+
+**Context.** 14 pairs had two pages: a ruling ("Is ACV the same as ARR?") and a comparison ("ACV vs ARR"). Both printed the same entries of the standard and gave the same answer in other words. A review of every ruling and comparison page after the search drop of December found them the clearest case of repetition.
+
+**Decision.**
+1. **The comparison is the page.** "X vs Y" is how the pair is searched. It prints the ruling's question and answer under its first sentence, the ruling's other phrasings, the sentences of the standard that decide it, the research articles that name it and its pages of the standard.
+2. **The ruling stays in the list.** `RULINGS` keeps its question, answer and rule, so the tools and the rulings index still answer it. `RULINGS_ON_COMPARISONS` in `gasp-wiki-mcp/src/urls.ts` names the comparison that prints each one and `rulingPath` gives that address everywhere.
+3. **The old addresses answer 301**, both forms in one hop. Packages already installed print them.
+4. **A page of the standard links the pair once**, under Comparisons.
+
+**Consequences.** 112 rulings have a page of their own. A ruling with a worked example or practice elsewhere cannot be printed on a comparison as it stands, and a test fails on one.
+
+---
+
 ## [2026-12-30] Local installs are counted from the version check, as daily totals
 
 **Context.** npm downloads count bots, mirrors and builds: of 536 downloads in the last week of December, 236 were spread over 35 old releases. No figure said how many copies of the MCP server are in use. Every local server already reads `https://gaspwiki.com/api/standard-version.json` at start.

@@ -14,6 +14,7 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 ### Changed
 
 - The version check names its release (`User-Agent: gasp-standard-mcp/<version>`) and does not run in an automated build (`CI` set). gaspwiki.com counts these checks as daily totals, as the README and the [privacy policy](https://gaspwiki.com/privacy/) say.
+- The 14 rulings that ask whether two metrics are the same ("Is ACV the same as ARR?") link to the comparison of that pair, which now prints the ruling. Their old addresses redirect.
 - The hosted server's log line names the client from the request's `User-Agent`. The endpoint is stateless, so the name given in the handshake was never known when a tool was called.
 
 ## [1.30.0] - 2026-12-13

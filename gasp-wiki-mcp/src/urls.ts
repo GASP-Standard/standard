@@ -76,9 +76,33 @@ export function resolveDocLink(link: string): string | null {
   return file.startsWith("metrics/") ? `${SITE}${base}/${anchor}/` : `${SITE}${base}/#${anchor}`;
 }
 
-/** A ruling's page, from the site's root: one disputed question answered by the standard (the list is `RULINGS` in rulings/index.ts). */
+/**
+ * The rulings that ask whether two metrics are the same, each printed on the
+ * comparison of that pair (2026-12-30): one question, one page. The ruling
+ * stays in `RULINGS` with its question, answer and rule, and every link to it
+ * goes to the comparison. The site's `_redirects` holds the old addresses.
+ */
+export const RULINGS_ON_COMPARISONS: Readonly<Record<string, string>> = {
+  "are-billings-the-same-as-revenue": "billings-vs-revenue",
+  "are-bookings-the-same-as-arr": "bookings-vs-arr",
+  "is-acv-the-same-as-arr": "acv-vs-arr",
+  "is-an-mql-the-same-as-an-sql": "mql-vs-sql",
+  "is-arr-the-same-as-revenue": "arr-vs-revenue",
+  "is-average-deal-size-the-same-as-acv": "average-deal-size-vs-acv",
+  "is-carr-the-same-as-arr": "carr-vs-arr",
+  "is-deferred-revenue-the-same-as-unbilled-revenue": "deferred-revenue-vs-unbilled-revenue",
+  "is-logo-churn-the-same-as-revenue-churn": "logo-churn-vs-revenue-churn",
+  "is-marketing-sourced-pipeline-the-same-as-marketing-influenced": "marketing-sourced-vs-marketing-influenced",
+  "is-mean-time-to-resolve-the-same-as-mean-time-to-recovery": "mean-time-to-resolve-vs-mean-time-to-recovery",
+  "is-renewal-rate-the-same-as-retention-rate": "renewal-rate-vs-grr",
+  "is-time-to-fill-the-same-as-time-to-hire": "time-to-fill-vs-time-to-hire",
+  "is-win-rate-the-same-as-close-rate": "win-rate-vs-close-rate",
+};
+
+/** The page that answers a ruling, from the site's root: its own, or the comparison that prints it (the list is `RULINGS` in rulings/index.ts). */
 export function rulingPath(slug: string): string {
-  return `/v1/rulings/${slug}/`;
+  const comparison = Object.hasOwn(RULINGS_ON_COMPARISONS, slug) ? RULINGS_ON_COMPARISONS[slug] : undefined;
+  return comparison ? `/v1/compare/${comparison}/` : `/v1/rulings/${slug}/`;
 }
 
 export function rulingUrl(slug: string): string {
