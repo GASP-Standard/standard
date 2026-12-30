@@ -4,9 +4,17 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-30
+
+### Added
+
+- **Usage totals for a hosted server.** With `USAGE_KEY` set, `gasp-standard-mcp-http` adds up tool calls by day, app and tool and sends the totals every hour and at shutdown. Without the key nothing is counted or sent. Arguments, answers and addresses are never part of it.
+- **`GASP_VERSION_CHECK=off`** turns off the version check the server makes at start.
+
 ### Changed
 
-- The README says that the local server's version check at start is counted by gaspwiki.com as daily totals. The server sends nothing new.
+- The version check names its release (`User-Agent: gasp-standard-mcp/<version>`) and does not run in an automated build (`CI` set). gaspwiki.com counts these checks as daily totals, as the README and the [privacy policy](https://gaspwiki.com/privacy/) say.
+- The hosted server's log line names the client from the request's `User-Agent`. The endpoint is stateless, so the name given in the handshake was never known when a tool was called.
 
 ## [1.30.0] - 2026-12-13
 

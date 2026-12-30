@@ -73,11 +73,18 @@ try {
   }
 }
 
-// Background version check: non-blocking, stderr only
+export const PKG_VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8")).version;
+
+/** Whether the server asks gaspwiki.com for a newer standard at start: never in an automated build or a test run, or when `GASP_VERSION_CHECK` is `off`. */
+export const checksVersion = (env: NodeJS.ProcessEnv): boolean => !env.CI && !env.VITEST && env.GASP_VERSION_CHECK !== "off";
+
+// Background version check: non-blocking, stderr only. The site counts these
+// requests as daily totals by release (gaspwiki.com/privacy).
 const VERSION_URL = "https://gaspwiki.com/api/standard-version.json";
 (async () => {
+  if (!checksVersion(process.env)) return;
   try {
-    const res = await fetch(VERSION_URL);
+    const res = await fetch(VERSION_URL, { headers: { "User-Agent": `gasp-standard-mcp/${PKG_VERSION}` } });
     if (!res.ok) return;
     const remote = await res.json() as { metricCount: number; definitionCount: number; buildDate: string; contentHash?: string };
     const local = { metricCount: data.metrics.length, definitionCount: data.definitions.length };
@@ -97,8 +104,6 @@ const VERSION_URL = "https://gaspwiki.com/api/standard-version.json";
     // Offline or gaspwiki.com unreachable: silently ignore
   }
 })();
-
-export const PKG_VERSION: string = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf-8")).version;
 
 /** The title each tool shows in clients that read annotations; the keys are the tool names, so a tool without a title does not compile. */
 export const TOOL_TITLES = {
@@ -146,7 +151,7 @@ export interface ToolCallRecord {
   tool: ToolName;
   ms: number;
   ok: boolean;
-  /** `name/version` from the client's initialize handshake, when known. */
+  /** `name/version` from the client's initialize handshake, else from the request's `User-Agent`, when known. */
   client?: string;
   /** The WorkOS organisation id when the call carried a valid token; never the user or the email. */
   company?: string;
@@ -164,6 +169,8 @@ export interface HeavyLimit {
 export interface ServerOptions {
   /** Called after every tool call with its record; the HTTP server writes it to stderr as one JSON line. Unset for stdio. */
   onToolCall?: (record: ToolCallRecord) => void;
+  /** The client to record when the handshake is on another request, as it is over stateless HTTP. */
+  client?: string;
   /** When set, a heavy tool call beyond `limit` returns a busy error instead of running. Unset for stdio, where one user owns the process. */
   heavy?: HeavyLimit;
   /** GASP Workspace: when set, the workspace tools are registered over its store. Unset for stdio and for a hosted server without the Workspace. */
@@ -194,9 +201,10 @@ function tool<Args extends ZodRawShapeCompat>(name: ToolName, description: strin
   const handler: ToolCallback<Args> = record
     ? (async (args: Parameters<ToolCallback<Args>>[0], extra: Parameters<ToolCallback<Args>>[1]) => {
         const started = performance.now();
-        const client = server.server.getClientVersion();
+        const hello = server.server.getClientVersion();
+        const client = hello ? `${hello.name}/${hello.version}` : options.client;
         const company = callerOf((extra as { authInfo?: AuthInfo }).authInfo)?.orgId;
-        const done = (ok: boolean) => record({ event: "tool", tool: name, ms: Math.round(performance.now() - started), ok, ...(client ? { client: `${client.name}/${client.version}` } : {}), ...(company ? { company } : {}) });
+        const done = (ok: boolean) => record({ event: "tool", tool: name, ms: Math.round(performance.now() - started), ok, ...(client ? { client } : {}), ...(company ? { company } : {}) });
         try {
           const result = await guarded(args, extra);
           done(!result.isError);

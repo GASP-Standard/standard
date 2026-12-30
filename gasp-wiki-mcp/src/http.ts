@@ -28,6 +28,10 @@
  * host's log stream counts calls per tool. Arguments and results are never
  * logged, which is what the privacy policy at gaspwiki.com/privacy promises.
  *
+ * With `USAGE_KEY` set, the calls are also added up by day, app and tool and the
+ * totals sent to gaspwiki.com every hour and at shutdown (`usage.ts`). The app
+ * is the product name in the request's `User-Agent`.
+ *
  * GASP Workspace, on only when `WORKSPACE_DATABASE_URL` and `WORKSPACE_ISSUER`
  * are both set (`workspaceFromEnv`). The server is then an OAuth resource
  * server in the MCP authorization flow: it serves the protected-resource
@@ -55,6 +59,7 @@ import { pathToFileURL } from "node:url";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import type { AuthInfo } from "@modelcontextprotocol/sdk/server/auth/types.js";
 import { PKG_VERSION, createServer, toolCount, type HeavyLimit, type ToolCallRecord } from "./server.js";
+import { clientFromUserAgent, usageFromEnv } from "./usage.js";
 import { AuthError, DEFAULT_PROTECTED_TOOLS, DEFAULT_RESOURCE, metadataUrl, protectedResourceMetadata, verifyBearer, WORKSPACE_TOOL_NAMES, type WorkspaceOptions } from "./workspace/index.js";
 
 export interface HttpOptions {
@@ -212,7 +217,7 @@ export function startHttpServer(options: HttpOptions = {}): Server {
         } else if (needs) { challenge(res, needs); return; }
       }
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined, enableJsonResponse: true, ...guard });
-      const server = createServer({ onToolCall, heavy, ...(ws ? { workspace: ws } : {}) });
+      const server = createServer({ onToolCall, heavy, client: clientFromUserAgent(req.headers["user-agent"]), ...(ws ? { workspace: ws } : {}) });
       res.on("close", () => { void transport.close(); void server.close(); });
       for (const [k, v] of Object.entries(CORS)) res.setHeader(k, v);
       await server.connect(transport);
@@ -259,6 +264,8 @@ if (invokedDirectly) {
   const port = Number(process.env.PORT ?? 3000);
   const path = process.env.MCP_PATH ?? "/mcp";
   const workspace = workspaceFromEnv(process.env);
+  const usage = usageFromEnv(process.env, PKG_VERSION);
+  usage?.start();
   const server = startHttpServer({
     port, host: process.env.HOST, path,
     allowedHosts: list(process.env.MCP_ALLOWED_HOSTS), allowedOrigins: list(process.env.MCP_ALLOWED_ORIGINS),
@@ -267,9 +274,16 @@ if (invokedDirectly) {
     heavyConcurrency: num(process.env.MCP_HEAVY_CONCURRENCY, 2),
     workspace,
     openaiChallenge: process.env.OPENAI_APPS_CHALLENGE?.trim() || undefined,
+    ...(usage ? { onToolCall: (r: ToolCallRecord) => { console.error(JSON.stringify(r)); usage.record(r); } } : {}),
   });
   server.on("listening", () => console.error(`[gasp-standard-mcp-http] ${PKG_VERSION}: ${toolCount(!!workspace)} tools on port ${port}${path}${workspace ? `, GASP Workspace on (issuer ${workspace.issuer})` : ""}`));
-  const stop = () => server.close(() => process.exit(0));
+  const stop = () => {
+    const closed = new Promise<void>((resolve) => server.close(() => resolve()));
+    // The totals go once the last call has been counted, or after three seconds if a connection holds the server open.
+    void Promise.race([closed, new Promise((resolve) => setTimeout(resolve, 3_000))])
+      .then(() => usage?.stop())
+      .then(() => process.exit(0));
+  };
   process.on("SIGTERM", stop);
   process.on("SIGINT", stop);
 }

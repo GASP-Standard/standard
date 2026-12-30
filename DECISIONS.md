@@ -12,15 +12,17 @@ gasp-wiki-mcp server). Append new entries at the top.
 **Decision.**
 1. **The site counts that request.** A Pages Function serves the file and counts behind the response, so a failed or missing database never reaches the reader. Releases already installed are counted with no update.
 2. **Daily totals are what is kept:** starts and distinct addresses, by release and by whether the address belongs to a large cloud provider. For the current day an address is held as an HMAC under a random key made that day. The first check of a later day deletes the key and the hashes. The address is never stored in the count.
-3. **The server sends nothing new.** It reports no tool, argument or identifier, and the tools stay free of telemetry.
+3. **The local server reports no tool, argument or identifier.** From 1.31.0 its version check names the release, stays silent in automated builds and can be turned off with `GASP_VERSION_CHECK=off`.
 4. **The privacy policy describes the count and goes live before it does.** The count starts only when the database is bound.
+
+5. **The hosted server sends daily totals by app and tool, from 1.31.0.** It adds calls up in memory and posts them to gaspwiki.com every hour and at shutdown, only when `USAGE_KEY` is set. The app is the product name in the `User-Agent`. Each report carries an id, so one sent twice is added once.
 
 **Alternatives.**
 - *Sign-in.* The only way to count people exactly. Declined: the standard is free to read without an account.
 - *An install id kept on the machine.* Would give monthly users. Declined as tracking a person over time.
 - *Counting starts alone.* One person starts the server many times a day, so the figure would say little.
 
-**Consequences.** The figure is installs a day and gives no monthly count of distinct users. The hosted server's calls by app and tool are a second step, with a package release.
+**Consequences.** The figure is installs a day and gives no monthly count of distinct users. The hosted figure counts calls: Claude and ChatGPT connect from their own servers, so it cannot count people.
 
 ---
 

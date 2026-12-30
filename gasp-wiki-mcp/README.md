@@ -33,7 +33,7 @@ Add to your project's `.mcp.json` (or use `claude mcp add --scope user` for ever
 
 Restart your MCP client after adding the config.
 
-At start the local server asks gaspwiki.com whether a newer copy of the standard exists. The request carries no tool input or output. The site counts these checks as daily totals, as the [privacy policy](https://gaspwiki.com/privacy/) describes.
+At start the local server asks gaspwiki.com whether a newer copy of the standard exists. The request carries no tool input or output. The site counts these checks as daily totals, as the [privacy policy](https://gaspwiki.com/privacy/) describes. `GASP_VERSION_CHECK=off` turns the check off, and it does not run in an automated build (`CI` set).
 
 ### Hosted endpoint
 
@@ -87,7 +87,7 @@ The traversal tools (`infer_drivers`, `explain_path`, `coverage_gap`) return pat
 
 ## Data
 
-Version 1.30.0.
+Version 1.31.0.
 
 - 320 metrics across 13 departments
 - Editions: fixed, dated copies of the whole text to cite by name, in `standard/editions/` and at https://gaspwiki.com/editions/. GASP Standard 2026.12 is the first

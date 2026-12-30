@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "gasp-standard",
-  "version": "1.30.0",
+  "version": "1.31.0",
   "description": "The GASP Standard is an open standard for SaaS metrics. This plugin connects its hosted server, which answers with the standard's definition, formula, benchmarks, data requirements and SQL for each metric.",
   "author": { "name": "Gareth O'Shea", "email": "hello@gaspwiki.com", "url": "https://gaspwiki.com/about/" },
   "homepage": "https://gaspwiki.com/",
