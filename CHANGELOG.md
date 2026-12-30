@@ -4,6 +4,10 @@ Changes to the GASP Standard and to the `gasp-standard-mcp` package, newest firs
 
 ## [Unreleased]
 
+### Changed
+
+- The README says that the local server's version check at start is counted by gaspwiki.com as daily totals. The server sends nothing new.
+
 ## [1.30.0] - 2026-12-13
 
 ### Added

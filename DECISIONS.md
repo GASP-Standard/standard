@@ -5,6 +5,25 @@ gasp-wiki-mcp server). Append new entries at the top.
 
 ---
 
+## [2026-12-30] Local installs are counted from the version check, as daily totals
+
+**Context.** npm downloads count bots, mirrors and builds: of 536 downloads in the last week of December, 236 were spread over 35 old releases. No figure said how many copies of the MCP server are in use. Every local server already reads `https://gaspwiki.com/api/standard-version.json` at start.
+
+**Decision.**
+1. **The site counts that request.** A Pages Function serves the file and counts behind the response, so a failed or missing database never reaches the reader. Releases already installed are counted with no update.
+2. **Daily totals are what is kept:** starts and distinct addresses, by release and by whether the address belongs to a large cloud provider. For the current day an address is held as an HMAC under a random key made that day. The first check of a later day deletes the key and the hashes. The address is never stored in the count.
+3. **The server sends nothing new.** It reports no tool, argument or identifier, and the tools stay free of telemetry.
+4. **The privacy policy describes the count and goes live before it does.** The count starts only when the database is bound.
+
+**Alternatives.**
+- *Sign-in.* The only way to count people exactly. Declined: the standard is free to read without an account.
+- *An install id kept on the machine.* Would give monthly users. Declined as tracking a person over time.
+- *Counting starts alone.* One person starts the server many times a day, so the figure would say little.
+
+**Consequences.** The figure is installs a day and gives no monthly count of distinct users. The hosted server's calls by app and tool are a second step, with a package release.
+
+---
+
 ## [2026-12-16] Per-customer GRR reads MRR at the period's start and end, through a new `each()`
 
 **Context.** Testing a wrong mapping of the MRR columns (the deployment thread on dev@, 2026-12-16) showed that no readiness check reads `mrr_end` and that its one reader, the `per_customer` variant of Gross Revenue Retention, read 100% on the synthetic data in every period while GRR read 95.7% to 98.9%. The standard defines the variant as the cohort method: "Sum of min(Beginning MRR, Current MRR) per customer / Beginning MRR", over the customers active at the start of the period. The formula read `mrr_start` and `mrr_end` off the subscription rows. On a daily snapshot those hold the MRR of the day before and of the day itself, so the formula compared each day with the one before it and never a period's close with its opening. The grammar had no way to take a lesser value per customer: `min(a, b)` inside an aggregate works per row and an aggregate's value is the whole cohort's.

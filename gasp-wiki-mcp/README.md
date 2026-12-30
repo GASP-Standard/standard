@@ -33,6 +33,8 @@ Add to your project's `.mcp.json` (or use `claude mcp add --scope user` for ever
 
 Restart your MCP client after adding the config.
 
+At start the local server asks gaspwiki.com whether a newer copy of the standard exists. The request carries no tool input or output. The site counts these checks as daily totals, as the [privacy policy](https://gaspwiki.com/privacy/) describes.
+
 ### Hosted endpoint
 
 The same server runs over Streamable HTTP for clients that connect to a remote server, such as the Claude connectors directory. Every standard tool is read-only. With the Workspace off (the default) the endpoint takes no authentication. With it on, the tools that implement the standard for a company need sign-in (see Workspace below).
